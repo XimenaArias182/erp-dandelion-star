@@ -189,7 +189,7 @@ def checkout(request):
     }
 
     if request.method == 'POST':
-        modo_cliente = request.POST.get('modo_cliente', 'nuevo')
+        modo_cliente = request.POST.get('modo_cliente', '').strip()
         cliente_id = request.POST.get('cliente_id', '').strip()
         nombre_nuevo = request.POST.get('nuevo_nombre', '').strip()
         correo_nuevo = request.POST.get('nuevo_correo', '').strip().lower()
