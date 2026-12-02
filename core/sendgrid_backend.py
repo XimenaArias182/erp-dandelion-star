@@ -1,3 +1,4 @@
+﻿import base64
 import json
 import os
 import urllib.error
@@ -40,6 +41,27 @@ class SendGridAPIBackend(BaseEmailBackend):
                     'subject': message.subject or '(Sin asunto)',
                     'content': content,
                 }
+
+                # Soporte para adjuntos (ej. comprobante PDF)
+                attachments_payload = []
+                for attachment in getattr(message, 'attachments', []):
+                    if isinstance(attachment, tuple) and len(attachment) >= 2:
+                        filename, file_content = attachment[0], attachment[1]
+                        mimetype = attachment[2] if len(attachment) > 2 else 'application/pdf'
+                        if isinstance(file_content, str):
+                            file_bytes = file_content.encode('utf-8')
+                        else:
+                            file_bytes = file_content
+                        encoded = base64.b64encode(file_bytes).decode('ascii')
+                        attachments_payload.append({
+                            'content': encoded,
+                            'filename': filename,
+                            'type': mimetype,
+                            'disposition': 'attachment',
+                        })
+                if attachments_payload:
+                    payload['attachments'] = attachments_payload
+
                 if getattr(message, 'reply_to', None):
                     _, r_addr = parseaddr(message.reply_to[0])
                     if r_addr:
@@ -59,7 +81,7 @@ class SendGridAPIBackend(BaseEmailBackend):
                     sent_count += 1
             except urllib.error.HTTPError as e:
                 err_body = e.read().decode('utf-8', errors='replace')
-                print(f"[SENDGRID] HTTP ERROR {e.code}: {err_body}")
+                print(f"[SENDGRID] HTTP ERROR {e.code} (from={from_addr}): {err_body}")
                 if not self.fail_silently:
                     raise
             except Exception as e:
