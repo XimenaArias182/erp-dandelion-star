@@ -1,4 +1,4 @@
-"""Tareas asíncronas de la app ventas — W16."""
+﻿"""Tareas asíncronas de la app ventas — W16."""
 import base64
 import logging
 from decimal import Decimal
