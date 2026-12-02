@@ -42,23 +42,33 @@ class SendGridAPIBackend(BaseEmailBackend):
                     'content': content,
                 }
 
-                # Soporte para adjuntos (ej. comprobante PDF)
                 attachments_payload = []
                 for attachment in getattr(message, 'attachments', []):
                     if isinstance(attachment, tuple) and len(attachment) >= 2:
                         filename, file_content = attachment[0], attachment[1]
                         mimetype = attachment[2] if len(attachment) > 2 else 'application/pdf'
-                        if isinstance(file_content, str):
-                            file_bytes = file_content.encode('utf-8')
-                        else:
-                            file_bytes = file_content
-                        encoded = base64.b64encode(file_bytes).decode('ascii')
+                        file_bytes = file_content.encode('utf-8') if isinstance(file_content, str) else file_content
                         attachments_payload.append({
-                            'content': encoded,
+                            'content': base64.b64encode(file_bytes).decode('ascii'),
                             'filename': filename,
                             'type': mimetype,
                             'disposition': 'attachment',
                         })
+                    elif hasattr(attachment, 'get_payload'):
+                        raw_bytes = attachment.get_payload(decode=True)
+                        filename = attachment.get_filename() or 'archivo'
+                        mimetype = attachment.get_content_type()
+                        cid = (attachment.get('Content-ID') or '').strip('<>')
+                        item_obj = {
+                            'content': base64.b64encode(raw_bytes).decode('ascii'),
+                            'filename': filename,
+                            'type': mimetype,
+                            'disposition': 'inline' if cid else 'attachment',
+                        }
+                        if cid:
+                            item_obj['content_id'] = cid
+                        attachments_payload.append(item_obj)
+
                 if attachments_payload:
                     payload['attachments'] = attachments_payload
 
