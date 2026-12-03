@@ -456,3 +456,219 @@ def enviar_confirmacion_pedido(self, pedido_id: int) -> dict:
     logger.info(
         f'[Tarea enviar_confirmacion] Procesando pedido '
         f'{pedido.numero_pedido} para {pedido.cliente.correo}. '
+        f'Total: ${pedido.total_pagado}. '
+        f'Timestamp: {timezone.now().isoformat()}'
+    )
+
+    enviar_correo_pedido_inmediato(pedido)
+
+    return {
+        'estado': 'ok',
+        'pedido_id': pedido_id,
+        'numero': pedido.numero_pedido,
+        'cliente': pedido.cliente.correo,
+    }
+
+
+@shared_task(
+    bind=True,
+    max_retries=1,
+    name='ventas.verificar_stock_bajo',
+)
+def verificar_stock_bajo(self, umbral: int = 5) -> dict:
+    """Verifica productos con stock por debajo del umbral y notifica por correo."""
+    productos_bajos = notificar_stock_bajo_inmediato(umbral=umbral)
+
+    if productos_bajos:
+        logger.warning(
+            f'[Tarea verificar_stock] {len(productos_bajos)} producto(s) '
+            f'con stock < {umbral}: '
+            f'{[p["nombre"] for p in productos_bajos]}'
+        )
+    else:
+        logger.info(
+            f'[Tarea verificar_stock] Todos los productos tienen '
+            f'stock >= {umbral}. OK.'
+        )
+
+    return {
+        'umbral': umbral,
+        'productos_bajos': productos_bajos,
+        'total': len(productos_bajos),
+    }
+
+
+def enviar_reporte_diario_inmediato(fecha_objetivo=None) -> dict:
+    """Genera y envía por correo el resumen diario de ventas, pedidos e inventario."""
+    from productos.models import Producto
+    from ventas.models import Pedido, Venta
+
+    ahora = timezone.localtime(timezone.now())
+    dia = fecha_objetivo or ahora.date()
+
+    ventas_qs = Venta.objects.filter(fecha__date=dia)
+    pedidos_qs = Pedido.objects.filter(creado_en__date=dia).exclude(estado__iexact='cancelado')
+
+    total_ventas_internas = Decimal('0.00')
+    for v in ventas_qs:
+        try:
+            total_ventas_internas += Decimal(str(v.total or 0))
+        except Exception:
+            pass
+
+    total_pedidos_web = sum((Decimal(str(p.total_pagado or 0)) for p in pedidos_qs), Decimal('0.00'))
+    gran_total = total_ventas_internas + total_pedidos_web
+
+    num_ventas = ventas_qs.count()
+    num_pedidos = pedidos_qs.count()
+
+    productos_bajos = list(
+        Producto.objects.filter(activo=True, stock__lt=5)
+        .values('nombre', 'stock')
+        .order_by('stock')
+    )
+
+    empresa_nombre = 'Dandelion Star'
+    raw_from = getattr(settings, 'DEFAULT_FROM_EMAIL', 'no-reply@erp-dandelion-star.onrender.com')
+    _, clean_from = parseaddr(raw_from)
+    clean_from = clean_from or raw_from
+    remitente = formataddr((empresa_nombre, clean_from))
+
+    raw_admin = getattr(settings, 'ADMIN_EMAIL', clean_from)
+    _, clean_admin = parseaddr(raw_admin)
+    destinatario = clean_admin or clean_from
+
+    fecha_str = dia.strftime('%d/%m/%Y')
+    asunto = f'Reporte Diario ({fecha_str}) — {empresa_nombre}'
+    logo_html = _obtener_logo_html()
+
+    if productos_bajos:
+        filas_stock = ''.join(
+            f'<tr>'
+            f'<td style="padding:8px;border-bottom:1px solid #eeeeee;">{p["nombre"]}</td>'
+            f'<td style="padding:8px;border-bottom:1px solid #eeeeee;text-align:center;font-weight:bold;color:#b91c1c;">{p["stock"]} uds.</td>'
+            f'</tr>'
+            for p in productos_bajos
+        )
+        bloque_stock_html = f"""
+        <h3 style="font-size:15px;color:#232323;margin:22px 0 8px 0;">Productos con Stock Bajo (&lt; 5 uds.)</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="background:#232323;color:#ffffff;">
+              <th style="padding:8px;text-align:left;font-weight:normal;">PRODUCTO</th>
+              <th style="padding:8px;text-align:center;font-weight:normal;">STOCK</th>
+            </tr>
+          </thead>
+          <tbody>{filas_stock}</tbody>
+        </table>"""
+        bloque_stock_txt = '\n'.join(f"- {p['nombre']}: {p['stock']} uds." for p in productos_bajos)
+    else:
+        bloque_stock_html = '<p style="font-size:13px;color:#15803d;margin-top:18px;">&#10003; Todo el inventario se encuentra en niveles óptimos (&ge; 5 unidades).</p>'
+        bloque_stock_txt = 'Todo el inventario se encuentra en niveles óptimos (>= 5 unidades).'
+
+    cuerpo_txt = (
+        f'Reporte Diario de Operaciones — {empresa_nombre} ({fecha_str})\n\n'
+        f'Ventas internas ({num_ventas}): ${total_ventas_internas:.2f} MXN\n'
+        f'Pedidos en tienda ({num_pedidos}): ${total_pedidos_web:.2f} MXN\n'
+        f'Ingreso total del día: ${gran_total:.2f} MXN\n\n'
+        f'Estado de Inventario:\n{bloque_stock_txt}\n'
+    )
+
+    cuerpo_html = f"""<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"></head>
+<body style="margin:0;padding:20px;background-color:#f4f4f5;font-family:Georgia,'Times New Roman',serif;">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #dcdcdc;border-radius:8px;overflow:hidden;">
+    <table style="width:100%;border-collapse:collapse;background:#1A1A1A;color:#ffffff;">
+      <tr>
+        <td style="width:84px;padding:16px 12px 16px 20px;vertical-align:middle;text-align:left;">
+          {logo_html}
+        </td>
+        <td style="padding:16px 20px 16px 6px;vertical-align:middle;text-align:left;">
+          <div style="font-size:22px;font-style:italic;color:#E6C775;letter-spacing:0.5px;">{empresa_nombre}</div>
+          <div style="font-family:Arial,sans-serif;font-size:12px;color:#cccccc;margin-top:4px;">
+            Reporte Diario de Operaciones &bull; {fecha_str}
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div style="padding:24px;color:#222222;font-family:Arial,Helvetica,sans-serif;line-height:1.5;">
+      <p style="margin-top:0;">Resumen de actividad correspondiente al <strong>{fecha_str}</strong>:</p>
+
+      <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
+        <thead>
+          <tr style="background:#232323;color:#ffffff;">
+            <th style="padding:9px 8px;text-align:left;font-weight:normal;">CANAL</th>
+            <th style="padding:9px 8px;text-align:center;font-weight:normal;">OPERACIONES</th>
+            <th style="padding:9px 8px;text-align:right;font-weight:normal;">TOTAL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:10px 8px;border-bottom:1px solid #eeeeee;">Ventas en Mostrador / ERP</td>
+            <td style="padding:10px 8px;border-bottom:1px solid #eeeeee;text-align:center;">{num_ventas}</td>
+            <td style="padding:10px 8px;border-bottom:1px solid #eeeeee;text-align:right;">${total_ventas_internas:.2f}</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 8px;border-bottom:1px solid #eeeeee;">Pedidos Tienda Online</td>
+            <td style="padding:10px 8px;border-bottom:1px solid #eeeeee;text-align:center;">{num_pedidos}</td>
+            <td style="padding:10px 8px;border-bottom:1px solid #eeeeee;text-align:right;">${total_pedidos_web:.2f}</td>
+          </tr>
+          <tr style="background:#faf8f2;font-weight:bold;">
+            <td style="padding:11px 8px;color:#8d6e26;">INGRESO TOTAL DEL DÍA</td>
+            <td style="padding:11px 8px;text-align:center;color:#8d6e26;">{num_ventas + num_pedidos}</td>
+            <td style="padding:11px 8px;text-align:right;color:#8d6e26;font-size:16px;">${gran_total:.2f} MXN</td>
+          </tr>
+        </tbody>
+      </table>
+
+      {bloque_stock_html}
+
+      <hr style="border:none;border-top:1px solid #B8963E;margin:20px 0;">
+      <p style="font-size:12px;color:#6c757d;margin:0;">
+        Reporte generado automáticamente por el ERP de <strong>{empresa_nombre}</strong>.
+      </p>
+    </div>
+  </div>
+</body>
+</html>"""
+
+    enviado = False
+    error_envio = None
+    if destinatario:
+        try:
+            msg = EmailMultiAlternatives(
+                subject=asunto,
+                body=cuerpo_txt,
+                from_email=remitente,
+                to=[destinatario],
+                reply_to=[clean_from],
+            )
+            msg.attach_alternative(cuerpo_html, 'text/html')
+            msg.send(fail_silently=False)
+            enviado = True
+            logger.info(f'[Reporte diario] Enviado a {destinatario} ({fecha_str}).')
+        except Exception as exc:
+            error_envio = str(exc)
+            logger.error(f'[Reporte diario] Error enviando a {destinatario}: {exc}')
+
+    return {
+        'fecha': fecha_str,
+        'ventas': num_ventas,
+        'pedidos': num_pedidos,
+        'total': str(gran_total),
+        'enviado': enviado,
+        'error_envio': error_envio,
+    }
+
+
+@shared_task(
+    bind=True,
+    max_retries=2,
+    default_retry_delay=300,
+    name='ventas.enviar_reporte_diario',
+)
+def enviar_reporte_diario(self) -> dict:
+    """Tarea programada de Celery Beat para enviar el reporte diario."""
+    return enviar_reporte_diario_inmediato()
