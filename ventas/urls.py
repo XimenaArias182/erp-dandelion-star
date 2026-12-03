@@ -1,4 +1,4 @@
-# ventas/urls.py
+﻿# ventas/urls.py
 from django.urls import path
 from . import views
 
@@ -11,4 +11,5 @@ urlpatterns = [
     path('nueva/',                   views.crear_venta,               name='crear'),
     path('<int:venta_id>/eliminar/', views.VentaDeleteView.as_view(), name='eliminar'),
     path('<int:venta_id>/pdf/',      views.venta_pdf,                 name='pdf'),
+    path('cron/reporte-diario/',     views.cron_reporte_diario,       name='cron_reporte_diario'),
 ]

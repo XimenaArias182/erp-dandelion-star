@@ -269,3 +269,26 @@ def venta_pdf(request, venta_id: int) -> HttpResponse:
     )
     return response
 
+
+
+def cron_reporte_diario(request):
+    """Endpoint protegido por token para disparar el reporte diario desde un cron externo."""
+    import os
+    from django.conf import settings
+    from django.http import JsonResponse
+    from ventas.tasks import enviar_reporte_diario_inmediato
+
+    token_esperado = (
+        os.environ.get('CRON_SECRET_TOKEN', '').strip()
+        or getattr(settings, 'SECRET_KEY', '')[:24]
+    )
+    token_recibido = (
+        request.GET.get('token', '').strip()
+        or request.headers.get('X-Cron-Token', '').strip()
+    )
+
+    if not token_esperado or token_recibido != token_esperado:
+        return JsonResponse({'ok': False, 'error': 'Token inválido'}, status=403)
+
+    resultado = enviar_reporte_diario_inmediato()
+    return JsonResponse({'ok': True, 'resultado': resultado})
