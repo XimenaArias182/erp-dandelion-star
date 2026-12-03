@@ -93,7 +93,6 @@ def _generar_pdf_pedido(pedido) -> bytes | None:
         b64 = base64.b64encode(logo_bytes).decode('ascii')
         logo_src = f'data:image/{logo_ext};base64,{b64}'
 
-    # Adaptar los items del Pedido a la estructura exacta que espera ventas/factura_pdf.html
     items = pedido.items_snapshot or []
     detalles = []
     suma_items = Decimal('0.00')
@@ -171,6 +170,144 @@ def _generar_pdf_pedido(pedido) -> bytes | None:
         return None
 
 
+def notificar_stock_bajo_inmediato(umbral: int = 5, productos_ids: list[int] | None = None) -> list[dict]:
+    """Consulta productos con stock < umbral y envía alerta por correo al administrador."""
+    from productos.models import Producto
+
+    qs = Producto.objects.filter(activo=True, stock__lt=umbral)
+    if productos_ids:
+        qs = qs.filter(pk__in=productos_ids)
+
+    productos_bajos = list(qs.values('pk', 'nombre', 'stock').order_by('stock'))
+    if not productos_bajos:
+        return []
+
+    empresa_nombre = 'Dandelion Star'
+    raw_from = getattr(settings, 'DEFAULT_FROM_EMAIL', 'no-reply@erp-dandelion-star.onrender.com')
+    _, clean_from = parseaddr(raw_from)
+    clean_from = clean_from or raw_from
+    remitente = formataddr((empresa_nombre, clean_from))
+
+    raw_admin = getattr(settings, 'ADMIN_EMAIL', clean_from)
+    _, clean_admin = parseaddr(raw_admin)
+    destinatario = clean_admin or clean_from
+
+    if not destinatario:
+        logger.warning('[Stock bajo] No hay ADMIN_EMAIL ni DEFAULT_FROM_EMAIL configurado.')
+        return productos_bajos
+
+    asunto = f'Alerta de Inventario: {len(productos_bajos)} producto(s) con stock bajo — {empresa_nombre}'
+
+    lineas_txt = []
+    filas_html = []
+    for prod in productos_bajos:
+        stock_actual = int(prod['stock'])
+        etiqueta = 'AGOTADO' if stock_actual <= 0 else 'STOCK BAJO'
+        color_badge = '#b91c1c' if stock_actual <= 0 else '#b45309'
+        bg_badge = '#fee2e2' if stock_actual <= 0 else '#fef3c7'
+        lineas_txt.append(f"- {prod['nombre']}: {stock_actual} unidad(es) [{etiqueta}]")
+        filas_html.append(
+            f'<tr>'
+            f'<td style="padding:10px 8px;border-bottom:1px solid #eeeeee;"><strong>{prod["nombre"]}</strong></td>'
+            f'<td style="padding:10px 8px;border-bottom:1px solid #eeeeee;text-align:center;font-weight:bold;">{stock_actual}</td>'
+            f'<td style="padding:10px 8px;border-bottom:1px solid #eeeeee;text-align:center;">'
+            f'<span style="background:{bg_badge};color:{color_badge};padding:3px 8px;border-radius:12px;font-size:11px;font-weight:bold;">{etiqueta}</span>'
+            f'</td>'
+            f'</tr>'
+        )
+
+    detalle_txt = '\n'.join(lineas_txt)
+    detalle_html = ''.join(filas_html)
+
+    logo_bytes, logo_ext = _obtener_logo_bytes_y_mime()
+    if logo_bytes:
+        logo_html = (
+            '<img src="cid:logo_dandelion" alt="Dandelion Star" width="68" height="68" '
+            'style="display:block;width:68px;height:68px;border-radius:50%;border:2px solid #B8963E;object-fit:cover;">'
+        )
+    else:
+        logo_html = (
+            '<div style="width:68px;height:68px;border-radius:50%;border:2px solid #B8963E;'
+            'background:#1e1e1e;color:#E6C775;text-align:center;line-height:68px;'
+            'font-family:Georgia,serif;font-size:20px;font-weight:bold;">DS</div>'
+        )
+
+    cuerpo_txt = (
+        f'Alerta de Inventario — {empresa_nombre}\n\n'
+        f'Los siguientes productos tienen existencias por debajo del mínimo ({umbral} unidades):\n\n'
+        f'{detalle_txt}\n\n'
+        f'Te recomendamos reabastecer el inventario desde el panel de {empresa_nombre}.'
+    )
+
+    cuerpo_html = f"""<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"></head>
+<body style="margin:0;padding:20px;background-color:#f4f4f5;font-family:Georgia,'Times New Roman',serif;">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #dcdcdc;border-radius:8px;overflow:hidden;">
+    <table style="width:100%;border-collapse:collapse;background:#1A1A1A;color:#ffffff;">
+      <tr>
+        <td style="width:84px;padding:16px 12px 16px 20px;vertical-align:middle;text-align:left;">
+          {logo_html}
+        </td>
+        <td style="padding:16px 20px 16px 6px;vertical-align:middle;text-align:left;">
+          <div style="font-size:22px;font-style:italic;color:#E6C775;letter-spacing:0.5px;">{empresa_nombre}</div>
+          <div style="font-family:Arial,sans-serif;font-size:12px;color:#fca5a5;margin-top:4px;font-weight:bold;">
+            Alerta de Stock Bajo (Mínimo: {umbral} uds.)
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div style="padding:24px;color:#222222;font-family:Arial,Helvetica,sans-serif;line-height:1.5;">
+      <p style="margin-top:0;">Hola,</p>
+      <p>Se detectaron <strong>{len(productos_bajos)} producto(s)</strong> con inventario bajo o agotado en <strong>{empresa_nombre}</strong>:</p>
+
+      <table style="width:100%;border-collapse:collapse;margin:18px 0;font-size:14px;">
+        <thead>
+          <tr style="background:#232323;color:#ffffff;">
+            <th style="padding:9px 8px;text-align:left;font-weight:normal;">PRODUCTO</th>
+            <th style="padding:9px 8px;text-align:center;font-weight:normal;">STOCK ACTUAL</th>
+            <th style="padding:9px 8px;text-align:center;font-weight:normal;">ESTADO</th>
+          </tr>
+        </thead>
+        <tbody>
+          {detalle_html}
+        </tbody>
+      </table>
+
+      <hr style="border:none;border-top:1px solid #B8963E;margin:20px 0;">
+      <p style="font-size:12px;color:#6c757d;margin:0;">
+        Notificación automática generada por el sistema de inventario de <strong>{empresa_nombre}</strong>.
+      </p>
+    </div>
+  </div>
+</body>
+</html>"""
+
+    try:
+        msg = EmailMultiAlternatives(
+            subject=asunto,
+            body=cuerpo_txt,
+            from_email=remitente,
+            to=[destinatario],
+            reply_to=[clean_from],
+        )
+        msg.attach_alternative(cuerpo_html, 'text/html')
+
+        if logo_bytes:
+            img_inline = MIMEImage(logo_bytes, _subtype=logo_ext)
+            img_inline.add_header('Content-ID', '<logo_dandelion>')
+            img_inline.add_header('Content-Disposition', 'inline', filename=f'logo_dandelion.{logo_ext}')
+            msg.attach(img_inline)
+
+        msg.send(fail_silently=False)
+        logger.info(f'[Stock bajo] Alerta enviada a {destinatario} por {len(productos_bajos)} producto(s).')
+    except Exception as exc:
+        logger.error(f'[Stock bajo] Error enviando alerta a {destinatario}: {exc}')
+
+    return productos_bajos
+
+
 def enviar_correo_pedido_inmediato(pedido) -> bool:
     """Construye y envía el correo de confirmación con el logo de Dandelion Star y el PDF oficial."""
     destinatario = getattr(pedido.cliente, 'correo', '').strip()
@@ -189,11 +326,18 @@ def enviar_correo_pedido_inmediato(pedido) -> bool:
     items = pedido.items_snapshot or []
     lineas_txt = []
     filas_html = []
+    productos_ids_pedido = []
 
     for item in items:
         nombre = item.get('nombre', 'Producto')
         cantidad = int(item.get('cantidad', 1))
         precio = item.get('precio', '0.00')
+        pid = item.get('producto_id') or item.get('id')
+        if pid:
+            try:
+                productos_ids_pedido.append(int(pid))
+            except (ValueError, TypeError):
+                pass
         lineas_txt.append(f'- {nombre} x{cantidad} (${precio} c/u)')
         filas_html.append(
             f'<tr>'
@@ -234,7 +378,6 @@ def enviar_correo_pedido_inmediato(pedido) -> bool:
 <head><meta charset="utf-8"></head>
 <body style="margin:0;padding:20px;background-color:#f4f4f5;font-family:Georgia,'Times New Roman',serif;">
   <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #dcdcdc;border-radius:8px;overflow:hidden;">
-    <!-- Encabezado con logo en esquina superior izquierda y nombre de empresa -->
     <table style="width:100%;border-collapse:collapse;background:#1A1A1A;color:#ffffff;">
       <tr>
         <td style="width:84px;padding:16px 12px 16px 20px;vertical-align:middle;text-align:left;">
@@ -302,6 +445,13 @@ def enviar_correo_pedido_inmediato(pedido) -> bool:
 
         enviados = msg.send(fail_silently=False)
         logger.info(f'[Correo pedido] Enviado ({enviados}) a {destinatario} para {pedido.numero_pedido}.')
+
+        # Verificar si alguno de los productos comprados quedó con stock bajo
+        try:
+            notificar_stock_bajo_inmediato(umbral=5, productos_ids=productos_ids_pedido or None)
+        except Exception as stock_exc:
+            logger.warning(f'[Stock bajo] Error verificando stock tras pedido {pedido.numero_pedido}: {stock_exc}')
+
         return enviados > 0
     except Exception as exc:
         logger.error(f'[Correo pedido] Error enviando a {destinatario}: {exc}')
@@ -348,15 +498,8 @@ def enviar_confirmacion_pedido(self, pedido_id: int) -> dict:
     name='ventas.verificar_stock_bajo',
 )
 def verificar_stock_bajo(self, umbral: int = 5) -> dict:
-    """Verifica productos con stock por debajo del umbral (placeholder W16)."""
-    from productos.models import Producto
-
-    productos_bajos = list(
-        Producto.objects
-        .filter(activo=True, stock__lt=umbral)
-        .values('pk', 'nombre', 'stock')
-        .order_by('stock')
-    )
+    """Verifica productos con stock por debajo del umbral y notifica por correo."""
+    productos_bajos = notificar_stock_bajo_inmediato(umbral=umbral)
 
     if productos_bajos:
         logger.warning(

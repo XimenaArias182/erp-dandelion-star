@@ -1,4 +1,4 @@
-# ventas/views.py
+﻿# ventas/views.py
 """Vistas de la app ventas — W07.
 
 Lectura: VentaListView y VentaDetailView.
@@ -56,6 +56,12 @@ def crear_venta(request):
                             detalle = f.save(commit=False)
                             detalle.venta = venta
                             detalle.save()
+                    try:
+                        from ventas.tasks import notificar_stock_bajo_inmediato
+                        pids = list(venta.detalles.values_list('producto_id', flat=True))
+                        notificar_stock_bajo_inmediato(umbral=5, productos_ids=pids)
+                    except Exception:
+                        pass
                     messages.success(
                         request,
                         f'Venta #{venta.pk} registrada. Total: ${venta.total:.2f}'
@@ -262,3 +268,4 @@ def venta_pdf(request, venta_id: int) -> HttpResponse:
         f'attachment; filename="factura_{venta.pk:05d}.pdf"'
     )
     return response
+
