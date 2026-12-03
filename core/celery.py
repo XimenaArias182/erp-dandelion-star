@@ -1,4 +1,4 @@
-"""Configuración de la aplicación Celery para el proyecto ERP Django — W16."""
+﻿"""Configuración de la aplicación Celery para el proyecto ERP Django — W16."""
 import os
 
 from celery import Celery
@@ -14,3 +14,4 @@ app.autodiscover_tasks()
 def debug_task(self):
     """Tarea de diagnóstico."""
     print(f'Request: {self.request!r}')
+
