@@ -1,4 +1,4 @@
-"""Configuración de la aplicación Celery para el proyecto ERP Django — W16."""
+﻿"""Configuración de la aplicación Celery para el proyecto ERP Django — W16."""
 import os
 
 from celery import Celery
@@ -15,7 +15,8 @@ app.autodiscover_tasks()
 app.conf.beat_schedule = {
     'reporte-diario-ventas-inventario': {
         'task': 'ventas.enviar_reporte_diario',
-        'schedule': crontab(hour=18, minute=50),
+        'schedule': crontab(hour=18, minute=0),
+        'options': {'expires': 1800},
     },
 }
 
@@ -24,4 +25,3 @@ app.conf.beat_schedule = {
 def debug_task(self):
     """Tarea de diagnóstico."""
     print(f'Request: {self.request!r}')
-

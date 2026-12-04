@@ -453,6 +453,10 @@ def enviar_confirmacion_pedido(self, pedido_id: int) -> dict:
         logger.error(f'[Tarea enviar_confirmacion] Pedido {pedido_id} no existe.')
         return {'estado': 'error', 'pedido_id': pedido_id}
 
+    if pedido.fecha_pedido and (timezone.now() - pedido.fecha_pedido).total_seconds() > 3600:
+        logger.warning(f'[Tarea enviar_confirmacion] Pedido {pedido.numero_pedido} ignorado por antigüedad (>1h).')
+        return {'estado': 'ignorado_antiguo', 'pedido_id': pedido_id}
+
     logger.info(
         f'[Tarea enviar_confirmacion] Procesando pedido '
         f'{pedido.numero_pedido} para {pedido.cliente.correo}. '
@@ -670,5 +674,11 @@ def enviar_reporte_diario_inmediato(fecha_objetivo=None) -> dict:
     name='ventas.enviar_reporte_diario',
 )
 def enviar_reporte_diario(self) -> dict:
-    """Tarea programada de Celery Beat para enviar el reporte diario."""
+    """Tarea programada de Celery Beat para enviar el reporte diario una única vez a las 18:00."""
+    from django.core.cache import cache
+    ahora = timezone.localtime(timezone.now())
+    clave = f'reporte_diario_enviado_{ahora.date().isoformat()}'
+    if not cache.add(clave, True, timeout=86400):
+        logger.info('[Reporte diario] Ya fue enviado hoy; se omite duplicado.')
+        return {'estado': 'ya_enviado_hoy', 'fecha': ahora.date().isoformat()}
     return enviar_reporte_diario_inmediato()
