@@ -144,15 +144,17 @@ ACCOUNT_SESSION_REMEMBER   = True
     
 
 JAZZMIN_SETTINGS = {
+    "custom_css": "css/ds_admin_login.css",
     "custom_js": "js/ds_global_theme_font.js",
     'site_title':       'Dandelion Star',
     'site_header':      'Ximena Arias Moya',
     'site_brand':       'DANDELION STAR',
     'welcome_sign':     'Bienvenido a Dandelion Star ',
     'copyright':        'Ximena Arias Moya',
-    "welcome_sign": "DANDELION STAR",
-    'site_icon':        None,
-    'site_logo':        None,
+    "welcome_sign": "Dandelion Star",
+    'site_icon':        'img/logo.png',
+    'site_logo':        'img/logo.png',
+    'login_logo':       'img/logo.png',
     'search_model':     ['clientes.Cliente', 'productos.Producto'],
     'topmenu_links': [
         {'name': 'Inicio ERP',   'url': '/', 'new_window': False},

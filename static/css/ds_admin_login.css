@@ -1,0 +1,112 @@
+﻿/* Estética minimalista y elegante Dandelion Star para el login administrativo (/admin/login/) */
+body.login-page {
+    background: radial-gradient(circle at top, #FBF9F5 0%, #F2EFE9 100%) !important;
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    color: #1A1A1A !important;
+}
+
+body.login-page .login-box {
+    width: 100% !important;
+    max-width: 400px !important;
+    margin: 0 auto !important;
+}
+
+/* Reemplazar la "A" por el logotipo circular de la empresa */
+body.login-page .login-logo {
+    margin-bottom: 1.25rem !important;
+}
+
+body.login-page .login-logo a {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+}
+
+body.login-page .login-logo img {
+    width: 92px !important;
+    height: 92px !important;
+    max-height: 92px !important;
+    border-radius: 50% !important;
+    object-fit: contain !important;
+    background: #FFFFFF !important;
+    padding: 6px !important;
+    border: 1px solid rgba(154, 112, 20, 0.25) !important;
+    box-shadow: 0 8px 24px rgba(26, 26, 26, 0.08) !important;
+}
+
+/* Tarjeta minimalista */
+body.login-page .card {
+    background: #FFFFFF !important;
+    border: 1px solid #E6E1D6 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 14px 38px rgba(26, 26, 26, 0.06) !important;
+}
+
+body.login-page .login-card-body {
+    background: transparent !important;
+    padding: 2.1rem 2rem !important;
+    border-radius: 14px !important;
+}
+
+body.login-page .login-box-msg {
+    color: #9A7014 !important;
+    -webkit-text-fill-color: #9A7014 !important;
+    font-size: 2rem !important;
+    margin-bottom: 1.25rem !important;
+    padding: 0 0 0.75rem 0 !important;
+    border-bottom: 1px solid #F0ECE3 !important;
+}
+
+/* Inputs limpios */
+body.login-page .input-group .form-control {
+    border: 1px solid #DDD6C7 !important;
+    border-right: none !important;
+    border-radius: 8px 0 0 8px !important;
+    background-color: #FDFCFA !important;
+    color: #1A1A1A !important;
+    font-size: 0.9rem !important;
+    height: 44px !important;
+    box-shadow: none !important;
+}
+
+body.login-page .input-group .form-control:focus {
+    border-color: #9A7014 !important;
+    background-color: #FFFFFF !important;
+}
+
+body.login-page .input-group-text {
+    border: 1px solid #DDD6C7 !important;
+    border-left: none !important;
+    border-radius: 0 8px 8px 0 !important;
+    background-color: #FDFCFA !important;
+    color: #9A7014 !important;
+}
+
+body.login-page .input-group:focus-within .input-group-text {
+    border-color: #9A7014 !important;
+    background-color: #FFFFFF !important;
+}
+
+/* Botón principal elegante (adiós azul genérico) */
+body.login-page .btn-primary {
+    background-color: #1A1A1A !important;
+    border-color: #1A1A1A !important;
+    color: #F6D879 !important;
+    border-radius: 8px !important;
+    height: 44px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
+    font-size: 0.78rem !important;
+    margin-top: 0.4rem !important;
+    transition: all 0.25s ease !important;
+}
+
+body.login-page .btn-primary:hover,
+body.login-page .btn-primary:focus {
+    background-color: #9A7014 !important;
+    border-color: #9A7014 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 18px rgba(154, 112, 20, 0.25) !important;
+}
