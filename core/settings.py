@@ -145,8 +145,6 @@ ACCOUNT_SESSION_REMEMBER   = True
 
 JAZZMIN_SETTINGS = {
     "custom_js": "js/ds_global_theme_font.js",
-    "login_logo_dark": "img/logo.png",
-    "login_logo": "img/logo.png",
     'site_title':       'Dandelion Star',
     'site_header':      'Ximena Arias Moya',
     'site_brand':       'DANDELION STAR',

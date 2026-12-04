@@ -15,7 +15,7 @@ app.autodiscover_tasks()
 app.conf.beat_schedule = {
     'reporte-diario-ventas-inventario': {
         'task': 'ventas.enviar_reporte_diario',
-        'schedule': crontab(hour=18, minute=30),
+        'schedule': crontab(hour=18, minute=50),
     },
 }
 
