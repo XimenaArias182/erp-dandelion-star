@@ -3,7 +3,7 @@ from django.views.static import serve
 from productos.views import producto_detalle_variantes, producto_agregar_color, producto_eliminar_color, producto_agregar_imagenes, producto_eliminar_imagen, api_catalogo_variantes
 # core/urls.py — agregar las rutas de API y token
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include 
 from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework.authtoken.views import obtain_auth_token
