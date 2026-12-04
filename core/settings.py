@@ -59,7 +59,6 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'core.urls'
 
-
 # ── Templates ─────────────────────────────────────────────────────────────
 TEMPLATES = [
     {
@@ -315,7 +314,7 @@ if _raw_cloudinary_url.startswith('cloudinary://'):
         STORAGES['default'] = {'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage'}
 
 
-#CONFIGURACION DE CORREO TRANSACCIONAL (SENDGRID SMTP) ?
+#CONFIGURACION DE CORREO TRANSACCIONAL (SENDGRID SMTP) ???????????????
 import os as _os_mail
 
 _sendgrid_key = _os_mail.environ.get('SENDGRID_API_KEY', '').strip()
