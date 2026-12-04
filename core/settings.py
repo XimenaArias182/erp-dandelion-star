@@ -59,6 +59,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'core.urls'
 
+
 # ── Templates ─────────────────────────────────────────────────────────────
 TEMPLATES = [
     {
