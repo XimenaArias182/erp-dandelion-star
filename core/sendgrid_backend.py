@@ -1,10 +1,19 @@
 ﻿import base64
 import json
 import os
+import ssl
 import urllib.error
 import urllib.request
 from email.utils import parseaddr
 from django.core.mail.backends.base import BaseEmailBackend
+
+
+def _get_ssl_context():
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return ssl.create_default_context()
 
 
 class SendGridAPIBackend(BaseEmailBackend):
@@ -14,6 +23,7 @@ class SendGridAPIBackend(BaseEmailBackend):
             print("[SENDGRID] ERROR: Falta la variable SENDGRID_API_KEY en Render.")
             return 0
 
+        ssl_ctx = _get_ssl_context()
         sent_count = 0
         for message in email_messages:
             try:
@@ -86,7 +96,7 @@ class SendGridAPIBackend(BaseEmailBackend):
                     },
                     method='POST',
                 )
-                with urllib.request.urlopen(req, timeout=15) as resp:
+                with urllib.request.urlopen(req, timeout=15, context=ssl_ctx) as resp:
                     print(f"[SENDGRID] OK ({resp.status}) enviado a {message.to} desde {from_addr}")
                     sent_count += 1
             except urllib.error.HTTPError as e:

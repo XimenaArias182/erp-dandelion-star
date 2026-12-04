@@ -83,7 +83,7 @@ def _generar_pdf_pedido(pedido) -> bytes | None:
         config = None
 
     ahora = timezone.localtime(timezone.now())
-    fecha_doc = getattr(pedido, 'creado_en', None) or ahora
+    fecha_doc = getattr(pedido, 'fecha_pedido', None) or ahora
     if timezone.is_aware(fecha_doc):
         fecha_doc = timezone.localtime(fecha_doc)
 
@@ -507,7 +507,7 @@ def enviar_reporte_diario_inmediato(fecha_objetivo=None) -> dict:
     dia = fecha_objetivo or ahora.date()
 
     ventas_qs = Venta.objects.filter(fecha__date=dia)
-    pedidos_qs = Pedido.objects.filter(creado_en__date=dia).exclude(estado__iexact='cancelado')
+    pedidos_qs = Pedido.objects.filter(fecha_pedido__date=dia).exclude(estado__iexact='cancelado')
 
     total_ventas_internas = Decimal('0.00')
     for v in ventas_qs:

@@ -1,9 +1,14 @@
-# render.yaml — versión con Docker (reemplaza la versión buildpack)
-services:
+﻿services:
+  - type: redis
+    name: erp-django-redis
+    plan: free
+    region: oregon
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
 
   - type: web
     name: erp-django-utec
-    env: docker
+    runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
     plan: free
@@ -16,6 +21,8 @@ services:
         generateValue: true
       - key: DEBUG
         value: "False"
+      - key: RUN_CELERY_EMBEDDED
+        value: "True"
       - key: DATABASE_URL
         fromDatabase:
           name: erp-django-db
@@ -41,58 +48,13 @@ services:
       - key: SENDGRID_API_KEY
         sync: false
       - key: DEFAULT_FROM_EMAIL
-        value: "ERP Django <noreply@erp-django.com>"
+        value: "Dandelion Star <noreply@erp-django.com>"
       - key: ADMIN_EMAIL
         sync: false
-      - key: AWS_ACCESS_KEY_ID
+      - key: SITE_URL
+        value: "https://erp-dandelion-star.onrender.com"
+      - key: CLOUDINARY_URL
         sync: false
-      - key: AWS_SECRET_ACCESS_KEY
-        sync: false
-      - key: AWS_STORAGE_BUCKET_NAME
-        sync: false
-
-  - type: worker
-    name: erp-django-celery-worker
-    env: docker
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    plan: free
-    startCommand: celery -A core worker -l info -Q erp_django
-    envVars:
-      - key: DJANGO_SETTINGS_MODULE
-        value: core.settings_prod
-      - key: DATABASE_URL
-        fromDatabase:
-          name: erp-django-db
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: erp-django-redis
-          property: connectionString
-      - key: SENDGRID_API_KEY
-        sync: false
-
-  - type: worker
-    name: erp-django-celery-beat
-    env: docker
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    plan: free
-    numInstances: 1
-    startCommand: celery -A core beat -l info
-    envVars:
-      - key: DJANGO_SETTINGS_MODULE
-        value: core.settings_prod
-      - key: DATABASE_URL
-        fromDatabase:
-          name: erp-django-db
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: erp-django-redis
-          property: connectionString
 
 databases:
   - name: erp-django-db
@@ -100,8 +62,3 @@ databases:
     region: oregon
     databaseName: erp_db
     user: erp_user
-
-  - name: erp-django-redis
-    type: redis
-    plan: free
-    region: oregon
