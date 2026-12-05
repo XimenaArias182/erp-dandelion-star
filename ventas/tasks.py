@@ -221,7 +221,7 @@ def notificar_stock_bajo_inmediato(umbral: int = 5, productos_ids: list[int] | N
         etiqueta = 'AGOTADO' if stock_actual <= 0 else 'STOCK BAJO'
         color_badge = '#b91c1c' if stock_actual <= 0 else '#b45309'
         bg_badge = '#fee2e2' if stock_actual <= 0 else '#fef3c7'
-        lineas_txt.append(f"- {prod['nombre']}: {stock_actual} unidad(es) [{etiqueta}]")
+        lineas_txt.append(f"- {prod['nombre']}: {stock_actual} pieza(s) [{etiqueta}]")
         filas_html.append(
             f'<tr>'
             f'<td style="padding:10px 8px;border-bottom:1px solid #eeeeee;"><strong>{prod["nombre"]}</strong></td>'
@@ -256,7 +256,7 @@ def notificar_stock_bajo_inmediato(umbral: int = 5, productos_ids: list[int] | N
         <td style="padding:16px 20px 16px 6px;vertical-align:middle;text-align:left;">
           <div style="font-size:22px;font-style:italic;color:#E6C775;letter-spacing:0.5px;">{empresa_nombre}</div>
           <div style="font-family:Arial,sans-serif;font-size:12px;color:#fca5a5;margin-top:4px;font-weight:bold;">
-            Alerta de Stock Bajo (Mínimo: {umbral} uds.)
+            Alerta de Stock Bajo (Mínimo: {umbral} piezas)
           </div>
         </td>
       </tr>
@@ -550,12 +550,12 @@ def enviar_reporte_diario_inmediato(fecha_objetivo=None) -> dict:
         filas_stock = ''.join(
             f'<tr>'
             f'<td style="padding:8px;border-bottom:1px solid #eeeeee;">{p["nombre"]}</td>'
-            f'<td style="padding:8px;border-bottom:1px solid #eeeeee;text-align:center;font-weight:bold;color:#b91c1c;">{p["stock"]} uds.</td>'
+            f'<td style="padding:8px;border-bottom:1px solid #eeeeee;text-align:center;font-weight:bold;color:#b91c1c;">{p["stock"]} piezas</td>'
             f'</tr>'
             for p in productos_bajos
         )
         bloque_stock_html = f"""
-        <h3 style="font-size:15px;color:#232323;margin:22px 0 8px 0;">Productos con Stock Bajo (&lt; 5 uds.)</h3>
+        <h3 style="font-size:15px;color:#232323;margin:22px 0 8px 0;">Productos con Stock Bajo (&lt; 5 piezas)</h3>
         <table style="width:100%;border-collapse:collapse;font-size:13px;">
           <thead>
             <tr style="background:#232323;color:#ffffff;">
@@ -565,10 +565,10 @@ def enviar_reporte_diario_inmediato(fecha_objetivo=None) -> dict:
           </thead>
           <tbody>{filas_stock}</tbody>
         </table>"""
-        bloque_stock_txt = '\n'.join(f"- {p['nombre']}: {p['stock']} uds." for p in productos_bajos)
+        bloque_stock_txt = '\n'.join(f"- {p['nombre']}: {p['stock']} piezas" for p in productos_bajos)
     else:
-        bloque_stock_html = '<p style="font-size:13px;color:#15803d;margin-top:18px;">&#10003; Todo el inventario se encuentra en niveles óptimos (&ge; 5 unidades).</p>'
-        bloque_stock_txt = 'Todo el inventario se encuentra en niveles óptimos (>= 5 unidades).'
+        bloque_stock_html = '<p style="font-size:13px;color:#15803d;margin-top:18px;">&#10003; Todo el inventario se encuentra en niveles óptimos (&ge; 5 piezas).</p>'
+        bloque_stock_txt = 'Todo el inventario se encuentra en niveles óptimos (>= 5 piezas).'
 
     cuerpo_txt = (
         f'Reporte Diario de Operaciones — {empresa_nombre} ({fecha_str})\n\n'
