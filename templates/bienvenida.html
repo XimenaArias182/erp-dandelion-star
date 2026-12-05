@@ -395,64 +395,70 @@
 
     </div>
 
-<!-- ESCENA CINEMATOGRÁFICA ALPINA DANDELION STAR -->
-<div id="dsCinemaAlpine" aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#0d1522;">
-    <!-- Capa 1: Paisaje alpino fotorrealista con atardecer y villa iluminada -->
-    <div id="dsAlpineBackdrop" style="position:absolute;inset:0;
-        background:
-          linear-gradient(180deg, rgba(10,16,26,0.42) 0%, rgba(10,16,26,0.12) 32%, rgba(10,16,26,0.06) 68%, rgba(10,16,26,0.34) 100%),
-          url('/static/img/villa_alpina_base.jpg') center center / cover no-repeat;
-        transform: scale(1.01);">
-    </div>
-    <!-- Capa 2: Lienzo de alta definición para el tren articulado, humo de chimeneas y luz volumétrica -->
+<!-- ESCENA CINEMATOGRÁFICA ALPINA 100% EN CÓDIGO DANDELION STAR -->
+<div id="dsCinemaAlpine" aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#0b1320;">
+    <!-- Lienzo 1: Villa alpina, montañas al atardecer y vías férreas generadas 100% por código -->
+    <canvas id="dsAlpineBackdropCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
+    <!-- Lienzo 2: Tren articulado Dandelion Star, humo volumétrico y nieve en tiempo real -->
     <canvas id="dsCinemaTrainCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
 </div>
 <script>
 (function () {
-    var canvas = document.getElementById('dsCinemaTrainCanvas');
-    if (!canvas) return;
-    var ctx = canvas.getContext('2d');
+    var bgCanvas = document.getElementById('dsAlpineBackdropCanvas');
+    var trainCanvas = document.getElementById('dsCinemaTrainCanvas');
+    if (!bgCanvas || !trainCanvas) return;
 
-    // Ocultar cualquier resto de corredor 2D anterior si existiera en caché DOM
+    var bgCtx = bgCanvas.getContext('2d');
+    var ctx = trainCanvas.getContext('2d');
+
     var oldCorridor = document.getElementById('dsTrainCorridor');
     if (oldCorridor) oldCorridor.style.display = 'none';
 
-    function resizeCanvas() {
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(window.innerWidth * dpr);
-        canvas.height = Math.floor(window.innerHeight * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Ruido determinista para montañas rocosas, nieve y texturas naturales en código
+    function hash(x, y) {
+        var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return n - Math.floor(n);
     }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    function noise1D(x) {
+        var i = Math.floor(x);
+        var f = x - i;
+        var u = f * f * (3 - 2 * f);
+        return hash(i, 1.3) * (1 - u) + hash(i + 1, 1.3) * u;
+    }
+    function fbm1D(x) {
+        var v = 0, a = 0.5, freq = 1;
+        for (var i = 0; i < 5; i++) {
+            v += a * noise1D(x * freq);
+            freq *= 2.1;
+            amp *= 0.5;
+            a *= 0.5;
+        }
+        return v;
+    }
 
-    // Trayectoria normalizada (0..1 en ancho y alto de pantalla) calibrada exactamente sobre las vías:
-    // 1. Sale pequeño en el viaducto lejano izquierdo (x=0.14, y=0.45)
-    // 2. Baja bordeando el valle nevado hacia el puente de piedra bajo la villa derecha (x=0.87, y=0.58)
-    // 3. Gira en el puente derecho y cruza todo el primer plano hacia la izquierda/derecha sobre los rieles inferiores
-    var waypoints = [
-        { x: 0.145, y: 0.445, s: 0.11, dir: 1 },  // Viaducto lejano izquierdo (muy pequeño)
-        { x: 0.175, y: 0.475, s: 0.14, dir: 1 },  // Curva del viaducto izquierdo
-        { x: 0.085, y: 0.545, s: 0.21, dir: -1 }, // Giro en el borde izquierdo
-        { x: 0.185, y: 0.625, s: 0.29, dir: 1 },  // Cruzando la loma media hacia la derecha
-        { x: 0.480, y: 0.665, s: 0.36, dir: 1 },  // Camino por la orilla bajo la villa
-        { x: 0.785, y: 0.565, s: 0.43, dir: 1 },  // Subiendo al viaducto derecho junto a la villa
-        { x: 0.885, y: 0.615, s: 0.54, dir: -1 }, // Curva cerrada del puente de piedra derecho
-        { x: 0.805, y: 0.715, s: 0.68, dir: -1 }, // Descendiendo del viaducto hacia el primer plano
-        { x: 0.550, y: 0.785, s: 0.84, dir: -1 }, // Entrando a la vía principal inferior
-        { x: 0.220, y: 0.825, s: 0.96, dir: -1 }, // Primer plano izquierdo
-        { x: -0.02, y: 0.845, s: 1.04, dir: -1 }, // Giro amplio hacia la vía frontal
-        { x: 0.250, y: 0.875, s: 1.08, dir: 1 },  // Vía frontal en primer plano (tamaño completo)
-        { x: 0.620, y: 0.892, s: 1.12, dir: 1 },  // Frente central con máximo detalle
-        { x: 1.180, y: 0.910, s: 1.15, dir: 1 }   // Salida por la derecha en primer plano
+    // Trayectoria única compartida por las vías dibujadas y el tren (bordea la orilla izquierda/inferior de la villa)
+    var trackWaypoints = [
+        { x: 0.085, y: 0.435, s: 0.13 }, // Viaducto lejano en la ladera izquierda
+        { x: 0.155, y: 0.465, s: 0.16 }, // Curva del viaducto izquierdo
+        { x: 0.065, y: 0.545, s: 0.24 }, // Giro amplio en el valle izquierdo (lejos de la villa)
+        { x: 0.175, y: 0.635, s: 0.34 }, // Bajando por la loma nevada izquierda
+        { x: 0.440, y: 0.695, s: 0.46 }, // Orilla inferior externa de la villa (debajo de las cabañas)
+        { x: 0.745, y: 0.675, s: 0.58 }, // Puente de piedra en la orilla derecha debajo de la villa
+        { x: 0.855, y: 0.725, s: 0.70 }, // Curva de salida del puente derecho
+        { x: 0.720, y: 0.795, s: 0.84 }, // Descenso hacia la recta frontal
+        { x: 0.360, y: 0.835, s: 0.94 }, // Vía frontal izquierda
+        { x: 0.050, y: 0.855, s: 1.00 }, // Curva suave en primer plano izquierdo
+        { x: 0.320, y: 0.888, s: 1.06 }, // Recta principal en primer plano (tamaño completo)
+        { x: 0.680, y: 0.902, s: 1.10 }, // Centro-derecha en primer plano
+        { x: 1.180, y: 0.915, s: 1.12 }  // Salida por la derecha
     ];
 
-    function buildSmoothTrack(W, H) {
-        var pts = waypoints.map(function (p) {
+    function buildTrackCurve(W, H) {
+        var pts = trackWaypoints.map(function (p) {
             return { x: p.x * W, y: p.y * H, s: p.s };
         });
         var dense = [];
-        var steps = 32;
+        var steps = 36;
         for (var i = 0; i < pts.length - 1; i++) {
             var p0 = pts[Math.max(0, i - 1)];
             var p1 = pts[i];
@@ -501,95 +507,432 @@
         };
     }
 
-    // Dibujar un vagón de lujo Dandelion Star (verde esmeralda, techo blanco nevado, doble filete dorado y ventanas iluminadas)
-    function drawLuxuryCoach(ctx, w, h, wheelPhase, isTender) {
-        // Sombra proyectada sobre los rieles
-        ctx.fillStyle = 'rgba(8, 14, 22, 0.52)';
-        ctx.beginPath();
-        ctx.ellipse(0, 2, w * 0.52, 4.5, 0, 0, Math.PI * 2);
-        ctx.fill();
+    // Dibuja un abeto alpino realista con múltiples capas de ramas y nieve
+    function drawRealisticPine(c, x, y, scale) {
+        c.save();
+        c.translate(x, y);
+        c.scale(scale, scale);
 
-        // Bastidor y bogies metálicos
-        ctx.fillStyle = '#15191c';
-        ctx.fillRect(-w * 0.48, -h * 0.22, w * 0.96, h * 0.11);
+        // Sombra proyectada en la nieve
+        c.fillStyle = 'rgba(18, 32, 52, 0.28)';
+        c.beginPath();
+        c.ellipse(6, 2, 22, 5, 0.15, 0, Math.PI * 2);
+        c.fill();
 
-        // Ruedas con llanta de acero y centro dorado
+        // Tronco
+        c.fillStyle = '#23150e';
+        c.fillRect(-3, -14, 6, 16);
+
+        // 5 niveles de ramas oscuras con nieve acumulada encima
+        for (var tier = 0; tier < 5; tier++) {
+            var w = 34 - tier * 5.2;
+            var h = 24 - tier * 2.2;
+            var topY = -28 - tier * 14;
+
+            c.fillStyle = tier % 2 === 0 ? '#112426' : '#162d2f';
+            c.beginPath();
+            c.moveTo(0, topY - h);
+            c.lineTo(-w, topY);
+            c.quadraticCurveTo(0, topY + 5, w, topY);
+            c.closePath();
+            c.fill();
+
+            // Nieve sobre las ramas
+            c.fillStyle = '#edf3fa';
+            c.beginPath();
+            c.moveTo(0, topY - h);
+            c.lineTo(-w * 0.72, topY - h * 0.34);
+            c.quadraticCurveTo(-w * 0.2, topY - h * 0.18, 0, topY - h * 0.38);
+            c.quadraticCurveTo(w * 0.25, topY - h * 0.15, w * 0.74, topY - h * 0.32);
+            c.closePath();
+            c.fill();
+        }
+        c.restore();
+    }
+
+    // Dibuja un chalet alpino de madera con balcón, nieve gruesa y luz cálida
+    function drawAlpineChalet(c, x, y, scale) {
+        c.save();
+        c.translate(x, y);
+        c.scale(scale, scale);
+
+        // Resplandor cálido sobre la nieve alrededor de la cabaña
+        var glow = c.createRadialGradient(0, -10, 4, 0, -6, 68);
+        glow.addColorStop(0, 'rgba(255, 194, 102, 0.42)');
+        glow.addColorStop(0.55, 'rgba(255, 168, 72, 0.14)');
+        glow.addColorStop(1, 'rgba(255, 168, 72, 0)');
+        c.fillStyle = glow;
+        c.beginPath();
+        c.ellipse(0, -4, 68, 28, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Cuerpo de madera con tablones horizontales
+        var woodGrad = c.createLinearGradient(-36, -42, 36, 0);
+        woodGrad.addColorStop(0, '#4a2b1a');
+        woodGrad.addColorStop(0.6, '#381f12');
+        woodGrad.addColorStop(1, '#26140b');
+        c.fillStyle = woodGrad;
+        c.fillRect(-36, -40, 72, 40);
+
+        c.strokeStyle = 'rgba(20, 10, 5, 0.45)';
+        c.lineWidth = 1;
+        for (var ly = -35; ly < 0; ly += 5) {
+            c.beginPath();
+            c.moveTo(-36, ly); c.lineTo(36, ly);
+            c.stroke();
+        }
+
+        // Balcón de madera
+        c.fillStyle = '#24130a';
+        c.fillRect(-39, -21, 78, 4);
+        c.fillRect(-39, -27, 78, 2);
+
+        // Chimenea de piedra
+        c.fillStyle = '#3c424a';
+        c.fillRect(16, -66, 9, 18);
+        c.fillStyle = '#f5f8fc';
+        c.fillRect(15, -68, 11, 3.5);
+
+        // Tejado a dos aguas con nieve gruesa
+        c.fillStyle = '#24140c';
+        c.beginPath();
+        c.moveTo(-44, -38);
+        c.lineTo(0, -68);
+        c.lineTo(44, -38);
+        c.closePath();
+        c.fill();
+
+        var snowRoof = c.createLinearGradient(0, -70, 0, -36);
+        snowRoof.addColorStop(0, '#ffffff');
+        snowRoof.addColorStop(1, '#dce6f2');
+        c.fillStyle = snowRoof;
+        c.beginPath();
+        c.moveTo(-46, -39);
+        c.lineTo(0, -71);
+        c.lineTo(46, -39);
+        c.lineTo(42, -34);
+        c.lineTo(0, -61);
+        c.lineTo(-42, -34);
+        c.closePath();
+        c.fill();
+
+        // Ventanas iluminadas cálidas
+        var winCoords = [[-24, -33], [-5, -33], [14, -33], [-22, -15], [12, -15]];
+        for (var w = 0; w < winCoords.length; w++) {
+            var wx = winCoords[w][0], wy = winCoords[w][1];
+            c.fillStyle = '#ffcf70';
+            c.fillRect(wx, wy, 11, 10);
+            c.strokeStyle = '#221209';
+            c.lineWidth = 1.2;
+            c.strokeRect(wx, wy, 11, 10);
+            c.beginPath();
+            c.moveTo(wx + 5.5, wy); c.lineTo(wx + 5.5, wy + 10);
+            c.moveTo(wx, wy + 5); c.lineTo(wx + 11, wy + 5);
+            c.stroke();
+        }
+        c.restore();
+    }
+
+    // Dibuja el viaducto de arcos de piedra y las vías férreas completas sobre la curva
+    function drawRailwayAndViaduct(c, track, W, H) {
+        var samples = track.samples;
+
+        // 1. Arcos del viaducto de piedra en los tramos elevados (izquierda lejana y puente bajo la villa)
+        c.fillStyle = '#323a46';
+        c.strokeStyle = '#1d232c';
+        c.lineWidth = 1.2;
+        for (var i = 4; i < samples.length - 18; i += 14) {
+            var p = samples[i];
+            var normY = p.y / H;
+            // Dibujar pilares de piedra solo en las zonas de viaducto (tramo izquierdo y puente derecho)
+            if ((normY < 0.56) || (p.x / W > 0.62 && normY < 0.76)) {
+                var pierW = 14 * p.s + 4;
+                var pierH = 48 * p.s + 12;
+                c.fillRect(p.x - pierW * 0.5, p.y + 2, pierW, pierH);
+                c.strokeRect(p.x - pierW * 0.5, p.y + 2, pierW, pierH);
+            }
+        }
+
+        // 2. Terraplén de balasto y borde de nieve
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+
+        c.beginPath();
+        for (var j = 0; j < samples.length; j++) {
+            if (j === 0) c.moveTo(samples[j].x, samples[j].y + 3);
+            else c.lineTo(samples[j].x, samples[j].y + 3);
+        }
+        c.strokeStyle = '#e8eff7';
+        c.lineWidth = 24;
+        c.stroke();
+
+        c.beginPath();
+        for (var k = 0; k < samples.length; k++) {
+            if (k === 0) c.moveTo(samples[k].x, samples[k].y + 1);
+            else c.lineTo(samples[k].x, samples[k].y + 1);
+        }
+        c.strokeStyle = '#2d3540';
+        c.lineWidth = 14;
+        c.stroke();
+
+        // 3. Durmientes de madera en perspectiva real
+        for (var d = 0; d < track.totalLen; d += 11) {
+            var st = sampleTrack(track, d);
+            if (!st.visible) continue;
+            var sw = 18 * st.s + 3;
+            var sh = 3.2 * st.s + 0.8;
+            c.save();
+            c.translate(st.x, st.y + 1);
+            c.rotate(st.angle);
+            c.fillStyle = '#36241b';
+            c.fillRect(-sh * 0.5, -sw * 0.5, sh, sw);
+            c.restore();
+            // Avanzar más rápido cuando está cerca para mantener espaciado en perspectiva
+            d += st.s * 7;
+        }
+
+        // 4. Rieles de acero brillante (riel superior e inferior)
+        for (var railOffset = -3.2; railOffset <= 3.2; railOffset += 6.4) {
+            c.beginPath();
+            for (var m = 0; m < samples.length; m++) {
+                var sm = samples[m];
+                var ry = sm.y + railOffset * sm.s;
+                if (m === 0) c.moveTo(sm.x, ry);
+                else c.lineTo(sm.x, ry);
+            }
+            c.strokeStyle = '#b8c4d0';
+            c.lineWidth = 1.8;
+            c.stroke();
+        }
+    }
+
+    // Renderiza toda la escena alpina de fondo en código cada vez que cambia el tamaño de pantalla
+    function renderBackdrop() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var W = window.innerWidth;
+        var H = window.innerHeight;
+        bgCanvas.width = Math.floor(W * dpr);
+        bgCanvas.height = Math.floor(H * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 1. Cielo de atardecer alpino
+        var sky = bgCtx.createLinearGradient(0, 0, 0, H * 0.72);
+        sky.addColorStop(0.00, '#0f1c30');
+        sky.addColorStop(0.32, '#243a57');
+        sky.addColorStop(0.56, '#69586d');
+        sky.addColorStop(0.76, '#dc8664');
+        sky.addColorStop(0.92, '#f5c08e');
+        sky.addColorStop(1.00, '#cfdbe8');
+        bgCtx.fillStyle = sky;
+        bgCtx.fillRect(0, 0, W, H);
+
+        // Resplandor solar cálido en el horizonte izquierdo-central
+        var sun = bgCtx.createRadialGradient(W * 0.30, H * 0.44, 10, W * 0.30, H * 0.44, W * 0.36);
+        sun.addColorStop(0, 'rgba(255, 242, 206, 0.92)');
+        sun.addColorStop(0.42, 'rgba(242, 150, 98, 0.44)');
+        sun.addColorStop(1, 'rgba(36, 58, 87, 0)');
+        bgCtx.fillStyle = sun;
+        bgCtx.fillRect(0, 0, W, H * 0.75);
+
+        // 2. Cordilleras lejanas esculpidas con ruido fractal
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, H * 0.65);
+        for (var x = 0; x <= W; x += 8) {
+            var n = fbm1D(x * 0.0045 + 1.2);
+            var ridge = H * 0.46 - n * H * 0.22 - Math.sin((x / W) * Math.PI) * H * 0.06;
+            bgCtx.lineTo(x, ridge);
+        }
+        bgCtx.lineTo(W, H * 0.70);
+        bgCtx.closePath();
+        var farMtnGrad = bgCtx.createLinearGradient(0, H * 0.24, 0, H * 0.62);
+        farMtnGrad.addColorStop(0, '#5a6e87');
+        farMtnGrad.addColorStop(1, '#26384e');
+        bgCtx.fillStyle = farMtnGrad;
+        bgCtx.fill();
+
+        // Gran montaña rocosa oscura a la derecha detrás de la villa
+        bgCtx.beginPath();
+        bgCtx.moveTo(W * 0.42, H * 0.58);
+        for (var rx = W * 0.42; rx <= W; rx += 8) {
+            var tR = (rx - W * 0.42) / (W * 0.58);
+            var rn = fbm1D(rx * 0.007 + 5.4);
+            var peakY = H * 0.52 - Math.pow(tR, 0.85) * H * 0.44 - rn * H * 0.12;
+            bgCtx.lineTo(rx, peakY);
+        }
+        bgCtx.lineTo(W, H * 0.75);
+        bgCtx.closePath();
+        bgCtx.fillStyle = '#1b293b';
+        bgCtx.fill();
+
+        // Niebla cálida en el fondo del valle
+        var mist = bgCtx.createLinearGradient(0, H * 0.38, 0, H * 0.62);
+        mist.addColorStop(0, 'rgba(243, 192, 146, 0)');
+        mist.addColorStop(0.5, 'rgba(218, 226, 238, 0.36)');
+        mist.addColorStop(1, 'rgba(186, 204, 224, 0)');
+        bgCtx.fillStyle = mist;
+        bgCtx.fillRect(0, H * 0.38, W, H * 0.24);
+
+        // 3. Ladera derecha nevada donde se asienta la villa (zona derecha, lejos de la vía)
+        var slopeGrad = bgCtx.createLinearGradient(W * 0.5, H * 0.28, W, H * 0.72);
+        slopeGrad.addColorStop(0, '#dbe6f2');
+        slopeGrad.addColorStop(0.55, '#bfd0e3');
+        slopeGrad.addColorStop(1, '#98afc9');
+        bgCtx.fillStyle = slopeGrad;
+        bgCtx.beginPath();
+        bgCtx.moveTo(W * 0.44, H * 0.62);
+        bgCtx.quadraticCurveTo(W * 0.68, H * 0.44, W, H * 0.30);
+        bgCtx.lineTo(W, H * 0.76);
+        bgCtx.lineTo(W * 0.40, H * 0.76);
+        bgCtx.closePath();
+        bgCtx.fill();
+
+        // 4. VILLA ALPINA EN LA LADERA DERECHA (Todas las cabañas agrupadas a la derecha, dejando libre la orilla)
+        var chalets = [
+            [0.86, 0.35, 0.52], [0.78, 0.38, 0.58], [0.93, 0.39, 0.62],
+            [0.71, 0.43, 0.68], [0.82, 0.44, 0.74], [0.91, 0.46, 0.78],
+            [0.64, 0.49, 0.78], [0.75, 0.50, 0.86], [0.87, 0.53, 0.94],
+            [0.58, 0.55, 0.82], [0.69, 0.57, 0.96], [0.82, 0.60, 1.06],
+            [0.93, 0.62, 1.12]
+        ];
+        for (var c = 0; c < chalets.length; c++) {
+            drawAlpineChalet(bgCtx, chalets[c][0] * W, chalets[c][1] * H, chalets[c][2]);
+        }
+
+        // Sendero iluminado dentro de la villa (a la derecha)
+        bgCtx.strokeStyle = 'rgba(255, 212, 134, 0.32)';
+        bgCtx.lineWidth = 14;
+        bgCtx.lineCap = 'round';
+        bgCtx.beginPath();
+        bgCtx.moveTo(W * 0.88, H * 0.63);
+        bgCtx.quadraticCurveTo(W * 0.76, H * 0.61, W * 0.64, H * 0.58);
+        bgCtx.stroke();
+
+        // 5. Terreno nevado del valle izquierdo y terraza frontal
+        var valleyGrad = bgCtx.createLinearGradient(0, H * 0.48, 0, H);
+        valleyGrad.addColorStop(0, '#b5c7dc');
+        valleyGrad.addColorStop(0.35, '#dce6f2');
+        valleyGrad.addColorStop(0.75, '#eef4fa');
+        valleyGrad.addColorStop(1, '#c8d6e6');
+        bgCtx.fillStyle = valleyGrad;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, H * 0.46);
+        bgCtx.quadraticCurveTo(W * 0.28, H * 0.56, W * 0.55, H * 0.64);
+        bgCtx.quadraticCurveTo(W * 0.80, H * 0.68, W, H * 0.66);
+        bgCtx.lineTo(W, H);
+        bgCtx.lineTo(0, H);
+        bgCtx.closePath();
+        bgCtx.fill();
+
+        // Pinos alpinos nevados en la ladera izquierda y entre la villa y las vías
+        var backPines = [
+            [0.04, 0.50, 0.62], [0.11, 0.52, 0.58], [0.22, 0.55, 0.64], [0.30, 0.58, 0.70],
+            [0.38, 0.60, 0.74], [0.47, 0.61, 0.78], [0.53, 0.62, 0.82], [0.96, 0.68, 1.15]
+        ];
+        for (var bp = 0; bp < backPines.length; bp++) {
+            drawRealisticPine(bgCtx, backPines[bp][0] * W, backPines[bp][1] * H, backPines[bp][2]);
+        }
+
+        // 6. VÍAS FÉRREAS Y VIADUCTO POR LA ORILLA EXTERIOR (Exactamente donde pasará el tren)
+        var track = buildTrackCurve(W, H);
+        drawRailwayAndViaduct(bgCtx, track, W, H);
+
+        // 7. Pinos en primer plano izquierdo que enmarcan la escena
+        drawRealisticPine(bgCtx, W * 0.03, H * 0.82, 1.45);
+        drawRealisticPine(bgCtx, W * 0.10, H * 0.76, 1.05);
+        drawRealisticPine(bgCtx, W * 0.97, H * 0.84, 1.35);
+    }
+
+    renderBackdrop();
+    window.addEventListener('resize', renderBackdrop);
+
+    // --- CAPA 2: ANIMACIÓN DEL TREN DANDELION STAR SOBRE LAS VÍAS ---
+    function resizeTrainCanvas() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        trainCanvas.width = Math.floor(window.innerWidth * dpr);
+        trainCanvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeTrainCanvas();
+    window.addEventListener('resize', resizeTrainCanvas);
+
+    function drawLuxuryCoach(c, w, h, wheelPhase, isTender) {
+        c.fillStyle = 'rgba(8, 14, 22, 0.48)';
+        c.beginPath();
+        c.ellipse(0, 2, w * 0.52, 4.2, 0, 0, Math.PI * 2);
+        c.fill();
+
+        c.fillStyle = '#15191c';
+        c.fillRect(-w * 0.48, -h * 0.22, w * 0.96, h * 0.11);
+
         var wheelX = isTender ? [-w * 0.32, -w * 0.14, w * 0.14, w * 0.32] : [-w * 0.35, -w * 0.21, w * 0.21, w * 0.35];
         var wr = h * 0.105;
         for (var i = 0; i < wheelX.length; i++) {
             var wx = wheelX[i];
-            ctx.fillStyle = '#1d2226';
-            ctx.beginPath();
-            ctx.arc(wx, -wr, wr, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#aeb9c4';
-            ctx.lineWidth = 1.6;
-            ctx.stroke();
+            c.fillStyle = '#1d2226';
+            c.beginPath();
+            c.arc(wx, -wr, wr, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = '#aeb9c4';
+            c.lineWidth = 1.5;
+            c.stroke();
 
-            // Radios girando
-            ctx.save();
-            ctx.translate(wx, -wr);
-            ctx.rotate(wheelPhase);
-            ctx.strokeStyle = '#6c7782';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(-wr * 0.8, 0); ctx.lineTo(wr * 0.8, 0);
-            ctx.moveTo(0, -wr * 0.8); ctx.lineTo(0, wr * 0.8);
-            ctx.stroke();
-            ctx.fillStyle = '#dfc173';
-            ctx.beginPath();
-            ctx.arc(0, 0, wr * 0.28, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            c.save();
+            c.translate(wx, -wr);
+            c.rotate(wheelPhase);
+            c.strokeStyle = '#6c7782';
+            c.lineWidth = 1;
+            c.beginPath();
+            c.moveTo(-wr * 0.8, 0); c.lineTo(wr * 0.8, 0);
+            c.moveTo(0, -wr * 0.8); c.lineTo(0, wr * 0.8);
+            c.stroke();
+            c.fillStyle = '#dfc173';
+            c.beginPath();
+            c.arc(0, 0, wr * 0.28, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
         }
 
         if (isTender) {
-            // Montaña de carbón con escarcha de nieve
-            ctx.fillStyle = '#161b1e';
-            ctx.beginPath();
-            ctx.moveTo(-w * 0.42, -h * 0.74);
-            ctx.quadraticCurveTo(0, -h * 0.98, w * 0.42, -h * 0.74);
-            ctx.closePath();
-            ctx.fill();
+            c.fillStyle = '#161b1e';
+            c.beginPath();
+            c.moveTo(-w * 0.42, -h * 0.74);
+            c.quadraticCurveTo(0, -h * 0.98, w * 0.42, -h * 0.74);
+            c.closePath();
+            c.fill();
         }
 
-        // Carrocería principal en degradado verde esmeralda de lujo
         var bodyTop = isTender ? -h * 0.74 : -h * 0.82;
         var bodyH = isTender ? h * 0.53 : h * 0.61;
-        var grad = ctx.createLinearGradient(0, bodyTop, 0, bodyTop + bodyH);
+        var grad = c.createLinearGradient(0, bodyTop, 0, bodyTop + bodyH);
         grad.addColorStop(0, '#235445');
         grad.addColorStop(0.35, '#153b2f');
         grad.addColorStop(1, '#0b211a');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.roundRect(-w * 0.47, bodyTop, w * 0.94, bodyH, 3);
-        ctx.fill();
-        ctx.strokeStyle = '#081712';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
+        c.fillStyle = grad;
+        c.beginPath();
+        c.roundRect(-w * 0.47, bodyTop, w * 0.94, bodyH, 3);
+        c.fill();
+        c.strokeStyle = '#081712';
+        c.lineWidth = 1.2;
+        c.stroke();
 
-        // Doble filete dorado horizontal
         var stripeY = bodyTop + bodyH * 0.64;
-        ctx.strokeStyle = '#ebd084';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(-w * 0.45, stripeY); ctx.lineTo(w * 0.45, stripeY);
-        ctx.moveTo(-w * 0.45, stripeY + 3.2); ctx.lineTo(w * 0.45, stripeY + 3.2);
-        ctx.stroke();
+        c.strokeStyle = '#ebd084';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(-w * 0.45, stripeY); c.lineTo(w * 0.45, stripeY);
+        c.moveTo(-w * 0.45, stripeY + 3.2); c.lineTo(w * 0.45, stripeY + 3.2);
+        c.stroke();
 
-        // Tipografía dorada DANDELION STAR en la franja inferior
-        if (w > 65) {
-            ctx.fillStyle = '#f5e0a3';
-            ctx.font = 'bold ' + Math.max(6, Math.round(h * 0.085)) + 'px Georgia, serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('DANDELION STAR', 0, stripeY + bodyH * 0.21);
+        if (w > 60) {
+            c.fillStyle = '#f5e0a3';
+            c.font = 'bold ' + Math.max(6, Math.round(h * 0.085)) + 'px Georgia, serif';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillText('DANDELION STAR', 0, stripeY + bodyH * 0.21);
         }
 
         if (!isTender) {
-            // Ventanas panorámicas con luz cálida interior y marcos marfil
             var winCount = 5;
-            var margin = w * 0.13;
             var usable = w * 0.74;
             var slot = usable / winCount;
             var winW = slot * 0.68;
@@ -598,185 +941,165 @@
 
             for (var k = 0; k < winCount; k++) {
                 var wx = -usable * 0.5 + k * slot + (slot - winW) * 0.5;
-                var wGrad = ctx.createLinearGradient(0, winY, 0, winY + winH);
+                var wGrad = c.createLinearGradient(0, winY, 0, winY + winH);
                 wGrad.addColorStop(0, '#fff3c4');
                 wGrad.addColorStop(0.6, '#f6c468');
                 wGrad.addColorStop(1, '#c98838');
-                ctx.fillStyle = wGrad;
-                ctx.beginPath();
-                ctx.roundRect(wx, winY, winW, winH, 2.5);
-                ctx.fill();
+                c.fillStyle = wGrad;
+                c.beginPath();
+                c.roundRect(wx, winY, winW, winH, 2.5);
+                c.fill();
 
-                ctx.strokeStyle = '#f3efe6';
-                ctx.lineWidth = 1.3;
-                ctx.stroke();
-
-                // Nieve acumulada en el alféizar de cada ventana
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 1.6;
-                ctx.beginPath();
-                ctx.moveTo(wx + 1, winY + winH);
-                ctx.lineTo(wx + winW - 1, winY + winH);
-                ctx.stroke();
+                c.strokeStyle = '#f3efe6';
+                c.lineWidth = 1.3;
+                c.stroke();
             }
 
-            // Techo redondeado blanco crema nevado
             var roofH = h * 0.16;
-            var roofGrad = ctx.createLinearGradient(0, bodyTop - roofH, 0, bodyTop);
+            var roofGrad = c.createLinearGradient(0, bodyTop - roofH, 0, bodyTop);
             roofGrad.addColorStop(0, '#ffffff');
             roofGrad.addColorStop(0.65, '#ece8de');
             roofGrad.addColorStop(1, '#bcb7ab');
-            ctx.fillStyle = roofGrad;
-            ctx.beginPath();
-            ctx.moveTo(-w * 0.49, bodyTop);
-            ctx.quadraticCurveTo(-w * 0.48, bodyTop - roofH, -w * 0.40, bodyTop - roofH);
-            ctx.lineTo(w * 0.40, bodyTop - roofH);
-            ctx.quadraticCurveTo(w * 0.48, bodyTop - roofH, w * 0.49, bodyTop);
-            ctx.closePath();
-            ctx.fill();
+            c.fillStyle = roofGrad;
+            c.beginPath();
+            c.moveTo(-w * 0.49, bodyTop);
+            c.quadraticCurveTo(-w * 0.48, bodyTop - roofH, -w * 0.40, bodyTop - roofH);
+            c.lineTo(w * 0.40, bodyTop - roofH);
+            c.quadraticCurveTo(w * 0.48, bodyTop - roofH, w * 0.49, bodyTop);
+            c.closePath();
+            c.fill();
         }
     }
 
-    // Dibujar la locomotora de vapor Dandelion Star con faro iluminando la vía y biela animada
-    function drawLocomotive(ctx, w, h, wheelPhase) {
-        ctx.fillStyle = 'rgba(8, 14, 22, 0.56)';
-        ctx.beginPath();
-        ctx.ellipse(0, 2, w * 0.52, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
+    function drawLocomotive(c, w, h, wheelPhase) {
+        c.fillStyle = 'rgba(8, 14, 22, 0.52)';
+        c.beginPath();
+        c.ellipse(0, 2, w * 0.52, 4.8, 0, 0, Math.PI * 2);
+        c.fill();
 
-        // Chasis y quitapiedras frontal
-        ctx.fillStyle = '#14181b';
-        ctx.fillRect(-w * 0.48, -h * 0.24, w * 0.90, h * 0.12);
-        ctx.beginPath();
-        ctx.moveTo(w * 0.40, -h * 0.22);
-        ctx.lineTo(w * 0.51, -h * 0.02);
-        ctx.lineTo(w * 0.40, -h * 0.02);
-        ctx.closePath();
-        ctx.fillStyle = '#1f262b';
-        ctx.fill();
-        ctx.strokeStyle = '#dfc173';
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
+        c.fillStyle = '#14181b';
+        c.fillRect(-w * 0.48, -h * 0.24, w * 0.90, h * 0.12);
+        c.beginPath();
+        c.moveTo(w * 0.40, -h * 0.22);
+        c.lineTo(w * 0.51, -h * 0.02);
+        c.lineTo(w * 0.40, -h * 0.02);
+        c.closePath();
+        c.fillStyle = '#1f262b';
+        c.fill();
+        c.strokeStyle = '#dfc173';
+        c.lineWidth = 1.2;
+        c.stroke();
 
-        // Ruedas motrices grandes + ruedas guía delanteras
         var drivers = [-w * 0.14, w * 0.03, w * 0.20];
         var dr = h * 0.155;
         for (var i = 0; i < drivers.length; i++) {
-            ctx.fillStyle = '#191e22';
-            ctx.beginPath();
-            ctx.arc(drivers[i], -dr, dr, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#bcc6d0';
-            ctx.lineWidth = 2;
-            ctx.stroke();
+            c.fillStyle = '#191e22';
+            c.beginPath();
+            c.arc(drivers[i], -dr, dr, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = '#bcc6d0';
+            c.lineWidth = 2;
+            c.stroke();
 
-            ctx.save();
-            ctx.translate(drivers[i], -dr);
-            ctx.rotate(wheelPhase);
-            ctx.strokeStyle = '#68737d';
-            ctx.lineWidth = 1.2;
+            c.save();
+            c.translate(drivers[i], -dr);
+            c.rotate(wheelPhase);
+            c.strokeStyle = '#68737d';
+            c.lineWidth = 1.2;
             for (var a = 0; a < 4; a++) {
-                ctx.rotate(Math.PI / 4);
-                ctx.beginPath();
-                ctx.moveTo(-dr * 0.85, 0); ctx.lineTo(dr * 0.85, 0);
-                ctx.stroke();
+                c.rotate(Math.PI / 4);
+                c.beginPath();
+                c.moveTo(-dr * 0.85, 0); c.lineTo(dr * 0.85, 0);
+                c.stroke();
             }
-            ctx.fillStyle = '#e5c66e';
-            ctx.beginPath();
-            ctx.arc(0, 0, dr * 0.26, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            c.fillStyle = '#e5c66e';
+            c.beginPath();
+            c.arc(0, 0, dr * 0.26, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
         }
 
-        // Biela dorada animada conectando las ruedas motrices
         var rodOx = Math.cos(wheelPhase) * dr * 0.35;
         var rodOy = Math.sin(wheelPhase) * dr * 0.35;
-        ctx.strokeStyle = '#ebd084';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(drivers[0] + rodOx, -dr + rodOy);
-        ctx.lineTo(drivers[2] + rodOx, -dr + rodOy);
-        ctx.stroke();
+        c.strokeStyle = '#ebd084';
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.moveTo(drivers[0] + rodOx, -dr + rodOy);
+        c.lineTo(drivers[2] + rodOx, -dr + rodOy);
+        c.stroke();
 
-        // Cabina trasera verde esmeralda con techo nevado
         var cabW = w * 0.29;
         var cabH = h * 0.64;
         var cabTop = -h * 0.84;
-        var cabGrad = ctx.createLinearGradient(0, cabTop, 0, cabTop + cabH);
+        var cabGrad = c.createLinearGradient(0, cabTop, 0, cabTop + cabH);
         cabGrad.addColorStop(0, '#225243');
         cabGrad.addColorStop(1, '#0b211a');
-        ctx.fillStyle = cabGrad;
-        ctx.fillRect(-w * 0.46, cabTop, cabW, cabH);
+        c.fillStyle = cabGrad;
+        c.fillRect(-w * 0.46, cabTop, cabW, cabH);
 
-        // Ventanas de cabina iluminadas
-        ctx.fillStyle = '#ffe39e';
-        ctx.fillRect(-w * 0.43, cabTop + cabH * 0.14, cabW * 0.36, cabH * 0.34);
-        ctx.fillRect(-w * 0.43 + cabW * 0.44, cabTop + cabH * 0.14, cabW * 0.36, cabH * 0.34);
+        c.fillStyle = '#ffe39e';
+        c.fillRect(-w * 0.43, cabTop + cabH * 0.14, cabW * 0.36, cabH * 0.34);
+        c.fillRect(-w * 0.43 + cabW * 0.44, cabTop + cabH * 0.14, cabW * 0.36, cabH * 0.34);
 
-        // Techo nevado de la cabina
-        ctx.fillStyle = '#f8f6f0';
-        ctx.beginPath();
-        ctx.moveTo(-w * 0.49, cabTop);
-        ctx.quadraticCurveTo(-w * 0.31, cabTop - h * 0.12, -w * 0.14, cabTop);
-        ctx.closePath();
-        ctx.fill();
+        c.fillStyle = '#f8f6f0';
+        c.beginPath();
+        c.moveTo(-w * 0.49, cabTop);
+        c.quadraticCurveTo(-w * 0.31, cabTop - h * 0.12, -w * 0.14, cabTop);
+        c.closePath();
+        c.fill();
 
-        // Caldera cilíndrica verde esmeralda con anillos de latón
         var boilerTop = -h * 0.72;
         var boilerH = h * 0.48;
-        var bGrad = ctx.createLinearGradient(0, boilerTop, 0, boilerTop + boilerH);
+        var bGrad = c.createLinearGradient(0, boilerTop, 0, boilerTop + boilerH);
         bGrad.addColorStop(0, '#184033');
         bGrad.addColorStop(0.32, '#2d6856');
         bGrad.addColorStop(0.75, '#112e25');
         bGrad.addColorStop(1, '#081813');
-        ctx.fillStyle = bGrad;
-        ctx.fillRect(-w * 0.17, boilerTop, w * 0.44, boilerH);
+        c.fillStyle = bGrad;
+        c.fillRect(-w * 0.17, boilerTop, w * 0.44, boilerH);
 
-        ctx.strokeStyle = '#ebd084';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-w * 0.02, boilerTop); ctx.lineTo(-w * 0.02, boilerTop + boilerH);
-        ctx.moveTo(w * 0.13, boilerTop);  ctx.lineTo(w * 0.13, boilerTop + boilerH);
-        ctx.stroke();
+        c.strokeStyle = '#ebd084';
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(-w * 0.02, boilerTop); c.lineTo(-w * 0.02, boilerTop + boilerH);
+        c.moveTo(w * 0.13, boilerTop);  c.lineTo(w * 0.13, boilerTop + boilerH);
+        c.stroke();
 
-        // Caja de humos frontal negra y chimenea
-        ctx.fillStyle = '#1b2024';
-        ctx.fillRect(w * 0.27, boilerTop - 1, w * 0.15, boilerH + 1);
-        ctx.beginPath();
-        ctx.moveTo(w * 0.32, boilerTop);
-        ctx.lineTo(w * 0.30, boilerTop - h * 0.24);
-        ctx.lineTo(w * 0.39, boilerTop - h * 0.24);
-        ctx.lineTo(w * 0.37, boilerTop);
-        ctx.closePath();
-        ctx.fill();
+        c.fillStyle = '#1b2024';
+        c.fillRect(w * 0.27, boilerTop - 1, w * 0.15, boilerH + 1);
+        c.beginPath();
+        c.moveTo(w * 0.32, boilerTop);
+        c.lineTo(w * 0.30, boilerTop - h * 0.24);
+        c.lineTo(w * 0.39, boilerTop - h * 0.24);
+        c.lineTo(w * 0.37, boilerTop);
+        c.closePath();
+        c.fill();
 
-        // Faro frontal proyectando haz de luz cálida sobre la nieve
         var lampX = w * 0.42;
         var lampY = boilerTop + boilerH * 0.35;
-        var beam = ctx.createRadialGradient(lampX, lampY, 2, lampX + w * 0.35, lampY + 12, w * 0.42);
+        var beam = c.createRadialGradient(lampX, lampY, 2, lampX + w * 0.35, lampY + 12, w * 0.42);
         beam.addColorStop(0, 'rgba(255, 244, 196, 0.82)');
         beam.addColorStop(0.5, 'rgba(255, 214, 128, 0.22)');
         beam.addColorStop(1, 'rgba(255, 214, 128, 0)');
-        ctx.fillStyle = beam;
-        ctx.beginPath();
-        ctx.moveTo(lampX, lampY - 3);
-        ctx.lineTo(lampX + w * 0.45, lampY - 26);
-        ctx.lineTo(lampX + w * 0.45, lampY + 34);
-        ctx.lineTo(lampX, lampY + 3);
-        ctx.closePath();
-        ctx.fill();
+        c.fillStyle = beam;
+        c.beginPath();
+        c.moveTo(lampX, lampY - 3);
+        c.lineTo(lampX + w * 0.45, lampY - 26);
+        c.lineTo(lampX + w * 0.45, lampY + 34);
+        c.lineTo(lampX, lampY + 3);
+        c.closePath();
+        c.fill();
 
-        ctx.fillStyle = '#fff6cc';
-        ctx.beginPath();
-        ctx.arc(lampX, lampY, 3.6, 0, Math.PI * 2);
-        ctx.fill();
+        c.fillStyle = '#fff6cc';
+        c.beginPath();
+        c.arc(lampX, lampY, 3.6, 0, Math.PI * 2);
+        c.fill();
     }
 
-    // Partículas de humo (para la locomotora y las chimeneas de la villa alpina)
     var smokePuffs = [];
     var villageChimneys = [
-        { x: 0.635, y: 0.245 }, { x: 0.725, y: 0.305 },
-        { x: 0.815, y: 0.335 }, { x: 0.565, y: 0.330 }
+        { x: 0.72, y: 0.40 }, { x: 0.83, y: 0.41 },
+        { x: 0.76, y: 0.47 }, { x: 0.88, y: 0.49 }
     ];
     var villageTimer = 0;
     var locoSmokeTimer = 0;
@@ -784,25 +1107,24 @@
     function addSmoke(x, y, scale, isVillage) {
         smokePuffs.push({
             x: x, y: y,
-            vx: (isVillage ? 6 : -14) * scale + (Math.random() - 0.5) * 5,
-            vy: -(isVillage ? 24 : 52) * scale - Math.random() * 12 * scale,
-            r: (isVillage ? 4 : 5.5) * scale,
-            maxR: (isVillage ? 22 : 34) * scale,
+            vx: (isVillage ? 5 : -14) * scale + (Math.random() - 0.5) * 4,
+            vy: -(isVillage ? 22 : 48) * scale - Math.random() * 10 * scale,
+            r: (isVillage ? 3.5 : 5.2) * scale,
+            maxR: (isVillage ? 20 : 32) * scale,
             age: 0,
             life: isVillage ? 3.2 : 2.2,
             alpha: isVillage ? 0.34 : 0.62
         });
     }
 
-    // Copos de nieve ambientales sutiles
     var snowflakes = [];
     for (var sf = 0; sf < 55; sf++) {
         snowflakes.push({
             x: Math.random(),
             y: Math.random(),
-            r: 0.8 + Math.random() * 1.6,
-            vy: 0.015 + Math.random() * 0.025,
-            vx: (Math.random() - 0.5) * 0.012
+            r: 0.8 + Math.random() * 1.5,
+            vy: 0.014 + Math.random() * 0.022,
+            vx: (Math.random() - 0.5) * 0.01
         });
     }
 
@@ -810,7 +1132,7 @@
     var wheelPhase = 0;
     var lastTime = performance.now();
 
-    function render(now) {
+    function animateTrain(now) {
         var dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
 
@@ -818,18 +1140,16 @@
         var H = window.innerHeight;
         ctx.clearRect(0, 0, W, H);
 
-        var track = buildSmoothTrack(W, H);
+        var track = buildTrackCurve(W, H);
         var probe = sampleTrack(track, Math.min(track.totalLen - 1, headDist));
-        var speed = 42 + 165 * probe.s;
+        var speed = 46 + 165 * probe.s;
         headDist += speed * dt;
         wheelPhase += (speed * 0.065) * dt;
 
-        // Longitud total del convoy en primer plano para reiniciar suavemente cuando salga por la derecha
-        if (headDist > track.totalLen + 620) {
+        if (headDist > track.totalLen + 600) {
             headDist = 0;
         }
 
-        // 1. Humo continuo de las chimeneas de las cabañas de la villa
         villageTimer += dt;
         if (villageTimer > 0.32) {
             villageTimer = 0;
@@ -837,22 +1157,20 @@
             addSmoke(ch.x * W, ch.y * H, 0.65, true);
         }
 
-        // 2. Dibujar los 4 módulos articulados del tren sobre la curva (Vagón 2 -> Vagón 1 -> Ténder -> Locomotora)
         var modules = [
-            { type: 'loco',   len: 175, height: 82 },
-            { type: 'tender', len: 108, height: 74 },
-            { type: 'coach',  len: 158, height: 82 },
-            { type: 'coach',  len: 158, height: 82 }
+            { type: 'loco',   len: 170, height: 80 },
+            { type: 'tender', len: 105, height: 72 },
+            { type: 'coach',  len: 154, height: 80 },
+            { type: 'coach',  len: 154, height: 80 }
         ];
 
-        // Dibujar desde atrás hacia adelante para que los enganches se superpongan con naturalidad
         var positions = [];
         var cursor = headDist;
         for (var m = 0; m < modules.length; m++) {
             var st = sampleTrack(track, cursor);
             positions.push(st);
-            var nextHalf = (m < modules.length - 1) ? (modules[m].len * 0.5 + modules[m + 1].len * 0.5 + 4) : 0;
-            cursor -= nextHalf * Math.max(0.11, st.s);
+            var nextHalf = (m < modules.length - 1) ? (modules[m].len * 0.5 + modules[m + 1].len * 0.5 + 3) : 0;
+            cursor -= nextHalf * Math.max(0.13, st.s);
         }
 
         for (var idx = modules.length - 1; idx >= 0; idx--) {
@@ -860,7 +1178,7 @@
             var p = positions[idx];
             if (!p.visible) continue;
 
-            var fade = Math.min(1, (headDist - idx * 14) / 26);
+            var fade = Math.min(1, (headDist - idx * 14) / 24);
             if (fade <= 0.02) continue;
 
             ctx.save();
@@ -873,8 +1191,7 @@
                 flipX = -1;
                 deg = p.angle - Math.PI;
             }
-            // Suavizar inclinación en las curvas para evitar giros forzados
-            var maxTilt = 0.32;
+            var maxTilt = 0.28;
             if (deg > maxTilt) deg = maxTilt;
             if (deg < -maxTilt) deg = -maxTilt;
 
@@ -888,7 +1205,6 @@
             }
             ctx.restore();
 
-            // Enganche metálico entre vagones
             if (idx > 0 && positions[idx - 1].visible) {
                 var pPrev = positions[idx - 1];
                 ctx.strokeStyle = '#c8a956';
@@ -899,7 +1215,6 @@
                 ctx.stroke();
             }
 
-            // Humo desde la chimenea de la locomotora
             if (mod.type === 'loco' && p.x > -40 && p.x < W + 40) {
                 locoSmokeTimer += dt;
                 if (locoSmokeTimer > 0.045) {
@@ -911,7 +1226,6 @@
             }
         }
 
-        // 3. Actualizar y dibujar humo volumétrico
         for (var s = smokePuffs.length - 1; s >= 0; s--) {
             var sp = smokePuffs[s];
             sp.age += dt;
@@ -937,7 +1251,6 @@
             ctx.fill();
         }
 
-        // 4. Copos de nieve cayendo suavemente
         ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
         for (var f = 0; f < snowflakes.length; f++) {
             var fl = snowflakes[f];
@@ -951,9 +1264,9 @@
             ctx.fill();
         }
 
-        requestAnimationFrame(render);
+        requestAnimationFrame(animateTrain);
     }
-    requestAnimationFrame(render);
+    requestAnimationFrame(animateTrain);
 })();
 </script>
 <script>
