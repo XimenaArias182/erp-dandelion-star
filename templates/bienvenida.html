@@ -396,11 +396,201 @@
     </div>
 
 <!-- FONDO NAVIDENO DANDELION STAR -->
-<div class="ds-alpine-village-bg" aria-hidden="true"
-     style="position:fixed;inset:0;z-index:0;pointer-events:none;
-            background:
-              linear-gradient(180deg, rgba(10,16,24,0.52) 0%, rgba(10,16,24,0.20) 38%, rgba(10,16,24,0.10) 72%, rgba(10,16,24,0.42) 100%),
-              url('/static/img/fondo_tren.jpg') center center / cover no-repeat;">
+<div class="ds-alpine-code-scene" aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;">
+    <svg id="dsAlpineSceneSvg" viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
+        <defs>
+            <!-- Cielo de atardecer alpino -->
+            <linearGradient id="dsAlpineSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#132238"/>
+                <stop offset="28%" stop-color="#293E5C"/>
+                <stop offset="50%" stop-color="#6B5B6E"/>
+                <stop offset="66%" stop-color="#D98B6C"/>
+                <stop offset="78%" stop-color="#F3B889"/>
+                <stop offset="100%" stop-color="#C8D6E5"/>
+            </linearGradient>
+            <radialGradient id="dsSunsetGlow" cx="0.24" cy="0.56" r="0.45">
+                <stop offset="0%" stop-color="#FFE3B3" stop-opacity="0.92"/>
+                <stop offset="45%" stop-color="#E58B68" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="#293E5C" stop-opacity="0"/>
+            </radialGradient>
+            <!-- Montañas lejanas y laderas nevadas -->
+            <linearGradient id="dsFarPeak" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4B627D"/>
+                <stop offset="100%" stop-color="#26384E"/>
+            </linearGradient>
+            <linearGradient id="dsMidRidge" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#253649"/>
+                <stop offset="100%" stop-color="#162231"/>
+            </linearGradient>
+            <linearGradient id="dsSnowSlopeMain" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E7EEF6"/>
+                <stop offset="45%" stop-color="#C6D5E6"/>
+                <stop offset="100%" stop-color="#9BB0C9"/>
+            </linearGradient>
+            <linearGradient id="dsSnowForeground" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F5F8FC"/>
+                <stop offset="60%" stop-color="#DCE6F2"/>
+                <stop offset="100%" stop-color="#B9C9DC"/>
+            </linearGradient>
+            <radialGradient id="dsWindowWarmLight" cx="0.5" cy="0.5" r="0.65">
+                <stop offset="0%" stop-color="#FFF5C0"/>
+                <stop offset="55%" stop-color="#FFB94D"/>
+                <stop offset="100%" stop-color="#D97220"/>
+            </radialGradient>
+            <filter id="dsCabinGlowFilter" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+            </filter>
+        </defs>
+
+        <!-- Cielo y resplandor cálido detrás de las cumbres -->
+        <rect width="1440" height="900" fill="url(#dsAlpineSky)"/>
+        <rect width="1440" height="900" fill="url(#dsSunsetGlow)"/>
+
+        <!-- Cordilleras lejanas en el horizonte izquierdo/central -->
+        <polygon points="-20,560 110,435 215,495 340,395 470,485 595,425 740,540 740,650 -20,650" fill="url(#dsFarPeak)"/>
+        <!-- Nieve en las aristas de las montañas lejanas -->
+        <polygon points="340,395 375,425 352,442 335,430 315,448 292,435" fill="#F2E4DF" opacity="0.72"/>
+        <polygon points="110,435 142,462 120,474 96,460" fill="#F2E4DF" opacity="0.65"/>
+
+        <!-- Gran macizo montañoso oscuro a la derecha detrás de la villa -->
+        <polygon points="620,540 840,260 980,140 1160,40 1360,0 1460,0 1460,640 620,640" fill="url(#dsMidRidge)"/>
+        <polygon points="980,140 1055,210 1018,245 975,220 932,265 895,235" fill="#CBD8E8" opacity="0.35"/>
+        <polygon points="1160,40 1245,125 1195,165 1140,140 1090,185" fill="#CBD8E8" opacity="0.38"/>
+
+        <!-- Ladera izquierda boscosa del valle -->
+        <polygon points="-20,470 260,555 560,610 560,760 -20,760" fill="#1C2C3E"/>
+
+        <!-- Ladera nevada derecha donde se asienta la villa alpina -->
+        <path d="M510,595 Q760,460 1040,340 Q1260,250 1460,220 L1460,760 L460,760 Z" fill="url(#dsSnowSlopeMain)"/>
+        <!-- Sombras suaves del relieve nevado entre las cabañas -->
+        <path d="M620,565 Q860,495 1120,420 Q1300,375 1460,360 L1460,440 Q1220,460 920,535 Z" fill="#9FB3CA" opacity="0.45"/>
+
+        <!-- VILLA ALPINA EN LA LADERA DERECHA (Cabañas escalonadas con tejados nevados y ventanas encendidas) -->
+        <g id="dsAlpineVillage">
+            <!-- Cabañas altas (más lejanas, arriba a la derecha) -->
+            <g transform="translate(1150, 295) scale(0.56)">
+                <rect x="10" y="24" width="64" height="34" fill="#3B2418"/>
+                <polygon points="4,26 42,2 80,26" fill="#23150E"/>
+                <path d="M2,26 L42,0 L82,26 L76,30 L42,8 L8,30 Z" fill="#F5F8FC"/>
+                <rect x="22" y="34" width="12" height="10" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
+                <rect x="48" y="34" width="12" height="10" fill="url(#dsWindowWarmLight)"/>
+            </g>
+            <g transform="translate(1055, 330) scale(0.64)">
+                <rect x="10" y="24" width="68" height="36" fill="#42281A"/>
+                <path d="M2,26 L44,0 L86,26 L80,31 L44,8 L8,31 Z" fill="#F5F8FC"/>
+                <rect x="20" y="34" width="13" height="11" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
+                <rect x="50" y="34" width="13" height="11" fill="url(#dsWindowWarmLight)"/>
+            </g>
+            <g transform="translate(955, 375) scale(0.72)">
+                <rect x="8" y="26" width="76" height="40" fill="#3D2417"/>
+                <path d="M0,28 L46,0 L92,28 L85,33 L46,9 L7,33 Z" fill="#F7FAFD"/>
+                <rect x="18" y="38" width="14" height="12" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
+                <rect x="40" y="38" width="14" height="12" fill="url(#dsWindowWarmLight)"/>
+                <rect x="62" y="38" width="12" height="12" fill="url(#dsWindowWarmLight)"/>
+            </g>
+
+            <!-- Cabañas centrales de la villa (a media altura, bien separadas de la orilla izquierda) -->
+            <g transform="translate(835, 420) scale(0.84)">
+                <rect x="8" y="28" width="84" height="44" fill="#472A1B"/>
+                <path d="M0,30 L50,0 L100,30 L92,36 L50,10 L8,36 Z" fill="#F8FAFD"/>
+                <rect x="22" y="10" width="8" height="14" fill="#2E1D14"/>
+                <rect x="18" y="40" width="15" height="13" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
+                <rect x="42" y="40" width="15" height="13" fill="url(#dsWindowWarmLight)"/>
+                <rect x="66" y="40" width="15" height="13" fill="url(#dsWindowWarmLight)"/>
+            </g>
+            <g transform="translate(1080, 405) scale(0.92)">
+                <rect x="8" y="28" width="92" height="48" fill="#3E2316"/>
+                <path d="M0,30 L54,0 L108,30 L99,36 L54,10 L9,36 Z" fill="#F8FAFD"/>
+                <rect x="20" y="42" width="16" height="14" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
+                <rect x="46" y="42" width="16" height="14" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
+                <rect x="72" y="42" width="16" height="14" fill="url(#dsWindowWarmLight)"/>
+            </g>
+            <g transform="translate(930, 480) scale(1.02)">
+                <rect x="8" y="30" width="96" height="50" fill="#4A2B1B"/>
+                <path d="M0,32 L56,0 L112,32 L103,38 L56,11 L9,38 Z" fill="#FFFFFF"/>
+                <rect x="20" y="44" width="17" height="15" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
+                <rect x="48" y="44" width="17" height="15" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
+                <rect x="76" y="44" width="16" height="15" fill="url(#dsWindowWarmLight)"/>
+            </g>
+            <!-- Chalet principal en primer plano derecho -->
+            <g transform="translate(1155, 495) scale(1.16)">
+                <rect x="8" y="30" width="102" height="54" fill="#432617"/>
+                <path d="M0,32 L59,0 L118,32 L108,39 L59,11 L10,39 Z" fill="#FFFFFF"/>
+                <rect x="12" y="54" width="94" height="6" fill="#2A170E"/>
+                <rect x="20" y="42" width="18" height="16" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
+                <rect x="49" y="42" width="18" height="16" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
+                <rect x="78" y="42" width="18" height="16" fill="url(#dsWindowWarmLight)"/>
+            </g>
+            <!-- Sendero cálido iluminado dentro de la villa (a la derecha, lejos de la vía) -->
+            <path d="M1140,565 Q1040,585 950,615 Q890,635 840,655" fill="none" stroke="#FFD68A" stroke-width="14" stroke-linecap="round" opacity="0.32" filter="url(#dsCabinGlowFilter)"/>
+        </g>
+
+        <!-- Pinos alpinos nevados en la orilla entre la villa y el valle izquierdo -->
+        <g id="dsAlpinePines">
+            <g transform="translate(715, 495) scale(0.75)">
+                <polygon points="24,0 6,34 16,34 2,64 14,64 0,94 48,94 34,64 46,64 32,34 42,34" fill="#172A2B"/>
+                <polygon points="24,0 12,24 24,20 36,24" fill="#EEF4FA"/>
+                <polygon points="24,28 8,52 24,47 40,52" fill="#EEF4FA"/>
+            </g>
+            <g transform="translate(765, 535) scale(0.95)">
+                <polygon points="24,0 6,34 16,34 2,64 14,64 0,94 48,94 34,64 46,64 32,34 42,34" fill="#142628"/>
+                <polygon points="24,0 12,24 24,20 36,24" fill="#F4F8FC"/>
+                <polygon points="24,28 8,52 24,47 40,52" fill="#F4F8FC"/>
+            </g>
+            <g transform="translate(655, 560) scale(0.88)">
+                <polygon points="24,0 6,34 16,34 2,64 14,64 0,94 48,94 34,64 46,64 32,34 42,34" fill="#172A2B"/>
+                <polygon points="24,0 12,24 24,20 36,24" fill="#EEF4FA"/>
+            </g>
+            <g transform="translate(1335, 565) scale(1.25)">
+                <polygon points="24,0 6,34 16,34 2,64 14,64 0,94 48,94 34,64 46,64 32,34 42,34" fill="#122224"/>
+                <polygon points="24,0 12,24 24,20 36,24" fill="#F5F9FD"/>
+                <polygon points="24,28 8,52 24,47 40,52" fill="#F5F9FD"/>
+            </g>
+        </g>
+
+        <!-- Terraza nevada inferior y talud donde corren las vías por la ORILLA exterior de la villa -->
+        <path d="M-20,625 Q260,610 540,635 Q880,665 1460,645 L1460,900 L-20,900 Z" fill="url(#dsSnowForeground)"/>
+
+        <!-- VÍAS FÉRREAS EN PERSPECTIVA POR LA ORILLA IZQUIERDA DE LA VILLA HASTA EL PRIMER PLANO -->
+        <g id="dsPerimeterRailway">
+            <!-- Terraplén de balasto oscuro que bordea la orilla izquierda de la villa -->
+            <path d="M535,548 C430,565 290,595 215,642 C145,685 185,745 340,775 C520,810 920,835 1460,842 L1460,868 C890,862 460,836 250,795 C80,762 45,692 140,632 C230,575 395,552 535,542 Z"
+                  fill="#2C3540" opacity="0.88"/>
+            <!-- Nieve acumulada en los bordes del terraplén -->
+            <path d="M535,542 C395,552 230,575 140,632 C45,692 80,762 250,795 C460,836 890,862 1460,868"
+                  fill="none" stroke="#FFFFFF" stroke-width="5" opacity="0.9"/>
+
+            <!-- Durmientes de madera en perspectiva (generados dinámicamente por JS para coincidir 100% con los rieles) -->
+            <g id="dsPerspectiveSleepers"></g>
+
+            <!-- Riel exterior (más ancho al acercarse) -->
+            <path id="dsOuterRailPath"
+                  d="M535,545 C415,558 255,584 175,636 C95,688 135,752 300,784 C495,822 905,848 1460,854"
+                  fill="none" stroke="#9AA8B8" stroke-width="2.6"/>
+            <path d="M535,545 C415,558 255,584 175,636 C95,688 135,752 300,784 C495,822 905,848 1460,854"
+                  fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.75"/>
+
+            <!-- Riel interior -->
+            <path id="dsInnerRailPath"
+                  d="M535,547 C425,561 275,588 202,638 C130,688 170,746 330,776 C515,811 915,836 1460,842"
+                  fill="none" stroke="#8594A6" stroke-width="2.2"/>
+        </g>
+
+        <!-- Pinos en primer plano izquierdo que enmarcan la curva exterior de las vías -->
+        <g transform="translate(-15, 595) scale(1.45)">
+            <polygon points="36,0 10,48 24,48 4,90 22,90 0,135 72,135 50,90 68,90 48,48 62,48" fill="#101E22"/>
+            <polygon points="36,0 18,34 36,28 54,34" fill="#F4F8FC"/>
+            <polygon points="36,40 12,74 36,66 60,74" fill="#F4F8FC"/>
+        </g>
+        <g transform="translate(65, 655) scale(1.15)">
+            <polygon points="36,0 10,48 24,48 4,90 22,90 0,135 72,135 50,90 68,90 48,48 62,48" fill="#142529"/>
+            <polygon points="36,0 18,34 36,28 54,34" fill="#EEF4FA"/>
+        </g>
+    </svg>
 </div>
 <!-- FIN FONDO NAVIDENO DANDELION STAR -->
 
@@ -945,16 +1135,22 @@
     var steamCanvas = document.getElementById('dsSteamCanvas');
     if (!corridor || !mover) return;
 
+    // Ocultar la vía recta anterior para usar las vías curvas en perspectiva de la escena alpina
+    var oldBallast = corridor.querySelector('.ds-train-ballast');
+    var oldSleepers = corridor.querySelector('.ds-train-sleepers');
+    var oldRail = corridor.querySelector('.ds-train-rail');
+    if (oldBallast) oldBallast.style.display = 'none';
+    if (oldSleepers) oldSleepers.style.display = 'none';
+    if (oldRail) oldRail.style.display = 'none';
+
     var svg = mover.querySelector('svg');
     var ctx = steamCanvas ? steamCanvas.getContext('2d') : null;
     var wheels = mover.querySelectorAll('.ds-wheel');
     var mainRod = document.getElementById('dsMainRod');
 
-    // Asegurar que los enganches entre vagones siempre estén visibles
     var couplers = svg ? svg.querySelector('g[fill="#B99A4E"]') : null;
     if (couplers) couplers.style.display = '';
 
-    // Restaurar viewBox original del tren completo (1095 x 136) para que nunca se separe
     if (svg) {
         svg.setAttribute('viewBox', '0 -24 1095 136');
         svg.style.width = '100%';
@@ -962,11 +1158,41 @@
         svg.style.overflow = 'visible';
     }
 
+    // Generar durmientes en perspectiva a lo largo de los rieles de la escena (viewBox 1440 x 900)
+    function renderPerspectiveSleepers() {
+        var outer = document.getElementById('dsOuterRailPath');
+        var inner = document.getElementById('dsInnerRailPath');
+        var group = document.getElementById('dsPerspectiveSleepers');
+        if (!outer || !inner || !group) return;
+
+        group.innerHTML = '';
+        var lenOut = outer.getTotalLength();
+        var lenIn = inner.getTotalLength();
+        var count = 95;
+        for (var i = 0; i <= count; i++) {
+            var u = Math.pow(i / count, 1.18); // Más juntos a lo lejos y más separados al frente
+            var p1 = outer.getPointAtLength(u * lenOut);
+            var p2 = inner.getPointAtLength(u * lenIn);
+            var dx = p2.x - p1.x;
+            var dy = p2.y - p1.y;
+            var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', (p1.x - dx * 0.28).toFixed(1));
+            line.setAttribute('y1', (p1.y - dy * 0.28).toFixed(1));
+            line.setAttribute('x2', (p2.x + dx * 0.28).toFixed(1));
+            line.setAttribute('y2', (p2.y + dy * 0.28).toFixed(1));
+            line.setAttribute('stroke', '#3B2B22');
+            line.setAttribute('stroke-width', (1.2 + u * 3.4).toFixed(2));
+            line.setAttribute('stroke-linecap', 'round');
+            group.appendChild(line);
+        }
+    }
+    renderPerspectiveSleepers();
+
     var puffs = [];
     var chimneyTimer = 0;
     var cylTimer = 0;
-    var canvasTopOffset = 320;
-    var progress = 0; // 0 = sale pequeñito a lo lejos en la colina, 1 = sale por la derecha a tamaño completo
+    var canvasTopOffset = 420;
+    var progress = 0;
     var wheelDist = 0;
     var lastTime = null;
 
@@ -991,32 +1217,32 @@
     window.addEventListener('load', syncCorridorPosition);
 
     function spawnChimneyPuff(x, y, scale) {
-        var sc = Math.max(0.22, scale);
+        var sc = Math.max(0.20, scale);
         puffs.push({
             x: x + (Math.random() - 0.5) * 2.0 * sc,
             y: y,
             vx: -(6 + Math.random() * 6) * sc,
-            vy: -(148 + Math.random() * 22) * sc,
-            r: (5.4 + Math.random() * 1.4) * sc,
-            maxR: (30 + Math.random() * 10) * sc,
+            vy: -(145 + Math.random() * 20) * sc,
+            r: (5.2 + Math.random() * 1.4) * sc,
+            maxR: (28 + Math.random() * 10) * sc,
             age: 0,
-            life: 2.35 + Math.random() * 0.4,
-            alphaMax: (0.66 + Math.random() * 0.12) * Math.min(1, sc * 1.25)
+            life: 2.3 + Math.random() * 0.4,
+            alphaMax: (0.64 + Math.random() * 0.12) * Math.min(1, sc * 1.25)
         });
     }
 
     function spawnCylinderWisp(x, y, scale) {
-        var sc = Math.max(0.28, scale);
+        var sc = Math.max(0.26, scale);
         puffs.push({
             x: x,
             y: y,
             vx: -(18 + Math.random() * 8) * sc,
             vy: -(4 + Math.random() * 4) * sc,
-            r: 3.8 * sc,
-            maxR: 15 * sc,
+            r: 3.6 * sc,
+            maxR: 14 * sc,
             age: 0,
-            life: 1.05 + Math.random() * 0.25,
-            alphaMax: 0.28 * sc
+            life: 1.0 + Math.random() * 0.25,
+            alphaMax: 0.26 * sc
         });
     }
 
@@ -1062,42 +1288,40 @@
         }
     }
 
-    // Curva de descenso suave de izquierda-fondo hacia primer plano-derecha:
-    // Fase 1 (t: 0.00 -> 0.36): el tren entero emerge pequeño (escala 0.16 -> 1.00) bajando por la ladera izquierda hacia los rieles
-    // Fase 2 (t: 0.36 -> 1.00): el tren ya está al 100% sobre la vía principal y la recorre de izquierda a derecha hasta salir
-    function getTrainPose(t, W, trainW, trainH, corridorH) {
-        var baseTop = corridorH - 11 - trainH; // Posición vertical exacta sobre los rieles principales
-
-        if (t < 0.36) {
-            var u = t / 0.36; // 0 -> 1 durante el descenso
-            var ease = u * u * (3 - 2 * u); // Suavizado cúbico natural
-
-            // Escala crece de 16% (lejos en la ladera) a 100% (en la vía principal)
-            var scale = 0.16 + 0.84 * ease;
-
-            // La punta de la locomotora sale cerca de la aldea (x = 18% de pantalla) y baja en diagonal curva hacia la vía
-            var noseX = (W * 0.18) + (W * 0.28) * ease;
-            var x = noseX - trainW * scale;
-
-            // Altura: empieza 165px más arriba (en la ladera) y desciende suavemente hasta baseTop
-            var railTargetY = baseTop + trainH;
-            var currentBottomY = (railTargetY - 165 * (1 - ease));
-            var y = currentBottomY - trainH * scale;
-
-            // Ligera inclinación de descenso (máximo 7 grados) que se nivela a 0° al tocar los rieles
-            var tiltDeg = 7.2 * Math.sin(u * Math.PI);
-
-            // Aparición gradual para simular que sale detrás de la nieve
-            var opacity = Math.min(1, u * 4.5);
-
-            return { x: x, y: y, scale: scale, deg: tiltDeg, opacity: opacity };
-        } else {
-            var v = (t - 0.36) / 0.64; // 0 -> 1 cruzando toda la vía inferior
-            var startX = (W * 0.46) - trainW;
-            var endX = W + 40;
-            var x = startX + (endX - startX) * v;
-            return { x: x, y: baseTop, scale: 1.0, deg: 0, opacity: 1 };
+    // Sincronizar la posición exacta del tren sobre el riel exterior (#dsOuterRailPath) en coordenadas de ventana
+    function getPoseOnPerimeterTrack(t, W, H, trainW, trainH, corridorTop) {
+        var outer = document.getElementById('dsOuterRailPath');
+        if (!outer) {
+            return { x: -trainW + (W + trainW) * t, y: 0, scale: 1, deg: 0, opacity: 1 };
         }
+        var totalLen = outer.getTotalLength();
+        // t va de 0 a 1.25 para permitir que todo el convoy salga por completo a la derecha
+        var clampedT = Math.min(1, t);
+        var pt = outer.getPointAtLength(clampedT * totalLen);
+
+        // Convertir coordenadas del viewBox (1440 x 900) a píxeles reales de pantalla
+        var screenX = (pt.x / 1440) * W;
+        var screenY = (pt.y / 900) * H;
+        if (t > 1) {
+            screenX += (t - 1) * W * 1.35;
+        }
+
+        // Escala progresiva: nace al 15% en la orilla izquierda de la villa (y=545) y llega al 100% en la vía frontal (y=854)
+        var depthFactor = Math.max(0, Math.min(1, (pt.y - 545) / (854 - 545)));
+        var scale = 0.15 + 0.85 * Math.pow(depthFactor, 1.15);
+
+        // Inclinación suave siguiendo la pendiente de la vía
+        var ptNext = outer.getPointAtLength(Math.min(totalLen, clampedT * totalLen + 8));
+        var slopeDeg = Math.atan2((ptNext.y - pt.y) * (H / 900), Math.abs(ptNext.x - pt.x) * (W / 1440) + 1) * 180 / Math.PI;
+        if (slopeDeg > 8) slopeDeg = 8;
+        if (slopeDeg < -4) slopeDeg = -4;
+
+        // Posicionar las ruedas del tren exactamente sobre el riel (y = screenY)
+        var x = screenX - (trainW * 0.88) * scale;
+        var y = (screenY - corridorTop) - (trainH * 0.92) * scale;
+        var opacity = Math.min(1, t * 12);
+
+        return { x: x, y: y, scale: scale, deg: slopeDeg, opacity: opacity };
     }
 
     function step(timestamp) {
@@ -1107,28 +1331,27 @@
         lastTime = timestamp;
 
         var W = document.documentElement.clientWidth || window.innerWidth;
+        var H = document.documentElement.clientHeight || window.innerHeight;
         var trainW = mover.offsetWidth || 1850;
         var trainH = mover.offsetHeight || 225;
-        var corridorH = corridor.offsetHeight || 240;
+        var corridorTop = corridor.getBoundingClientRect().top;
 
-        // Duración total del recorrido ~14.5 segundos
-        progress += dt / 14.5;
-        if (progress >= 1) {
+        progress += dt / 13.5;
+        if (progress >= 1.32) {
             progress = 0;
         }
 
-        var pose = getTrainPose(progress, W, trainW, trainH, corridorH);
+        var pose = getPoseOnPerimeterTrack(progress, W, H, trainW, trainH, corridorTop);
         mover.style.opacity = pose.opacity.toFixed(2);
         mover.style.transform =
             'translate3d(' + pose.x.toFixed(1) + 'px, ' + pose.y.toFixed(1) + 'px, 0) ' +
             'rotate(' + pose.deg.toFixed(2) + 'deg) ' +
             'scale(' + pose.scale.toFixed(4) + ')';
 
-        // Chimenea exactamente en la posición escalada del tren unido
         var nozzleX = pose.x + (969 / 1095) * trainW * pose.scale;
         var nozzleY = canvasTopOffset + pose.y + (35 / 136) * trainH * pose.scale;
 
-        if (nozzleX > -40 && nozzleX < W + 40 && pose.opacity > 0.3) {
+        if (nozzleX > -40 && nozzleX < W + 40 && pose.opacity > 0.25) {
             chimneyTimer += dt;
             while (chimneyTimer >= 0.044) {
                 chimneyTimer -= 0.044;
