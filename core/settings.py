@@ -144,7 +144,7 @@ ACCOUNT_SESSION_REMEMBER   = True
     
 
 JAZZMIN_SETTINGS = {
-    "custom_css": "css/ds_admin_login.css",
+    "custom_css": ["css/ds_admin_login.css", "erp_custom.css"],
     "custom_js": "js/ds_global_theme_font.js",
     'site_title':       'Dandelion Star',
     'site_header':      'Ximena Arias Moya',
@@ -202,14 +202,14 @@ JAZZMIN_UI_TWEAKS = {
     'body_small_text':          False,
     'brand_small_text':         False,
     'brand_colour':             'navbar-dark',
-    'accent':                   'accent-navy',
+    'accent':                   'accent-warning',
     'navbar':                   'navbar-dark',
     'no_navbar_border':         False,
     'navbar_fixed':             True,
     'layout_boxed':             False,
     'footer_fixed':             False,
     'sidebar_fixed':            True,
-    'sidebar':                  'sidebar-dark-navy',
+    'sidebar':                  'sidebar-dark-warning',
     'sidebar_nav_small_text':   False,
     'sidebar_disable_expand':   False,
     'sidebar_nav_child_indent': True,

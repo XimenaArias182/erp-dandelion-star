@@ -1,9 +1,5 @@
-/* static/erp_custom.css
-   Utilidades adicionales de Fable 5 AzulERP.
-   Las variables CSS principales están definidas en base.html.
-*/
+﻿/* static/erp_custom.css — Paleta Negro Editorial & Oro Dandelion Star */
 
-/* Tarjetas clicables en la bienvenida */
 .erp-module-card {
     transition: transform .2s, box-shadow .2s;
     cursor: pointer;
@@ -13,42 +9,56 @@
     box-shadow: var(--shadow-md);
 }
 
-/* Utilidades de color */
-.text-gold   { color: var(--clr-gold)  !important; }
-.text-navy   { color: var(--clr-navy)  !important; }
-.bg-navy     { background: var(--clr-navy) !important; }
+.text-gold   { color: var(--clr-gold) !important; }
+.text-navy   { color: #111111 !important; }
+.bg-navy     { background: #111111 !important; }
 .border-gold { border-color: var(--clr-gold) !important; }
 
-/* Código monoespaciado */
 .font-mono {
     font-family: 'JetBrains Mono', Consolas, monospace !important;
     font-size: .9em;
 }
 
-/* ── JAZZMIN: Override de colores con Fable 5 AzulERP ─────────────────── */
+/* ── JAZZMIN: Override de colores a Negro & Dorado ───────────────────────── */
+.main-sidebar, .sidebar, .brand-link {
+    background-color: #111111 !important;
+}
 
-/* Sidebar color navy */
-.main-sidebar, .sidebar { background-color: #0A2342 !important; }
+.main-header.navbar {
+    background-color: #111111 !important;
+    border-bottom: 1px solid #2A2A2A !important;
+}
 
-/* Navbar color navy */
-.main-header.navbar { background-color: #0A2342 !important; }
+.brand-link { border-bottom: 1px solid #B8963E !important; }
+.brand-text  { color: #E6C775 !important; font-weight: 600 !important; }
 
-/* Brand / logo area */
-.brand-link { border-bottom: 1px solid #B8860B !important; }
-.brand-text  { color: #D4AF37 !important; font-weight: 700 !important; }
-
-/* Sidebar links */
 .nav-sidebar .nav-link { color: rgba(255,255,255,.82) !important; }
-.nav-sidebar .nav-link:hover,
-.nav-sidebar .nav-link.active {
-    background-color: #1B4F8A !important;
+.nav-sidebar .nav-link:hover {
+    background-color: #222222 !important;
+    color: #FFFFFF !important;
+}
+.nav-sidebar .nav-link.active,
+.accent-navy .nav-sidebar .nav-link.active,
+.accent-warning .nav-sidebar .nav-link.active {
+    background-color: #1F1F1F !important;
+    border-left: 3px solid #B8963E !important;
+    color: #F6D879 !important;
+}
+
+/* Botones primarios y enlaces del admin en negro/dorado en lugar de azul */
+.btn-primary, .btn-info {
+    background-color: #141414 !important;
+    border-color: #141414 !important;
+    color: #F6D879 !important;
+}
+.btn-primary:hover, .btn-primary:focus,
+.btn-info:hover, .btn-info:focus {
+    background-color: #9A7014 !important;
+    border-color: #9A7014 !important;
     color: #FFFFFF !important;
 }
 
-/* Accent: botones y badges en dorado */
-.accent-navy .nav-sidebar .nav-link.active {
-    background-color: #B8860B !important;
-}
+a { color: #8D6E26; }
+a:hover { color: #111111; }
 
-/* Footer */
-.main-footer { border-top: 2px solid #B8860B; }
+.main-footer { border-top: 1px solid #B8963E; }
