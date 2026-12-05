@@ -399,7 +399,7 @@
 <div class="ds-alpine-village-bg" aria-hidden="true"
      style="position:fixed;inset:0;z-index:0;pointer-events:none;
             background:
-              linear-gradient(180deg, rgba(11,17,24,0.48) 0%, rgba(11,17,24,0.18) 38%, rgba(11,17,24,0.08) 72%, rgba(11,17,24,0.38) 100%),
+              linear-gradient(180deg, rgba(10,16,24,0.52) 0%, rgba(10,16,24,0.20) 38%, rgba(10,16,24,0.10) 72%, rgba(10,16,24,0.42) 100%),
               url('/static/img/fondo_tren.jpg') center center / cover no-repeat;">
 </div>
 <!-- FIN FONDO NAVIDENO DANDELION STAR -->
@@ -950,21 +950,23 @@
     var wheels = mover.querySelectorAll('.ds-wheel');
     var mainRod = document.getElementById('dsMainRod');
 
-    // Módulos articulados del tren con su centro local en el SVG (1095 x 136)
-    var cars = [
-        { el: document.getElementById('dsCarLoco'),   cx: 876,  cy: 103 },
-        { el: document.getElementById('dsCarTender'), cx: 619,  cy: 103 },
-        { el: document.getElementById('dsCarCoach1'), cx: 398,  cy: 103 },
-        { el: document.getElementById('dsCarCoach2'), cx: 136,  cy: 103 }
-    ];
-    // Ocultar enganches rectos rígidos durante las curvas cerradas para que cada vagón articule limpio
+    // Asegurar que los enganches entre vagones siempre estén visibles
     var couplers = svg ? svg.querySelector('g[fill="#B99A4E"]') : null;
-    if (couplers) couplers.style.display = 'none';
+    if (couplers) couplers.style.display = '';
+
+    // Restaurar viewBox original del tren completo (1095 x 136) para que nunca se separe
+    if (svg) {
+        svg.setAttribute('viewBox', '0 -24 1095 136');
+        svg.style.width = '100%';
+        svg.style.height = '100%';
+        svg.style.overflow = 'visible';
+    }
 
     var puffs = [];
     var chimneyTimer = 0;
     var cylTimer = 0;
-    var canvasTopOffset = 420;
+    var canvasTopOffset = 320;
+    var progress = 0; // 0 = sale pequeñito a lo lejos en la colina, 1 = sale por la derecha a tamaño completo
     var wheelDist = 0;
     var lastTime = null;
 
@@ -988,113 +990,29 @@
     window.addEventListener('resize', syncCorridorPosition);
     window.addEventListener('load', syncCorridorPosition);
 
-    // Trayectoria exacta según el trazo:
-    // Empieza en el punto rojo junto a la casita (x=25.5%, y=-195px sobre el corredor, escala 0.13)
-    // Rodea la loma hacia la derecha-abajo y cruza hacia la izquierda (x=0.5%, escala 0.34)
-    // Gira en U en el borde izquierdo y baja a la vía principal (y=railY, escala 0.56 -> 1.00)
-    // Avanza por toda la vía inferior hacia la derecha hasta salir por la flecha roja al 100%
-    function buildPath(W, railY) {
-        var pts = [
-            { x: W * 0.258, y: railY - 196, s: 0.13 }, // Punto rojo junto a la casita en la montaña
-            { x: W * 0.292, y: railY - 182, s: 0.16 }, // Salida inicial hacia la derecha siguiendo la loma
-            { x: W * 0.296, y: railY - 160, s: 0.20 }, // Curva de descenso en la ladera
-            { x: W * 0.235, y: railY - 146, s: 0.24 }, // Tramo medio hacia la izquierda sobre la nieve
-            { x: W * 0.115, y: railY - 142, s: 0.29 }, // Continúa hacia la izquierda bajo los pinos
-            { x: W * 0.018, y: railY - 134, s: 0.34 }, // Se acerca al borde izquierdo de la colina
-            { x: W * -0.012, y: railY - 102, s: 0.43 }, // Giro amplio en el borde izquierdo
-            { x: W * 0.015, y: railY - 56,  s: 0.58 }, // Bajando hacia la vía principal
-            { x: W * 0.065, y: railY - 14,  s: 0.78 }, // Entrando a la vía horizontal
-            { x: W * 0.140, y: railY,       s: 0.94 }, // Ya sobre los rieles inferiores
-            { x: W * 0.240, y: railY,       s: 1.00 }, // Tamaño completo 100%
-            { x: W * 0.550, y: railY,       s: 1.00 }, // Recorrido central sobre la vía
-            { x: W * 0.850, y: railY,       s: 1.00 }, // Acercándose a la salida derecha
-            { x: W * 1.150, y: railY,       s: 1.00 }  // Sale por la flecha roja
-        ];
-
-        // Subdividir con Catmull-Rom para una curva perfectamente suave y medir longitud acumulada
-        var dense = [];
-        var segs = 28;
-        for (var i = 0; i < pts.length - 1; i++) {
-            var p0 = pts[Math.max(0, i - 1)];
-            var p1 = pts[i];
-            var p2 = pts[i + 1];
-            var p3 = pts[Math.min(pts.length - 1, i + 2)];
-            for (var j = 0; j < segs; j++) {
-                var t = j / segs;
-                var t2 = t * t;
-                var t3 = t2 * t;
-                var x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
-                var y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
-                var s = p1.s + (p2.s - p1.s) * t;
-                dense.push({ x: x, y: y, s: s, dist: 0 });
-            }
-        }
-        dense.push({ x: pts[pts.length - 1].x, y: pts[pts.length - 1].y, s: pts[pts.length - 1].s, dist: 0 });
-
-        var total = 0;
-        for (var k = 1; k < dense.length; k++) {
-            var dx = dense[k].x - dense[k - 1].x;
-            var dy = dense[k].y - dense[k - 1].y;
-            total += Math.hypot(dx, dy);
-            dense[k].dist = total;
-        }
-        return { samples: dense, totalLen: total };
-    }
-
-    function sampleAtDist(pathObj, d) {
-        var samples = pathObj.samples;
-        if (d <= 0) {
-            var a0 = Math.atan2(samples[1].y - samples[0].y, samples[1].x - samples[0].x);
-            return { x: samples[0].x, y: samples[0].y, s: samples[0].s, angle: a0, visible: false };
-        }
-        if (d >= pathObj.totalLen) {
-            var last = samples[samples.length - 1];
-            var prev = samples[samples.length - 2];
-            return { x: last.x, y: last.y, s: last.s, angle: Math.atan2(last.y - prev.y, last.x - prev.x), visible: false };
-        }
-        // Búsqueda binaria por distancia
-        var lo = 0, hi = samples.length - 1;
-        while (lo < hi - 1) {
-            var mid = (lo + hi) >> 1;
-            if (samples[mid].dist <= d) lo = mid;
-            else hi = mid;
-        }
-        var pA = samples[lo];
-        var pB = samples[hi];
-        var span = (pB.dist - pA.dist) || 1;
-        var f = (d - pA.dist) / span;
-        return {
-            x: pA.x + (pB.x - pA.x) * f,
-            y: pA.y + (pB.y - pA.y) * f,
-            s: pA.s + (pB.s - pA.s) * f,
-            angle: Math.atan2(pB.y - pA.y, pB.x - pA.x),
-            visible: true
-        };
-    }
-
     function spawnChimneyPuff(x, y, scale) {
-        var sc = Math.max(0.18, scale);
+        var sc = Math.max(0.22, scale);
         puffs.push({
             x: x + (Math.random() - 0.5) * 2.0 * sc,
             y: y,
             vx: -(6 + Math.random() * 6) * sc,
-            vy: -(150 + Math.random() * 22) * sc,
-            r: (5.2 + Math.random() * 1.4) * sc,
+            vy: -(148 + Math.random() * 22) * sc,
+            r: (5.4 + Math.random() * 1.4) * sc,
             maxR: (30 + Math.random() * 10) * sc,
             age: 0,
-            life: 2.3 + Math.random() * 0.4,
-            alphaMax: (0.62 + Math.random() * 0.12) * Math.min(1, sc * 1.3)
+            life: 2.35 + Math.random() * 0.4,
+            alphaMax: (0.66 + Math.random() * 0.12) * Math.min(1, sc * 1.25)
         });
     }
 
     function spawnCylinderWisp(x, y, scale) {
-        var sc = Math.max(0.25, scale);
+        var sc = Math.max(0.28, scale);
         puffs.push({
             x: x,
             y: y,
             vx: -(18 + Math.random() * 8) * sc,
             vy: -(4 + Math.random() * 4) * sc,
-            r: 3.6 * sc,
+            r: 3.8 * sc,
             maxR: 15 * sc,
             age: 0,
             life: 1.05 + Math.random() * 0.25,
@@ -1144,7 +1062,43 @@
         }
     }
 
-    var headDist = 0;
+    // Curva de descenso suave de izquierda-fondo hacia primer plano-derecha:
+    // Fase 1 (t: 0.00 -> 0.36): el tren entero emerge pequeño (escala 0.16 -> 1.00) bajando por la ladera izquierda hacia los rieles
+    // Fase 2 (t: 0.36 -> 1.00): el tren ya está al 100% sobre la vía principal y la recorre de izquierda a derecha hasta salir
+    function getTrainPose(t, W, trainW, trainH, corridorH) {
+        var baseTop = corridorH - 11 - trainH; // Posición vertical exacta sobre los rieles principales
+
+        if (t < 0.36) {
+            var u = t / 0.36; // 0 -> 1 durante el descenso
+            var ease = u * u * (3 - 2 * u); // Suavizado cúbico natural
+
+            // Escala crece de 16% (lejos en la ladera) a 100% (en la vía principal)
+            var scale = 0.16 + 0.84 * ease;
+
+            // La punta de la locomotora sale cerca de la aldea (x = 18% de pantalla) y baja en diagonal curva hacia la vía
+            var noseX = (W * 0.18) + (W * 0.28) * ease;
+            var x = noseX - trainW * scale;
+
+            // Altura: empieza 165px más arriba (en la ladera) y desciende suavemente hasta baseTop
+            var railTargetY = baseTop + trainH;
+            var currentBottomY = (railTargetY - 165 * (1 - ease));
+            var y = currentBottomY - trainH * scale;
+
+            // Ligera inclinación de descenso (máximo 7 grados) que se nivela a 0° al tocar los rieles
+            var tiltDeg = 7.2 * Math.sin(u * Math.PI);
+
+            // Aparición gradual para simular que sale detrás de la nieve
+            var opacity = Math.min(1, u * 4.5);
+
+            return { x: x, y: y, scale: scale, deg: tiltDeg, opacity: opacity };
+        } else {
+            var v = (t - 0.36) / 0.64; // 0 -> 1 cruzando toda la vía inferior
+            var startX = (W * 0.46) - trainW;
+            var endX = W + 40;
+            var x = startX + (endX - startX) * v;
+            return { x: x, y: baseTop, scale: 1.0, deg: 0, opacity: 1 };
+        }
+    }
 
     function step(timestamp) {
         if (lastTime === null) lastTime = timestamp;
@@ -1153,116 +1107,45 @@
         lastTime = timestamp;
 
         var W = document.documentElement.clientWidth || window.innerWidth;
-        var corridorHeight = corridor.offsetHeight || 240;
-        var baseTrainW = mover.offsetWidth || 1850;
-        var baseTrainH = mover.offsetHeight || 225;
-        var unitScaleX = baseTrainW / 1095;
-        var unitScaleY = baseTrainH / 136;
+        var trainW = mover.offsetWidth || 1850;
+        var trainH = mover.offsetHeight || 225;
+        var corridorH = corridor.offsetHeight || 240;
 
-        // Línea base de los rieles inferiores dentro del corredor
-        var railY = corridorHeight - 13;
-        var pathObj = buildPath(W, railY);
-
-        // Posicionar el contenedor SVG fijo en (0,0) del corredor y transformar cada vagón en coordenadas de pantalla
-        mover.style.transform = 'translate3d(0px, 0px, 0px)';
-        if (svg) {
-            svg.setAttribute('viewBox', '0 0 ' + W + ' ' + corridorHeight);
-            svg.style.width = W + 'px';
-            svg.style.height = corridorHeight + 'px';
-            svg.style.overflow = 'visible';
+        // Duración total del recorrido ~14.5 segundos
+        progress += dt / 14.5;
+        if (progress >= 1) {
+            progress = 0;
         }
 
-        // Velocidad adaptada a la perspectiva: más pausada a lo lejos y fluida al acercarse
-        var headProbe = sampleAtDist(pathObj, Math.max(0, Math.min(pathObj.totalLen - 1, headDist)));
-        var currentSpeed = (68 + 135 * headProbe.s);
-        headDist += currentSpeed * dt;
-        wheelDist += currentSpeed * dt;
+        var pose = getTrainPose(progress, W, trainW, trainH, corridorH);
+        mover.style.opacity = pose.opacity.toFixed(2);
+        mover.style.transform =
+            'translate3d(' + pose.x.toFixed(1) + 'px, ' + pose.y.toFixed(1) + 'px, 0) ' +
+            'rotate(' + pose.deg.toFixed(2) + 'deg) ' +
+            'scale(' + pose.scale.toFixed(4) + ')';
 
-        // Longitud total aproximada del convoy en pantalla para esperar a que el último vagón salga por la derecha
-        var totalTrainScreenLen = 1060 * unitScaleX;
-        if (headDist > pathObj.totalLen + totalTrainScreenLen) {
-            headDist = 0;
-        }
+        // Chimenea exactamente en la posición escalada del tren unido
+        var nozzleX = pose.x + (969 / 1095) * trainW * pose.scale;
+        var nozzleY = canvasTopOffset + pose.y + (35 / 136) * trainH * pose.scale;
 
-        // Colocar cada vagón siguiendo la curva en S, volteando horizontalmente cuando viaja hacia la izquierda
-        var cursorDist = headDist;
-        var locoNozzleScreen = null;
-        var locoCylScreen = null;
-        var locoScale = 1;
-
-        for (var c = 0; c < cars.length; c++) {
-            var car = cars[c];
-            if (!car.el) continue;
-
-            var pt = sampleAtDist(pathObj, cursorDist);
-            if (!pt.visible) {
-                car.el.setAttribute('opacity', '0');
-            } else {
-                // Aparición suave al salir de detrás de la colina en el punto rojo
-                var fadeReveal = Math.min(1, cursorDist / 28);
-                car.el.setAttribute('opacity', fadeReveal.toFixed(2));
-
-                var scX = unitScaleX * pt.s;
-                var scY = unitScaleY * pt.s;
-                var deg = pt.angle * 180 / Math.PI;
-                var flipX = 1;
-
-                // Cuando el tren avanza hacia la izquierda (en la loma superior), voltear el vagón para que mire hacia donde va
-                if (Math.cos(pt.angle) < -0.08) {
-                    flipX = -1;
-                    deg = (pt.angle - Math.PI) * 180 / Math.PI;
-                }
-
-                // Limitar inclinación máxima en las curvas cerradas para que se vea natural y elegante
-                if (deg > 28) deg = 28;
-                if (deg < -28) deg = -28;
-
-                var tStr =
-                    'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ') ' +
-                    'rotate(' + deg.toFixed(2) + ') ' +
-                    'scale(' + (scX * flipX).toFixed(4) + ' ' + scY.toFixed(4) + ') ' +
-                    'translate(' + (-car.cx) + ' ' + (-car.cy) + ')';
-                car.el.setAttribute('transform', tStr);
-
-                if (c === 0) {
-                    // Calcular posición exacta de la chimenea de la locomotora en pantalla
-                    var localNozzleX = (969 - car.cx) * flipX;
-                    var localNozzleY = (10 - car.cy);
-                    var radA = deg * Math.PI / 180;
-                    var rx = localNozzleX * scX * Math.cos(radA) - localNozzleY * scY * Math.sin(radA);
-                    var ry = localNozzleX * scX * Math.sin(radA) + localNozzleY * scY * Math.cos(radA);
-                    locoNozzleScreen = { x: pt.x + rx, y: pt.y + ry + canvasTopOffset };
-
-                    var localCylX = (945 - car.cx) * flipX;
-                    var localCylY = (85 - car.cy);
-                    var crx = localCylX * scX * Math.cos(radA) - localCylY * scY * Math.sin(radA);
-                    var cry = localCylX * scX * Math.sin(radA) + localCylY * scY * Math.cos(radA);
-                    locoCylScreen = { x: pt.x + crx, y: pt.y + cry + canvasTopOffset };
-                    locoScale = pt.s;
-                }
-            }
-
-            // Separación entre el centro de este vagón y el siguiente ajustada a su escala actual
-            var gapLocal = (c === 0) ? 255 : (c === 1) ? 222 : 262;
-            cursorDist -= gapLocal * unitScaleX * Math.max(0.13, pt.s);
-        }
-
-        // Generar humo desde la chimenea en movimiento
-        if (locoNozzleScreen && locoNozzleScreen.x > -40 && locoNozzleScreen.x < W + 40) {
+        if (nozzleX > -40 && nozzleX < W + 40 && pose.opacity > 0.3) {
             chimneyTimer += dt;
-            while (chimneyTimer >= 0.045) {
-                chimneyTimer -= 0.045;
-                spawnChimneyPuff(locoNozzleScreen.x, locoNozzleScreen.y, locoScale);
+            while (chimneyTimer >= 0.044) {
+                chimneyTimer -= 0.044;
+                spawnChimneyPuff(nozzleX, nozzleY, pose.scale);
             }
             cylTimer += dt;
-            if (cylTimer >= 0.24 && locoCylScreen) {
+            if (cylTimer >= 0.24) {
                 cylTimer = 0;
-                spawnCylinderWisp(locoCylScreen.x, locoCylScreen.y, locoScale);
+                var cylX = pose.x + (945 / 1095) * trainW * pose.scale;
+                var cylY = canvasTopOffset + pose.y + (110 / 136) * trainH * pose.scale;
+                spawnCylinderWisp(cylX, cylY, pose.scale);
             }
         }
 
         updateAndDrawSteam(dt);
 
+        wheelDist += (195 * pose.scale) * dt;
         var rad = wheelDist * 0.052;
         var wheelDeg = (rad * 180 / Math.PI) % 360;
         for (var i = 0; i < wheels.length; i++) {
