@@ -620,6 +620,20 @@
 </script>
 <!-- FIN FONDO NAVIDENO DANDELION STAR -->
 
+<style id="ds-train-perspective-patch">
+    .ds-train-corridor {
+        overflow: visible !important;
+        pointer-events: none !important;
+    }
+    .ds-train-mover {
+        transform-origin: 0 0 !important;
+        will-change: transform;
+    }
+    #dsSteamCanvas {
+        overflow: visible !important;
+        pointer-events: none !important;
+    }
+</style>
 <!-- TREN DANDELION STAR -->
 <div class="ds-train-corridor" id="dsTrainCorridor" aria-hidden="true">
     <div class="ds-train-ballast"></div>
@@ -713,8 +727,7 @@
                 <rect x="715" y="80.2" width="3.5" height="6.4" rx="0.8"/>
             </g>
 
-            <!-- VAGÓN SALÓN DE LUJO 2 (Esmeralda, techo crema nevado y DANDELION STAR) -->
-            <g transform="translate(6, 0)">
+            <!-- VAGÓN SALÓN DE LUJO 2 (Esmeralda, techo crema nevado y DANDELION STAR) --><g id="dsCarCoach2" transform="translate(6, 0)">
                 <ellipse cx="130" cy="105.5" rx="124" ry="3.2" fill="#0B1814" opacity="0.35"/>
 
                 <!-- Ruedas del eje opuesto -->
@@ -834,8 +847,7 @@
                 </g>
             </g>
 
-            <!-- VAGÓN SALÓN DE LUJO 1 (Esmeralda, techo crema nevado y DANDELION STAR) -->
-            <g transform="translate(268, 0)">
+            <!-- VAGÓN SALÓN DE LUJO 1 (Esmeralda, techo crema nevado y DANDELION STAR) --><g id="dsCarCoach1" transform="translate(268, 0)">
                 <ellipse cx="130" cy="105.5" rx="124" ry="3.2" fill="#0B1814" opacity="0.35"/>
 
                 <circle cx="38" cy="95" r="8.2" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
@@ -945,8 +957,7 @@
                 </g>
             </g>
 
-            <!-- TÉNDER CLÁSICO DE LUJO EN VERDE ESMERALDA, DOBLE FILETE DORADO Y NIEVE -->
-            <g transform="translate(532, 0)">
+            <!-- TÉNDER CLÁSICO DE LUJO EN VERDE ESMERALDA, DOBLE FILETE DORADO Y NIEVE --><g id="dsCarTender" transform="translate(532, 0)">
                 <ellipse cx="87" cy="105.5" rx="82" ry="3.2" fill="#0B1814" opacity="0.35"/>
                 <circle cx="25" cy="94" r="8" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
                 <circle cx="53" cy="94" r="8" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
@@ -1006,8 +1017,7 @@
                 </g>
             </g>
 
-            <!-- LOCOMOTORA DE VAPOR DE LUJO EN VERDE ESMERALDA, TECHO CREMA NEVADO Y ORO -->
-            <g transform="translate(720, 0)">
+            <!-- LOCOMOTORA DE VAPOR DE LUJO EN VERDE ESMERALDA, TECHO CREMA NEVADO Y ORO --><g id="dsCarLoco" transform="translate(720, 0)">
                 <ellipse cx="158" cy="105.5" rx="150" ry="3.6" fill="#0B1814" opacity="0.35"/>
 
                 <circle cx="71" cy="87.5" r="13.5" fill="#0D1011" stroke="#3B4244" stroke-width="1.5"/>
@@ -1151,16 +1161,28 @@
     var steamCanvas = document.getElementById('dsSteamCanvas');
     if (!corridor || !mover) return;
 
+    var svg = mover.querySelector('svg');
     var ctx = steamCanvas ? steamCanvas.getContext('2d') : null;
     var wheels = mover.querySelectorAll('.ds-wheel');
     var mainRod = document.getElementById('dsMainRod');
-    var speedPxPerSec = 185;
-    var posX = -(mover.offsetWidth || 1850);
-    var lastTime = null;
+
+    // Módulos articulados del tren con su centro local en el SVG (1095 x 136)
+    var cars = [
+        { el: document.getElementById('dsCarLoco'),   cx: 876,  cy: 103 },
+        { el: document.getElementById('dsCarTender'), cx: 619,  cy: 103 },
+        { el: document.getElementById('dsCarCoach1'), cx: 398,  cy: 103 },
+        { el: document.getElementById('dsCarCoach2'), cx: 136,  cy: 103 }
+    ];
+    // Ocultar enganches rectos rígidos durante las curvas cerradas para que cada vagón articule limpio
+    var couplers = svg ? svg.querySelector('g[fill="#B99A4E"]') : null;
+    if (couplers) couplers.style.display = 'none';
+
     var puffs = [];
     var chimneyTimer = 0;
     var cylTimer = 0;
-    var canvasTopOffset = 160;
+    var canvasTopOffset = 420;
+    var wheelDist = 0;
+    var lastTime = null;
 
     function syncCorridorPosition() {
         var footer = document.querySelector('footer, .footer, [class*="footer"]');
@@ -1175,37 +1197,124 @@
             var h = (corridor.offsetHeight || 240) + canvasTopOffset;
             if (steamCanvas.width !== w) steamCanvas.width = w;
             if (steamCanvas.height !== h) steamCanvas.height = h;
+            steamCanvas.style.top = (-canvasTopOffset) + 'px';
         }
     }
     syncCorridorPosition();
     window.addEventListener('resize', syncCorridorPosition);
     window.addEventListener('load', syncCorridorPosition);
 
-    function spawnChimneyPuff(x, y) {
+    // Trayectoria exacta según el trazo:
+    // Empieza en el punto rojo junto a la casita (x=25.5%, y=-195px sobre el corredor, escala 0.13)
+    // Rodea la loma hacia la derecha-abajo y cruza hacia la izquierda (x=0.5%, escala 0.34)
+    // Gira en U en el borde izquierdo y baja a la vía principal (y=railY, escala 0.56 -> 1.00)
+    // Avanza por toda la vía inferior hacia la derecha hasta salir por la flecha roja al 100%
+    function buildPath(W, railY) {
+        var pts = [
+            { x: W * 0.258, y: railY - 196, s: 0.13 }, // Punto rojo junto a la casita en la montaña
+            { x: W * 0.292, y: railY - 182, s: 0.16 }, // Salida inicial hacia la derecha siguiendo la loma
+            { x: W * 0.296, y: railY - 160, s: 0.20 }, // Curva de descenso en la ladera
+            { x: W * 0.235, y: railY - 146, s: 0.24 }, // Tramo medio hacia la izquierda sobre la nieve
+            { x: W * 0.115, y: railY - 142, s: 0.29 }, // Continúa hacia la izquierda bajo los pinos
+            { x: W * 0.018, y: railY - 134, s: 0.34 }, // Se acerca al borde izquierdo de la colina
+            { x: W * -0.012, y: railY - 102, s: 0.43 }, // Giro amplio en el borde izquierdo
+            { x: W * 0.015, y: railY - 56,  s: 0.58 }, // Bajando hacia la vía principal
+            { x: W * 0.065, y: railY - 14,  s: 0.78 }, // Entrando a la vía horizontal
+            { x: W * 0.140, y: railY,       s: 0.94 }, // Ya sobre los rieles inferiores
+            { x: W * 0.240, y: railY,       s: 1.00 }, // Tamaño completo 100%
+            { x: W * 0.550, y: railY,       s: 1.00 }, // Recorrido central sobre la vía
+            { x: W * 0.850, y: railY,       s: 1.00 }, // Acercándose a la salida derecha
+            { x: W * 1.150, y: railY,       s: 1.00 }  // Sale por la flecha roja
+        ];
+
+        // Subdividir con Catmull-Rom para una curva perfectamente suave y medir longitud acumulada
+        var dense = [];
+        var segs = 28;
+        for (var i = 0; i < pts.length - 1; i++) {
+            var p0 = pts[Math.max(0, i - 1)];
+            var p1 = pts[i];
+            var p2 = pts[i + 1];
+            var p3 = pts[Math.min(pts.length - 1, i + 2)];
+            for (var j = 0; j < segs; j++) {
+                var t = j / segs;
+                var t2 = t * t;
+                var t3 = t2 * t;
+                var x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
+                var y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
+                var s = p1.s + (p2.s - p1.s) * t;
+                dense.push({ x: x, y: y, s: s, dist: 0 });
+            }
+        }
+        dense.push({ x: pts[pts.length - 1].x, y: pts[pts.length - 1].y, s: pts[pts.length - 1].s, dist: 0 });
+
+        var total = 0;
+        for (var k = 1; k < dense.length; k++) {
+            var dx = dense[k].x - dense[k - 1].x;
+            var dy = dense[k].y - dense[k - 1].y;
+            total += Math.hypot(dx, dy);
+            dense[k].dist = total;
+        }
+        return { samples: dense, totalLen: total };
+    }
+
+    function sampleAtDist(pathObj, d) {
+        var samples = pathObj.samples;
+        if (d <= 0) {
+            var a0 = Math.atan2(samples[1].y - samples[0].y, samples[1].x - samples[0].x);
+            return { x: samples[0].x, y: samples[0].y, s: samples[0].s, angle: a0, visible: false };
+        }
+        if (d >= pathObj.totalLen) {
+            var last = samples[samples.length - 1];
+            var prev = samples[samples.length - 2];
+            return { x: last.x, y: last.y, s: last.s, angle: Math.atan2(last.y - prev.y, last.x - prev.x), visible: false };
+        }
+        // Búsqueda binaria por distancia
+        var lo = 0, hi = samples.length - 1;
+        while (lo < hi - 1) {
+            var mid = (lo + hi) >> 1;
+            if (samples[mid].dist <= d) lo = mid;
+            else hi = mid;
+        }
+        var pA = samples[lo];
+        var pB = samples[hi];
+        var span = (pB.dist - pA.dist) || 1;
+        var f = (d - pA.dist) / span;
+        return {
+            x: pA.x + (pB.x - pA.x) * f,
+            y: pA.y + (pB.y - pA.y) * f,
+            s: pA.s + (pB.s - pA.s) * f,
+            angle: Math.atan2(pB.y - pA.y, pB.x - pA.x),
+            visible: true
+        };
+    }
+
+    function spawnChimneyPuff(x, y, scale) {
+        var sc = Math.max(0.18, scale);
         puffs.push({
-            x: x + (Math.random() - 0.5) * 2.2,
+            x: x + (Math.random() - 0.5) * 2.0 * sc,
             y: y,
-            vx: -(6 + Math.random() * 6),
-            vy: -(162 + Math.random() * 24),
-            r: 5.8 + Math.random() * 1.6,
-            maxR: 32 + Math.random() * 12,
+            vx: -(6 + Math.random() * 6) * sc,
+            vy: -(150 + Math.random() * 22) * sc,
+            r: (5.2 + Math.random() * 1.4) * sc,
+            maxR: (30 + Math.random() * 10) * sc,
             age: 0,
-            life: 2.75 + Math.random() * 0.45,
-            alphaMax: 0.72 + Math.random() * 0.12
+            life: 2.3 + Math.random() * 0.4,
+            alphaMax: (0.62 + Math.random() * 0.12) * Math.min(1, sc * 1.3)
         });
     }
 
-    function spawnCylinderWisp(x, y) {
+    function spawnCylinderWisp(x, y, scale) {
+        var sc = Math.max(0.25, scale);
         puffs.push({
             x: x,
             y: y,
-            vx: -(20 + Math.random() * 10),
-            vy: -(5 + Math.random() * 5),
-            r: 4,
-            maxR: 16 + Math.random() * 6,
+            vx: -(18 + Math.random() * 8) * sc,
+            vy: -(4 + Math.random() * 4) * sc,
+            r: 3.6 * sc,
+            maxR: 15 * sc,
             age: 0,
-            life: 1.15 + Math.random() * 0.3,
-            alphaMax: 0.30
+            life: 1.05 + Math.random() * 0.25,
+            alphaMax: 0.28 * sc
         });
     }
 
@@ -1220,20 +1329,15 @@
                 puffs.splice(i, 1);
                 continue;
             }
-
             var t = p.age / p.life;
-
-            // 1) Subida vertical pronunciada al salir de la chimenea (~110px)
-            // 2) Al llegar a la cresta se curva hacia atrás y desciende suavemente mientras se dispersa
             if (t < 0.36) {
                 p.vy *= Math.pow(0.08, dt);
-                p.vx -= 52 * dt;
+                p.vx -= 44 * dt;
             } else {
-                p.vy += 16 * dt;
-                if (p.vy > 11) p.vy = 11;
+                p.vy += 14 * dt;
+                if (p.vy > 10) p.vy = 10;
                 p.vx *= Math.pow(0.68, dt);
             }
-
             p.x += p.vx * dt;
             p.y += p.vy * dt;
 
@@ -1241,7 +1345,6 @@
             var fadeIn = Math.min(1, p.age / 0.05);
             var fadeOut = Math.pow(1 - t, 1.75);
             var alpha = p.alphaMax * fadeIn * fadeOut;
-
             if (alpha <= 0.004) continue;
 
             var grad = ctx.createRadialGradient(p.x, p.y, currentR * 0.1, p.x, p.y, currentR);
@@ -1257,53 +1360,131 @@
         }
     }
 
+    var headDist = 0;
+
     function step(timestamp) {
         if (lastTime === null) lastTime = timestamp;
         var dt = (timestamp - lastTime) / 1000;
         if (dt > 0.1) dt = 0.016;
         lastTime = timestamp;
 
-        var currentTrainWidth = mover.offsetWidth || 1850;
-        var currentTrainHeight = mover.offsetHeight || 225;
+        var W = document.documentElement.clientWidth || window.innerWidth;
         var corridorHeight = corridor.offsetHeight || 240;
-        var limitRight = document.documentElement.clientWidth || window.innerWidth;
+        var baseTrainW = mover.offsetWidth || 1850;
+        var baseTrainH = mover.offsetHeight || 225;
+        var unitScaleX = baseTrainW / 1095;
+        var unitScaleY = baseTrainH / 136;
 
-        posX += speedPxPerSec * dt;
-        if (posX >= limitRight) {
-            posX = -currentTrainWidth;
+        // Línea base de los rieles inferiores dentro del corredor
+        var railY = corridorHeight - 13;
+        var pathObj = buildPath(W, railY);
+
+        // Posicionar el contenedor SVG fijo en (0,0) del corredor y transformar cada vagón en coordenadas de pantalla
+        mover.style.transform = 'translate3d(0px, 0px, 0px)';
+        if (svg) {
+            svg.setAttribute('viewBox', '0 0 ' + W + ' ' + corridorHeight);
+            svg.style.width = W + 'px';
+            svg.style.height = corridorHeight + 'px';
+            svg.style.overflow = 'visible';
         }
 
-        mover.style.transform = 'translate3d(' + posX.toFixed(1) + 'px, 0, 0)';
+        // Velocidad adaptada a la perspectiva: más pausada a lo lejos y fluida al acercarse
+        var headProbe = sampleAtDist(pathObj, Math.max(0, Math.min(pathObj.totalLen - 1, headDist)));
+        var currentSpeed = (68 + 135 * headProbe.s);
+        headDist += currentSpeed * dt;
+        wheelDist += currentSpeed * dt;
 
-        // Boca interior de la chimenea
-        var moverTopInCanvas = canvasTopOffset + (corridorHeight - 11 - currentTrainHeight);
-        var nozzleX = posX + (969 / 1095) * currentTrainWidth;
-        var nozzleY = moverTopInCanvas + (35 / 136) * currentTrainHeight;
+        // Longitud total aproximada del convoy en pantalla para esperar a que el último vagón salga por la derecha
+        var totalTrainScreenLen = 1060 * unitScaleX;
+        if (headDist > pathObj.totalLen + totalTrainScreenLen) {
+            headDist = 0;
+        }
 
-        if (nozzleX > -35 && nozzleX < limitRight + 35) {
-            chimneyTimer += dt;
-            while (chimneyTimer >= 0.042) {
-                chimneyTimer -= 0.042;
-                spawnChimneyPuff(nozzleX, nozzleY);
+        // Colocar cada vagón siguiendo la curva en S, volteando horizontalmente cuando viaja hacia la izquierda
+        var cursorDist = headDist;
+        var locoNozzleScreen = null;
+        var locoCylScreen = null;
+        var locoScale = 1;
+
+        for (var c = 0; c < cars.length; c++) {
+            var car = cars[c];
+            if (!car.el) continue;
+
+            var pt = sampleAtDist(pathObj, cursorDist);
+            if (!pt.visible) {
+                car.el.setAttribute('opacity', '0');
+            } else {
+                // Aparición suave al salir de detrás de la colina en el punto rojo
+                var fadeReveal = Math.min(1, cursorDist / 28);
+                car.el.setAttribute('opacity', fadeReveal.toFixed(2));
+
+                var scX = unitScaleX * pt.s;
+                var scY = unitScaleY * pt.s;
+                var deg = pt.angle * 180 / Math.PI;
+                var flipX = 1;
+
+                // Cuando el tren avanza hacia la izquierda (en la loma superior), voltear el vagón para que mire hacia donde va
+                if (Math.cos(pt.angle) < -0.08) {
+                    flipX = -1;
+                    deg = (pt.angle - Math.PI) * 180 / Math.PI;
+                }
+
+                // Limitar inclinación máxima en las curvas cerradas para que se vea natural y elegante
+                if (deg > 28) deg = 28;
+                if (deg < -28) deg = -28;
+
+                var tStr =
+                    'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ') ' +
+                    'rotate(' + deg.toFixed(2) + ') ' +
+                    'scale(' + (scX * flipX).toFixed(4) + ' ' + scY.toFixed(4) + ') ' +
+                    'translate(' + (-car.cx) + ' ' + (-car.cy) + ')';
+                car.el.setAttribute('transform', tStr);
+
+                if (c === 0) {
+                    // Calcular posición exacta de la chimenea de la locomotora en pantalla
+                    var localNozzleX = (969 - car.cx) * flipX;
+                    var localNozzleY = (10 - car.cy);
+                    var radA = deg * Math.PI / 180;
+                    var rx = localNozzleX * scX * Math.cos(radA) - localNozzleY * scY * Math.sin(radA);
+                    var ry = localNozzleX * scX * Math.sin(radA) + localNozzleY * scY * Math.cos(radA);
+                    locoNozzleScreen = { x: pt.x + rx, y: pt.y + ry + canvasTopOffset };
+
+                    var localCylX = (945 - car.cx) * flipX;
+                    var localCylY = (85 - car.cy);
+                    var crx = localCylX * scX * Math.cos(radA) - localCylY * scY * Math.sin(radA);
+                    var cry = localCylX * scX * Math.sin(radA) + localCylY * scY * Math.cos(radA);
+                    locoCylScreen = { x: pt.x + crx, y: pt.y + cry + canvasTopOffset };
+                    locoScale = pt.s;
+                }
             }
 
+            // Separación entre el centro de este vagón y el siguiente ajustada a su escala actual
+            var gapLocal = (c === 0) ? 255 : (c === 1) ? 222 : 262;
+            cursorDist -= gapLocal * unitScaleX * Math.max(0.13, pt.s);
+        }
+
+        // Generar humo desde la chimenea en movimiento
+        if (locoNozzleScreen && locoNozzleScreen.x > -40 && locoNozzleScreen.x < W + 40) {
+            chimneyTimer += dt;
+            while (chimneyTimer >= 0.045) {
+                chimneyTimer -= 0.045;
+                spawnChimneyPuff(locoNozzleScreen.x, locoNozzleScreen.y, locoScale);
+            }
             cylTimer += dt;
-            if (cylTimer >= 0.22) {
+            if (cylTimer >= 0.24 && locoCylScreen) {
                 cylTimer = 0;
-                var cylX = posX + (945 / 1095) * currentTrainWidth;
-                var cylY = moverTopInCanvas + (110 / 136) * currentTrainHeight;
-                spawnCylinderWisp(cylX, cylY);
+                spawnCylinderWisp(locoCylScreen.x, locoCylScreen.y, locoScale);
             }
         }
 
         updateAndDrawSteam(dt);
 
-        var rad = posX * 0.052;
-        var deg = (rad * 180 / Math.PI) % 360;
+        var rad = wheelDist * 0.052;
+        var wheelDeg = (rad * 180 / Math.PI) % 360;
         for (var i = 0; i < wheels.length; i++) {
             var cx = wheels[i].getAttribute('data-cx');
             var cy = wheels[i].getAttribute('data-cy');
-            wheels[i].setAttribute('transform', 'rotate(' + deg.toFixed(1) + ' ' + cx + ' ' + cy + ')');
+            wheels[i].setAttribute('transform', 'rotate(' + wheelDeg.toFixed(1) + ' ' + cx + ' ' + cy + ')');
         }
 
         if (mainRod) {
