@@ -395,1001 +395,528 @@
 
     </div>
 
-<!-- FONDO NAVIDENO DANDELION STAR -->
-<div class="ds-alpine-code-scene" aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;">
-    <svg id="dsAlpineSceneSvg" viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">
-        <defs>
-            <!-- Cielo de atardecer alpino -->
-            <linearGradient id="dsAlpineSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#132238"/>
-                <stop offset="28%" stop-color="#293E5C"/>
-                <stop offset="50%" stop-color="#6B5B6E"/>
-                <stop offset="66%" stop-color="#D98B6C"/>
-                <stop offset="78%" stop-color="#F3B889"/>
-                <stop offset="100%" stop-color="#C8D6E5"/>
-            </linearGradient>
-            <radialGradient id="dsSunsetGlow" cx="0.24" cy="0.56" r="0.45">
-                <stop offset="0%" stop-color="#FFE3B3" stop-opacity="0.92"/>
-                <stop offset="45%" stop-color="#E58B68" stop-opacity="0.48"/>
-                <stop offset="100%" stop-color="#293E5C" stop-opacity="0"/>
-            </radialGradient>
-            <!-- Montañas lejanas y laderas nevadas -->
-            <linearGradient id="dsFarPeak" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#4B627D"/>
-                <stop offset="100%" stop-color="#26384E"/>
-            </linearGradient>
-            <linearGradient id="dsMidRidge" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#253649"/>
-                <stop offset="100%" stop-color="#162231"/>
-            </linearGradient>
-            <linearGradient id="dsSnowSlopeMain" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#E7EEF6"/>
-                <stop offset="45%" stop-color="#C6D5E6"/>
-                <stop offset="100%" stop-color="#9BB0C9"/>
-            </linearGradient>
-            <linearGradient id="dsSnowForeground" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#F5F8FC"/>
-                <stop offset="60%" stop-color="#DCE6F2"/>
-                <stop offset="100%" stop-color="#B9C9DC"/>
-            </linearGradient>
-            <radialGradient id="dsWindowWarmLight" cx="0.5" cy="0.5" r="0.65">
-                <stop offset="0%" stop-color="#FFF5C0"/>
-                <stop offset="55%" stop-color="#FFB94D"/>
-                <stop offset="100%" stop-color="#D97220"/>
-            </radialGradient>
-            <filter id="dsCabinGlowFilter" x="-40%" y="-40%" width="180%" height="180%">
-                <feGaussianBlur stdDeviation="4" result="blur"/>
-                <feMerge>
-                    <feMergeNode in="blur"/>
-                    <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-            </filter>
-        </defs>
-
-        <!-- Cielo y resplandor cálido detrás de las cumbres -->
-        <rect width="1440" height="900" fill="url(#dsAlpineSky)"/>
-        <rect width="1440" height="900" fill="url(#dsSunsetGlow)"/>
-
-        <!-- Cordilleras lejanas en el horizonte izquierdo/central -->
-        <polygon points="-20,560 110,435 215,495 340,395 470,485 595,425 740,540 740,650 -20,650" fill="url(#dsFarPeak)"/>
-        <!-- Nieve en las aristas de las montañas lejanas -->
-        <polygon points="340,395 375,425 352,442 335,430 315,448 292,435" fill="#F2E4DF" opacity="0.72"/>
-        <polygon points="110,435 142,462 120,474 96,460" fill="#F2E4DF" opacity="0.65"/>
-
-        <!-- Gran macizo montañoso oscuro a la derecha detrás de la villa -->
-        <polygon points="620,540 840,260 980,140 1160,40 1360,0 1460,0 1460,640 620,640" fill="url(#dsMidRidge)"/>
-        <polygon points="980,140 1055,210 1018,245 975,220 932,265 895,235" fill="#CBD8E8" opacity="0.35"/>
-        <polygon points="1160,40 1245,125 1195,165 1140,140 1090,185" fill="#CBD8E8" opacity="0.38"/>
-
-        <!-- Ladera izquierda boscosa del valle -->
-        <polygon points="-20,470 260,555 560,610 560,760 -20,760" fill="#1C2C3E"/>
-
-        <!-- Ladera nevada derecha donde se asienta la villa alpina -->
-        <path d="M510,595 Q760,460 1040,340 Q1260,250 1460,220 L1460,760 L460,760 Z" fill="url(#dsSnowSlopeMain)"/>
-        <!-- Sombras suaves del relieve nevado entre las cabañas -->
-        <path d="M620,565 Q860,495 1120,420 Q1300,375 1460,360 L1460,440 Q1220,460 920,535 Z" fill="#9FB3CA" opacity="0.45"/>
-
-        <!-- VILLA ALPINA EN LA LADERA DERECHA (Cabañas escalonadas con tejados nevados y ventanas encendidas) -->
-        <g id="dsAlpineVillage">
-            <!-- Cabañas altas (más lejanas, arriba a la derecha) -->
-            <g transform="translate(1150, 295) scale(0.56)">
-                <rect x="10" y="24" width="64" height="34" fill="#3B2418"/>
-                <polygon points="4,26 42,2 80,26" fill="#23150E"/>
-                <path d="M2,26 L42,0 L82,26 L76,30 L42,8 L8,30 Z" fill="#F5F8FC"/>
-                <rect x="22" y="34" width="12" height="10" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
-                <rect x="48" y="34" width="12" height="10" fill="url(#dsWindowWarmLight)"/>
-            </g>
-            <g transform="translate(1055, 330) scale(0.64)">
-                <rect x="10" y="24" width="68" height="36" fill="#42281A"/>
-                <path d="M2,26 L44,0 L86,26 L80,31 L44,8 L8,31 Z" fill="#F5F8FC"/>
-                <rect x="20" y="34" width="13" height="11" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
-                <rect x="50" y="34" width="13" height="11" fill="url(#dsWindowWarmLight)"/>
-            </g>
-            <g transform="translate(955, 375) scale(0.72)">
-                <rect x="8" y="26" width="76" height="40" fill="#3D2417"/>
-                <path d="M0,28 L46,0 L92,28 L85,33 L46,9 L7,33 Z" fill="#F7FAFD"/>
-                <rect x="18" y="38" width="14" height="12" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
-                <rect x="40" y="38" width="14" height="12" fill="url(#dsWindowWarmLight)"/>
-                <rect x="62" y="38" width="12" height="12" fill="url(#dsWindowWarmLight)"/>
-            </g>
-
-            <!-- Cabañas centrales de la villa (a media altura, bien separadas de la orilla izquierda) -->
-            <g transform="translate(835, 420) scale(0.84)">
-                <rect x="8" y="28" width="84" height="44" fill="#472A1B"/>
-                <path d="M0,30 L50,0 L100,30 L92,36 L50,10 L8,36 Z" fill="#F8FAFD"/>
-                <rect x="22" y="10" width="8" height="14" fill="#2E1D14"/>
-                <rect x="18" y="40" width="15" height="13" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
-                <rect x="42" y="40" width="15" height="13" fill="url(#dsWindowWarmLight)"/>
-                <rect x="66" y="40" width="15" height="13" fill="url(#dsWindowWarmLight)"/>
-            </g>
-            <g transform="translate(1080, 405) scale(0.92)">
-                <rect x="8" y="28" width="92" height="48" fill="#3E2316"/>
-                <path d="M0,30 L54,0 L108,30 L99,36 L54,10 L9,36 Z" fill="#F8FAFD"/>
-                <rect x="20" y="42" width="16" height="14" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
-                <rect x="46" y="42" width="16" height="14" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
-                <rect x="72" y="42" width="16" height="14" fill="url(#dsWindowWarmLight)"/>
-            </g>
-            <g transform="translate(930, 480) scale(1.02)">
-                <rect x="8" y="30" width="96" height="50" fill="#4A2B1B"/>
-                <path d="M0,32 L56,0 L112,32 L103,38 L56,11 L9,38 Z" fill="#FFFFFF"/>
-                <rect x="20" y="44" width="17" height="15" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
-                <rect x="48" y="44" width="17" height="15" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
-                <rect x="76" y="44" width="16" height="15" fill="url(#dsWindowWarmLight)"/>
-            </g>
-            <!-- Chalet principal en primer plano derecho -->
-            <g transform="translate(1155, 495) scale(1.16)">
-                <rect x="8" y="30" width="102" height="54" fill="#432617"/>
-                <path d="M0,32 L59,0 L118,32 L108,39 L59,11 L10,39 Z" fill="#FFFFFF"/>
-                <rect x="12" y="54" width="94" height="6" fill="#2A170E"/>
-                <rect x="20" y="42" width="18" height="16" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
-                <rect x="49" y="42" width="18" height="16" fill="url(#dsWindowWarmLight)" filter="url(#dsCabinGlowFilter)"/>
-                <rect x="78" y="42" width="18" height="16" fill="url(#dsWindowWarmLight)"/>
-            </g>
-            <!-- Sendero cálido iluminado dentro de la villa (a la derecha, lejos de la vía) -->
-            <path d="M1140,565 Q1040,585 950,615 Q890,635 840,655" fill="none" stroke="#FFD68A" stroke-width="14" stroke-linecap="round" opacity="0.32" filter="url(#dsCabinGlowFilter)"/>
-        </g>
-
-        <!-- Pinos alpinos nevados en la orilla entre la villa y el valle izquierdo -->
-        <g id="dsAlpinePines">
-            <g transform="translate(715, 495) scale(0.75)">
-                <polygon points="24,0 6,34 16,34 2,64 14,64 0,94 48,94 34,64 46,64 32,34 42,34" fill="#172A2B"/>
-                <polygon points="24,0 12,24 24,20 36,24" fill="#EEF4FA"/>
-                <polygon points="24,28 8,52 24,47 40,52" fill="#EEF4FA"/>
-            </g>
-            <g transform="translate(765, 535) scale(0.95)">
-                <polygon points="24,0 6,34 16,34 2,64 14,64 0,94 48,94 34,64 46,64 32,34 42,34" fill="#142628"/>
-                <polygon points="24,0 12,24 24,20 36,24" fill="#F4F8FC"/>
-                <polygon points="24,28 8,52 24,47 40,52" fill="#F4F8FC"/>
-            </g>
-            <g transform="translate(655, 560) scale(0.88)">
-                <polygon points="24,0 6,34 16,34 2,64 14,64 0,94 48,94 34,64 46,64 32,34 42,34" fill="#172A2B"/>
-                <polygon points="24,0 12,24 24,20 36,24" fill="#EEF4FA"/>
-            </g>
-            <g transform="translate(1335, 565) scale(1.25)">
-                <polygon points="24,0 6,34 16,34 2,64 14,64 0,94 48,94 34,64 46,64 32,34 42,34" fill="#122224"/>
-                <polygon points="24,0 12,24 24,20 36,24" fill="#F5F9FD"/>
-                <polygon points="24,28 8,52 24,47 40,52" fill="#F5F9FD"/>
-            </g>
-        </g>
-
-        <!-- Terraza nevada inferior y talud donde corren las vías por la ORILLA exterior de la villa -->
-        <path d="M-20,625 Q260,610 540,635 Q880,665 1460,645 L1460,900 L-20,900 Z" fill="url(#dsSnowForeground)"/>
-
-        <!-- VÍAS FÉRREAS EN PERSPECTIVA POR LA ORILLA IZQUIERDA DE LA VILLA HASTA EL PRIMER PLANO -->
-        <g id="dsPerimeterRailway">
-            <!-- Terraplén de balasto oscuro que bordea la orilla izquierda de la villa -->
-            <path d="M535,548 C430,565 290,595 215,642 C145,685 185,745 340,775 C520,810 920,835 1460,842 L1460,868 C890,862 460,836 250,795 C80,762 45,692 140,632 C230,575 395,552 535,542 Z"
-                  fill="#2C3540" opacity="0.88"/>
-            <!-- Nieve acumulada en los bordes del terraplén -->
-            <path d="M535,542 C395,552 230,575 140,632 C45,692 80,762 250,795 C460,836 890,862 1460,868"
-                  fill="none" stroke="#FFFFFF" stroke-width="5" opacity="0.9"/>
-
-            <!-- Durmientes de madera en perspectiva (generados dinámicamente por JS para coincidir 100% con los rieles) -->
-            <g id="dsPerspectiveSleepers"></g>
-
-            <!-- Riel exterior (más ancho al acercarse) -->
-            <path id="dsOuterRailPath"
-                  d="M535,545 C415,558 255,584 175,636 C95,688 135,752 300,784 C495,822 905,848 1460,854"
-                  fill="none" stroke="#9AA8B8" stroke-width="2.6"/>
-            <path d="M535,545 C415,558 255,584 175,636 C95,688 135,752 300,784 C495,822 905,848 1460,854"
-                  fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.75"/>
-
-            <!-- Riel interior -->
-            <path id="dsInnerRailPath"
-                  d="M535,547 C425,561 275,588 202,638 C130,688 170,746 330,776 C515,811 915,836 1460,842"
-                  fill="none" stroke="#8594A6" stroke-width="2.2"/>
-        </g>
-
-        <!-- Pinos en primer plano izquierdo que enmarcan la curva exterior de las vías -->
-        <g transform="translate(-15, 595) scale(1.45)">
-            <polygon points="36,0 10,48 24,48 4,90 22,90 0,135 72,135 50,90 68,90 48,48 62,48" fill="#101E22"/>
-            <polygon points="36,0 18,34 36,28 54,34" fill="#F4F8FC"/>
-            <polygon points="36,40 12,74 36,66 60,74" fill="#F4F8FC"/>
-        </g>
-        <g transform="translate(65, 655) scale(1.15)">
-            <polygon points="36,0 10,48 24,48 4,90 22,90 0,135 72,135 50,90 68,90 48,48 62,48" fill="#142529"/>
-            <polygon points="36,0 18,34 36,28 54,34" fill="#EEF4FA"/>
-        </g>
-    </svg>
+<!-- ESCENA ALPINA 3D REALISTA DANDELION STAR (THREE.JS WEBGL) -->
+<div id="ds3dAlpineWrapper" aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#132033;">
+    <canvas id="ds3dAlpineCanvas" style="width:100%;height:100%;display:block;"></canvas>
 </div>
-<!-- FIN FONDO NAVIDENO DANDELION STAR -->
-
-<style id="ds-train-perspective-patch">
-    .ds-train-corridor {
-        overflow: visible !important;
-        pointer-events: none !important;
-    }
-    .ds-train-mover {
-        transform-origin: 0 0 !important;
-        will-change: transform;
-    }
-    #dsSteamCanvas {
-        overflow: visible !important;
-        pointer-events: none !important;
-    }
-</style>
-<!-- TREN DANDELION STAR -->
-<div class="ds-train-corridor" id="dsTrainCorridor" aria-hidden="true">
-    <div class="ds-train-ballast"></div>
-    <div class="ds-train-sleepers"></div>
-    <div class="ds-train-rail"></div>
-
-    <canvas id="dsSteamCanvas"></canvas>
-    <div class="ds-train-mover" id="dsTrainMover">
-        <svg viewBox="0 -24 1095 136" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <style type="text/css">
-                    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&amp;family=Cormorant+Garamond:wght@600;700&amp;display=swap');
-                </style>
-                <!-- Verde esmeralda profundo de lujo -->
-                <linearGradient id="dsEmeraldBody" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#225243"/>
-                    <stop offset="18%" stop-color="#173D31"/>
-                    <stop offset="78%" stop-color="#102C23"/>
-                    <stop offset="100%" stop-color="#091B15"/>
-                </linearGradient>
-                <linearGradient id="dsEmeraldDarkSide" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#091A14"/>
-                    <stop offset="100%" stop-color="#14352B"/>
-                </linearGradient>
-                <linearGradient id="dsEmeraldBoiler" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#1D473A"/>
-                    <stop offset="28%" stop-color="#295E4E"/>
-                    <stop offset="55%" stop-color="#163B30"/>
-                    <stop offset="85%" stop-color="#0D261E"/>
-                    <stop offset="100%" stop-color="#071712"/>
-                </linearGradient>
-                <!-- Techo crema nevado estilo vagón de lujo -->
-                <linearGradient id="dsSnowRoof" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#FFFFFF"/>
-                    <stop offset="48%" stop-color="#F2EFE8"/>
-                    <stop offset="84%" stop-color="#DCD8CE"/>
-                    <stop offset="100%" stop-color="#B9B5AA"/>
-                </linearGradient>
-                <!-- Cristal con reflejo invernal suave -->
-                <linearGradient id="dsLuxuryWindow" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#D9DDD9"/>
-                    <stop offset="52%" stop-color="#C2C7C3"/>
-                    <stop offset="100%" stop-color="#A8AEAA"/>
-                </linearGradient>
-                <linearGradient id="dsDoorGlass" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#EFECE4"/>
-                    <stop offset="55%" stop-color="#D5D0C3"/>
-                    <stop offset="100%" stop-color="#B6B0A2"/>
-                </linearGradient>
-                <!-- Oro champagne / latón fino -->
-                <linearGradient id="dsChampagneGold" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#F8E7B4"/>
-                    <stop offset="50%" stop-color="#DFC173"/>
-                    <stop offset="100%" stop-color="#B59242"/>
-                </linearGradient>
-                <linearGradient id="dsSmokebox3D" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#272D2E"/>
-                    <stop offset="30%" stop-color="#3A4244"/>
-                    <stop offset="75%" stop-color="#181D1E"/>
-                    <stop offset="100%" stop-color="#0D1011"/>
-                </linearGradient>
-                <linearGradient id="dsChassis3D" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#2C3234"/>
-                    <stop offset="55%" stop-color="#171B1C"/>
-                    <stop offset="100%" stop-color="#0B0D0E"/>
-                </linearGradient>
-                <radialGradient id="dsWheel3D" cx="0.38" cy="0.35" r="0.7">
-                    <stop offset="0%" stop-color="#2A3133"/>
-                    <stop offset="72%" stop-color="#141819"/>
-                    <stop offset="100%" stop-color="#090B0C"/>
-                </radialGradient>
-                <radialGradient id="dsVintageLampBeam" cx="0.12" cy="0.5" r="0.88">
-                    <stop offset="0%" stop-color="#FFF5CC" stop-opacity="0.78"/>
-                    <stop offset="60%" stop-color="#F5DC84" stop-opacity="0.2"/>
-                    <stop offset="100%" stop-color="#F5DC84" stop-opacity="0"/>
-                </radialGradient>
-            </defs>
-
-            <!-- Enganches metálicos dorados entre vagones -->
-            <g fill="#B99A4E" stroke="#5A4820" stroke-width="0.6">
-                <rect x="254" y="81.5" width="22" height="3.8" rx="1"/>
-                <rect x="261" y="80.2" width="3.5" height="6.4" rx="0.8"/>
-                <rect x="266" y="80.2" width="3.5" height="6.4" rx="0.8"/>
-
-                <rect x="516" y="81.5" width="24" height="3.8" rx="1"/>
-                <rect x="524" y="80.2" width="3.5" height="6.4" rx="0.8"/>
-                <rect x="529" y="80.2" width="3.5" height="6.4" rx="0.8"/>
-
-                <rect x="702" y="81.5" width="24" height="3.8" rx="1"/>
-                <rect x="710" y="80.2" width="3.5" height="6.4" rx="0.8"/>
-                <rect x="715" y="80.2" width="3.5" height="6.4" rx="0.8"/>
-            </g>
-
-            <!-- VAGÓN SALÓN DE LUJO 2 (Esmeralda, techo crema nevado y DANDELION STAR) --><g id="dsCarCoach2" transform="translate(6, 0)">
-                <ellipse cx="130" cy="105.5" rx="124" ry="3.2" fill="#0B1814" opacity="0.35"/>
-
-                <!-- Ruedas del eje opuesto -->
-                <circle cx="38" cy="95" r="8.2" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-                <circle cx="68" cy="95" r="8.2" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-                <circle cx="192" cy="95" r="8.2" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-                <circle cx="222" cy="95" r="8.2" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-
-                <!-- Techo redondeado blanco crema nevado -->
-                <path d="M9,25 C9,17 16,14 26,14 L234,14 C244,14 251,17 251,25 L251,27.5 L9,27.5 Z" fill="url(#dsSnowRoof)" stroke="#B7B2A6" stroke-width="0.9"/>
-                <!-- Relieve superior de nieve suave -->
-                <path d="M16,14.5 Q65,12.2 125,14.2 Q185,12.5 243,14.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-                <!-- Cornisa verde y doble moldura superior -->
-                <rect x="9" y="27.2" width="242" height="2.2" fill="#0C221B"/>
-                <line x1="10" y1="29.4" x2="250" y2="29.4" stroke="#E5C97B" stroke-width="0.9"/>
-
-                <!-- Carrocería principal en verde esmeralda profundo -->
-                <rect x="10" y="29.8" width="240" height="51.5" rx="1.2" fill="url(#dsEmeraldBody)" stroke="#081813" stroke-width="1.2"/>
-                <!-- Línea fina superior en dorado -->
-                <line x1="11.5" y1="31.5" x2="248.5" y2="31.5" stroke="#DFC173" stroke-width="0.75"/>
-
-                <!-- Puerta de acceso izquierda con filigrana geométrica -->
-                <rect x="14.5" y="33.5" width="20" height="44.5" rx="0.8" fill="#13352B" stroke="#DFC173" stroke-width="0.8"/>
-                <rect x="18.2" y="37" width="12.6" height="25.5" rx="2.5" fill="url(#dsDoorGlass)" stroke="#F4EFE4" stroke-width="0.9"/>
-                <path d="M24.5,38 L28.5,49.7 L24.5,61.5 L20.5,49.7 Z" fill="none" stroke="#B59852" stroke-width="0.65"/>
-                <line x1="18.5" y1="49.7" x2="30.5" y2="49.7" stroke="#B59852" stroke-width="0.55"/>
-
-                <!-- Divisor vertical dorado izquierdo -->
-                <line x1="38.5" y1="31.5" x2="38.5" y2="79.5" stroke="#DFC173" stroke-width="0.85"/>
-
-                <!-- Ventanal panorámico izquierdo con marco marfil y nieve -->
-                <rect x="45.5" y="37" width="44" height="21" rx="2.5" fill="url(#dsLuxuryWindow)" stroke="#EFECE4" stroke-width="1.2"/>
-                <rect x="46.5" y="38" width="42" height="19" rx="1.8" fill="none" stroke="#8F9692" stroke-width="0.6"/>
-                <line x1="47.5" y1="57.2" x2="87.5" y2="57.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
-
-                <!-- Par de ventanas gemelas centrales -->
-                <rect x="108" y="37" width="19" height="21" rx="2.5" fill="url(#dsLuxuryWindow)" stroke="#EFECE4" stroke-width="1.2"/>
-                <line x1="109.5" y1="57.2" x2="125.5" y2="57.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
-
-                <rect x="133" y="37" width="19" height="21" rx="2.5" fill="url(#dsLuxuryWindow)" stroke="#EFECE4" stroke-width="1.2"/>
-                <line x1="134.5" y1="57.2" x2="150.5" y2="57.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
-
-                <!-- Ventanal panorámico derecho -->
-                <rect x="170.5" y="37" width="44" height="21" rx="2.5" fill="url(#dsLuxuryWindow)" stroke="#EFECE4" stroke-width="1.2"/>
-                <rect x="171.5" y="38" width="42" height="19" rx="1.8" fill="none" stroke="#8F9692" stroke-width="0.6"/>
-                <line x1="172.5" y1="57.2" x2="212.5" y2="57.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
-
-                <!-- Divisor vertical dorado derecho -->
-                <line x1="221.5" y1="31.5" x2="221.5" y2="79.5" stroke="#DFC173" stroke-width="0.85"/>
-
-                <!-- Puerta de acceso derecha con filigrana geométrica -->
-                <rect x="225.5" y="33.5" width="20" height="44.5" rx="0.8" fill="#13352B" stroke="#DFC173" stroke-width="0.8"/>
-                <rect x="229.2" y="37" width="12.6" height="25.5" rx="2.5" fill="url(#dsDoorGlass)" stroke="#F4EFE4" stroke-width="0.9"/>
-                <path d="M235.5,38 L239.5,49.7 L235.5,61.5 L231.5,49.7 Z" fill="none" stroke="#B59852" stroke-width="0.65"/>
-                <line x1="229.5" y1="49.7" x2="241.5" y2="49.7" stroke="#B59852" stroke-width="0.55"/>
-
-                <!-- DOBLE FILETE DORADO CENTRAL -->
-                <line x1="38.5" y1="62.2" x2="221.5" y2="62.2" stroke="#EAD084" stroke-width="1.05"/>
-                <line x1="38.5" y1="64.5" x2="221.5" y2="64.5" stroke="#EAD084" stroke-width="1.05"/>
-
-                <!-- FRANJA INFERIOR CON DANDELION STAR Y EMBLEMA DE LUJO CENTRAL -->
-                <text x="72" y="72.5" text-anchor="middle" dominant-baseline="middle"
-                      font-family="'Cinzel', 'Cormorant Garamond', Georgia, serif" font-size="6.3" font-weight="700"
-                      letter-spacing="0.8" fill="#F2DC9B">DANDELION STAR</text>
-
-                <!-- Emblema central DS con laureles dorados -->
-                <g transform="translate(130, 72.2)">
-                    <path d="M-15,2.5 L-9,-2.5 L-6.5,2.5 M15,2.5 L9,-2.5 L6.5,2.5" fill="none" stroke="#EAD084" stroke-width="0.95" stroke-linecap="round"/>
-                    <circle cx="0" cy="0" r="4.3" fill="#0D261E" stroke="#EAD084" stroke-width="0.95"/>
-                    <text x="0" y="0.4" text-anchor="middle" dominant-baseline="middle"
-                          font-family="'Cinzel', Georgia, serif" font-size="4.3" font-weight="700" fill="#F6E2A6">DS</text>
-                </g>
-
-                <text x="188" y="72.5" text-anchor="middle" dominant-baseline="middle"
-                      font-family="'Cinzel', 'Cormorant Garamond', Georgia, serif" font-size="6.3" font-weight="700"
-                      letter-spacing="0.8" fill="#F2DC9B">DANDELION STAR</text>
-                <text x="206" y="77.6" text-anchor="middle" dominant-baseline="middle"
-                      font-family="'Cinzel', Georgia, serif" font-size="3.1" letter-spacing="0.5" fill="#D4B76A">N° 2026</text>
-
-                <!-- Filete dorado inferior de cintura -->
-                <line x1="11.5" y1="79.5" x2="248.5" y2="79.5" stroke="#DFC173" stroke-width="0.8"/>
-
-                <!-- Bastidor inferior oscuro y estribos con nieve -->
-                <rect x="8" y="81.3" width="244" height="4.8" rx="0.8" fill="url(#dsChassis3D)"/>
-                <rect x="13" y="86.1" width="23" height="2.4" rx="0.6" fill="#1C2224"/>
-                <line x1="13.5" y1="86" x2="35.5" y2="86" stroke="#FFFFFF" stroke-width="1.2"/>
-                <rect x="224" y="86.1" width="23" height="2.4" rx="0.6" fill="#1C2224"/>
-                <line x1="224.5" y1="86" x2="246.5" y2="86" stroke="#FFFFFF" stroke-width="1.2"/>
-
-                <!-- Bogies y ruedas estilo clásico -->
-                <rect x="33" y="86.1" width="52" height="4.8" rx="1.4" fill="url(#dsChassis3D)"/>
-                <g class="ds-wheel" data-cx="45" data-cy="95.5">
-                    <circle cx="45" cy="95.5" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="37" y1="95.5" x2="53" y2="95.5" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="45" y1="87.5" x2="45" y2="103.5" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="45" cy="95.5" r="2.4" fill="#DFC173"/>
-                </g>
-                <g class="ds-wheel" data-cx="73" data-cy="95.5">
-                    <circle cx="73" cy="95.5" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="65" y1="95.5" x2="81" y2="95.5" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="73" y1="87.5" x2="73" y2="103.5" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="73" cy="95.5" r="2.4" fill="#DFC173"/>
-                </g>
-
-                <rect x="175" y="86.1" width="52" height="4.8" rx="1.4" fill="url(#dsChassis3D)"/>
-                <g class="ds-wheel" data-cx="187" data-cy="95.5">
-                    <circle cx="187" cy="95.5" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="179" y1="95.5" x2="195" y2="95.5" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="187" y1="87.5" x2="187" y2="103.5" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="187" cy="95.5" r="2.4" fill="#DFC173"/>
-                </g>
-                <g class="ds-wheel" data-cx="215" data-cy="95.5">
-                    <circle cx="215" cy="95.5" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="207" y1="95.5" x2="223" y2="95.5" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="215" y1="87.5" x2="215" y2="103.5" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="215" cy="95.5" r="2.4" fill="#DFC173"/>
-                </g>
-            </g>
-
-            <!-- VAGÓN SALÓN DE LUJO 1 (Esmeralda, techo crema nevado y DANDELION STAR) --><g id="dsCarCoach1" transform="translate(268, 0)">
-                <ellipse cx="130" cy="105.5" rx="124" ry="3.2" fill="#0B1814" opacity="0.35"/>
-
-                <circle cx="38" cy="95" r="8.2" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-                <circle cx="68" cy="95" r="8.2" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-                <circle cx="192" cy="95" r="8.2" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-                <circle cx="222" cy="95" r="8.2" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-
-                <!-- Techo redondeado blanco crema nevado -->
-                <path d="M9,25 C9,17 16,14 26,14 L234,14 C244,14 251,17 251,25 L251,27.5 L9,27.5 Z" fill="url(#dsSnowRoof)" stroke="#B7B2A6" stroke-width="0.9"/>
-                <path d="M16,14.5 Q65,12.2 125,14.2 Q185,12.5 243,14.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-                <rect x="9" y="27.2" width="242" height="2.2" fill="#0C221B"/>
-                <line x1="10" y1="29.4" x2="250" y2="29.4" stroke="#E5C97B" stroke-width="0.9"/>
-
-                <!-- Carrocería verde esmeralda profundo -->
-                <rect x="10" y="29.8" width="240" height="51.5" rx="1.2" fill="url(#dsEmeraldBody)" stroke="#081813" stroke-width="1.2"/>
-                <line x1="11.5" y1="31.5" x2="248.5" y2="31.5" stroke="#DFC173" stroke-width="0.75"/>
-
-                <!-- Puerta de acceso izquierda con filigrana geométrica -->
-                <rect x="14.5" y="33.5" width="20" height="44.5" rx="0.8" fill="#13352B" stroke="#DFC173" stroke-width="0.8"/>
-                <rect x="18.2" y="37" width="12.6" height="25.5" rx="2.5" fill="url(#dsDoorGlass)" stroke="#F4EFE4" stroke-width="0.9"/>
-                <path d="M24.5,38 L28.5,49.7 L24.5,61.5 L20.5,49.7 Z" fill="none" stroke="#B59852" stroke-width="0.65"/>
-                <line x1="18.5" y1="49.7" x2="30.5" y2="49.7" stroke="#B59852" stroke-width="0.55"/>
-
-                <line x1="38.5" y1="31.5" x2="38.5" y2="79.5" stroke="#DFC173" stroke-width="0.85"/>
-
-                <!-- Ventanal panorámico izquierdo -->
-                <rect x="45.5" y="37" width="44" height="21" rx="2.5" fill="url(#dsLuxuryWindow)" stroke="#EFECE4" stroke-width="1.2"/>
-                <rect x="46.5" y="38" width="42" height="19" rx="1.8" fill="none" stroke="#8F9692" stroke-width="0.6"/>
-                <line x1="47.5" y1="57.2" x2="87.5" y2="57.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
-
-                <!-- Par de ventanas gemelas centrales -->
-                <rect x="108" y="37" width="19" height="21" rx="2.5" fill="url(#dsLuxuryWindow)" stroke="#EFECE4" stroke-width="1.2"/>
-                <line x1="109.5" y1="57.2" x2="125.5" y2="57.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
-
-                <rect x="133" y="37" width="19" height="21" rx="2.5" fill="url(#dsLuxuryWindow)" stroke="#EFECE4" stroke-width="1.2"/>
-                <line x1="134.5" y1="57.2" x2="150.5" y2="57.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
-
-                <!-- Ventanal panorámico derecho -->
-                <rect x="170.5" y="37" width="44" height="21" rx="2.5" fill="url(#dsLuxuryWindow)" stroke="#EFECE4" stroke-width="1.2"/>
-                <rect x="171.5" y="38" width="42" height="19" rx="1.8" fill="none" stroke="#8F9692" stroke-width="0.6"/>
-                <line x1="172.5" y1="57.2" x2="212.5" y2="57.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
-
-                <line x1="221.5" y1="31.5" x2="221.5" y2="79.5" stroke="#DFC173" stroke-width="0.85"/>
-
-                <!-- Puerta de acceso derecha -->
-                <rect x="225.5" y="33.5" width="20" height="44.5" rx="0.8" fill="#13352B" stroke="#DFC173" stroke-width="0.8"/>
-                <rect x="229.2" y="37" width="12.6" height="25.5" rx="2.5" fill="url(#dsDoorGlass)" stroke="#F4EFE4" stroke-width="0.9"/>
-                <path d="M235.5,38 L239.5,49.7 L235.5,61.5 L231.5,49.7 Z" fill="none" stroke="#B59852" stroke-width="0.65"/>
-                <line x1="229.5" y1="49.7" x2="241.5" y2="49.7" stroke="#B59852" stroke-width="0.55"/>
-
-                <!-- DOBLE FILETE DORADO CENTRAL -->
-                <line x1="38.5" y1="62.2" x2="221.5" y2="62.2" stroke="#EAD084" stroke-width="1.05"/>
-                <line x1="38.5" y1="64.5" x2="221.5" y2="64.5" stroke="#EAD084" stroke-width="1.05"/>
-
-                <!-- FRANJA INFERIOR CON DANDELION STAR Y EMBLEMA DE LUJO CENTRAL -->
-                <text x="72" y="72.5" text-anchor="middle" dominant-baseline="middle"
-                      font-family="'Cinzel', 'Cormorant Garamond', Georgia, serif" font-size="6.3" font-weight="700"
-                      letter-spacing="0.8" fill="#F2DC9B">DANDELION STAR</text>
-
-                <g transform="translate(130, 72.2)">
-                    <path d="M-15,2.5 L-9,-2.5 L-6.5,2.5 M15,2.5 L9,-2.5 L6.5,2.5" fill="none" stroke="#EAD084" stroke-width="0.95" stroke-linecap="round"/>
-                    <circle cx="0" cy="0" r="4.3" fill="#0D261E" stroke="#EAD084" stroke-width="0.95"/>
-                    <text x="0" y="0.4" text-anchor="middle" dominant-baseline="middle"
-                          font-family="'Cinzel', Georgia, serif" font-size="4.3" font-weight="700" fill="#F6E2A6">DS</text>
-                </g>
-
-                <text x="188" y="72.5" text-anchor="middle" dominant-baseline="middle"
-                      font-family="'Cinzel', 'Cormorant Garamond', Georgia, serif" font-size="6.3" font-weight="700"
-                      letter-spacing="0.8" fill="#F2DC9B">DANDELION STAR</text>
-                <text x="206" y="77.6" text-anchor="middle" dominant-baseline="middle"
-                      font-family="'Cinzel', Georgia, serif" font-size="3.1" letter-spacing="0.5" fill="#D4B76A">N° 2026</text>
-
-                <line x1="11.5" y1="79.5" x2="248.5" y2="79.5" stroke="#DFC173" stroke-width="0.8"/>
-
-                <rect x="8" y="81.3" width="244" height="4.8" rx="0.8" fill="url(#dsChassis3D)"/>
-                <rect x="13" y="86.1" width="23" height="2.4" rx="0.6" fill="#1C2224"/>
-                <line x1="13.5" y1="86" x2="35.5" y2="86" stroke="#FFFFFF" stroke-width="1.2"/>
-                <rect x="224" y="86.1" width="23" height="2.4" rx="0.6" fill="#1C2224"/>
-                <line x1="224.5" y1="86" x2="246.5" y2="86" stroke="#FFFFFF" stroke-width="1.2"/>
-
-                <rect x="33" y="86.1" width="52" height="4.8" rx="1.4" fill="url(#dsChassis3D)"/>
-                <g class="ds-wheel" data-cx="45" data-cy="95.5">
-                    <circle cx="45" cy="95.5" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="37" y1="95.5" x2="53" y2="95.5" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="45" y1="87.5" x2="45" y2="103.5" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="45" cy="95.5" r="2.4" fill="#DFC173"/>
-                </g>
-                <g class="ds-wheel" data-cx="73" data-cy="95.5">
-                    <circle cx="73" cy="95.5" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="65" y1="95.5" x2="81" y2="95.5" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="73" y1="87.5" x2="73" y2="103.5" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="73" cy="95.5" r="2.4" fill="#DFC173"/>
-                </g>
-
-                <rect x="175" y="86.1" width="52" height="4.8" rx="1.4" fill="url(#dsChassis3D)"/>
-                <g class="ds-wheel" data-cx="187" data-cy="95.5">
-                    <circle cx="187" cy="95.5" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="179" y1="95.5" x2="195" y2="95.5" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="187" y1="87.5" x2="187" y2="103.5" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="187" cy="95.5" r="2.4" fill="#DFC173"/>
-                </g>
-                <g class="ds-wheel" data-cx="215" data-cy="95.5">
-                    <circle cx="215" cy="95.5" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="207" y1="95.5" x2="223" y2="95.5" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="215" y1="87.5" x2="215" y2="103.5" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="215" cy="95.5" r="2.4" fill="#DFC173"/>
-                </g>
-            </g>
-
-            <!-- TÉNDER CLÁSICO DE LUJO EN VERDE ESMERALDA, DOBLE FILETE DORADO Y NIEVE --><g id="dsCarTender" transform="translate(532, 0)">
-                <ellipse cx="87" cy="105.5" rx="82" ry="3.2" fill="#0B1814" opacity="0.35"/>
-                <circle cx="25" cy="94" r="8" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-                <circle cx="53" cy="94" r="8" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-                <circle cx="111" cy="94" r="8" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-                <circle cx="139" cy="94" r="8" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-
-                <!-- Carga de carbón con toques de nieve -->
-                <path d="M14,37 Q46,19 88,23 Q128,18 160,37 Z" fill="#161B1C" stroke="#0C0F10" stroke-width="1"/>
-                <path d="M26,33 Q52,21 82,27 Q114,20 148,32" fill="none" stroke="#F4F2EC" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
-                <path d="M4,34 L170,34 L166,39 L8,39 Z" fill="url(#dsSnowRoof)" stroke="#B7B2A6" stroke-width="0.9"/>
-
-                <polygon points="8,39 14,39 14,81 8,81" fill="url(#dsEmeraldDarkSide)" stroke="#081813" stroke-width="0.9"/>
-                <rect x="14" y="39" width="152" height="42" rx="1.2" fill="url(#dsEmeraldBody)" stroke="#081813" stroke-width="1.2"/>
-                <rect x="18" y="42.5" width="144" height="35" fill="none" stroke="#DFC173" stroke-width="0.9"/>
-
-                <!-- Doble filete dorado horizontal -->
-                <line x1="18" y1="62.2" x2="162" y2="62.2" stroke="#EAD084" stroke-width="1.05"/>
-                <line x1="18" y1="64.5" x2="162" y2="64.5" stroke="#EAD084" stroke-width="1.05"/>
-
-                <!-- Emblema DS superior y nombre DANDELION STAR inferior -->
-                <g transform="translate(90, 52.5)">
-                    <path d="M-16,2.5 L-10,-2.5 L-7.5,2.5 M16,2.5 L10,-2.5 L7.5,2.5" fill="none" stroke="#EAD084" stroke-width="0.95" stroke-linecap="round"/>
-                    <circle cx="0" cy="0" r="4.6" fill="#0D261E" stroke="#EAD084" stroke-width="0.95"/>
-                    <text x="0" y="0.4" text-anchor="middle" dominant-baseline="middle"
-                          font-family="'Cinzel', Georgia, serif" font-size="4.5" font-weight="700" fill="#F6E2A6">DS</text>
-                </g>
-                <text x="90" y="71.8" text-anchor="middle" dominant-baseline="middle"
-                      font-family="'Cinzel', 'Cormorant Garamond', Georgia, serif" font-size="7.5" font-weight="700"
-                      letter-spacing="1.1" fill="#F2DC9B">DANDELION STAR</text>
-
-                <rect x="4" y="81" width="166" height="5.5" rx="1" fill="url(#dsChassis3D)"/>
-                <rect x="18" y="86.5" width="52" height="5.5" rx="1.8" fill="url(#dsChassis3D)"/>
-                <g class="ds-wheel" data-cx="30" data-cy="96">
-                    <circle cx="30" cy="96" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="22" y1="96" x2="38" y2="96" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="30" y1="88" x2="30" y2="104" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="30" cy="96" r="2.4" fill="#DFC173"/>
-                </g>
-                <g class="ds-wheel" data-cx="58" data-cy="96">
-                    <circle cx="58" cy="96" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="50" y1="96" x2="66" y2="96" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="58" y1="88" x2="58" y2="104" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="58" cy="96" r="2.4" fill="#DFC173"/>
-                </g>
-                <rect x="104" y="86.5" width="52" height="5.5" rx="1.8" fill="url(#dsChassis3D)"/>
-                <g class="ds-wheel" data-cx="116" data-cy="96">
-                    <circle cx="116" cy="96" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="108" y1="96" x2="124" y2="96" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="116" y1="88" x2="116" y2="104" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="116" cy="96" r="2.4" fill="#DFC173"/>
-                </g>
-                <g class="ds-wheel" data-cx="144" data-cy="96">
-                    <circle cx="144" cy="96" r="8.8" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="136" y1="96" x2="152" y2="96" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="144" y1="88" x2="144" y2="104" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="144" cy="96" r="2.4" fill="#DFC173"/>
-                </g>
-            </g>
-
-            <!-- LOCOMOTORA DE VAPOR DE LUJO EN VERDE ESMERALDA, TECHO CREMA NEVADO Y ORO --><g id="dsCarLoco" transform="translate(720, 0)">
-                <ellipse cx="158" cy="105.5" rx="150" ry="3.6" fill="#0B1814" opacity="0.35"/>
-
-                <circle cx="71" cy="87.5" r="13.5" fill="#0D1011" stroke="#3B4244" stroke-width="1.5"/>
-                <circle cx="123" cy="87.5" r="13.5" fill="#0D1011" stroke="#3B4244" stroke-width="1.5"/>
-                <circle cx="175" cy="87.5" r="13.5" fill="#0D1011" stroke="#3B4244" stroke-width="1.5"/>
-                <circle cx="221" cy="94.5" r="7" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-                <circle cx="257" cy="94.5" r="7" fill="#0D1011" stroke="#3B4244" stroke-width="1.2"/>
-
-                <polygon points="280,26 356,10 356,44" fill="url(#dsVintageLampBeam)"/>
-
-                <!-- Chimenea y domos con detalles dorados -->
-                <path d="M242,32 L237,10 L261,10 L256,32 Z" fill="url(#dsSmokebox3D)" stroke="#0D1011" stroke-width="1"/>
-                <rect x="234" y="7" width="30" height="4" rx="1.5" fill="url(#dsSmokebox3D)" stroke="#DFC173" stroke-width="0.95"/>
-
-                <path d="M150,33 Q162,16 174,33 Z" fill="url(#dsEmeraldBoiler)" stroke="#0A1E18" stroke-width="1.2"/>
-                <path d="M186,33 Q196,19 206,33 Z" fill="url(#dsEmeraldBoiler)" stroke="#0A1E18" stroke-width="1.2"/>
-                <line x1="218" y1="21" x2="218" y2="33" stroke="#DFC173" stroke-width="1.5"/>
-                <path d="M213,27 Q218,18 223,27 Z" fill="#EAD084" stroke="#8F7124" stroke-width="0.85"/>
-
-                <!-- Techo nevado crema en cabina de locomotora -->
-                <path d="M0,19 Q48,10 98,19 L98,23 L0,23 Z" fill="url(#dsSnowRoof)" stroke="#B7B2A6" stroke-width="1"/>
-                <line x1="6" y1="16" x2="92" y2="16" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
-
-                <!-- Cabina verde esmeralda con ventanas estilo salón y doble filete dorado -->
-                <rect x="6" y="23" width="86" height="56" rx="1.5" fill="url(#dsEmeraldBody)" stroke="#081813" stroke-width="1.2"/>
-                <rect x="15" y="31" width="26" height="23" rx="2.5" fill="url(#dsLuxuryWindow)" stroke="#EFECE4" stroke-width="1.1"/>
-                <rect x="51" y="31" width="26" height="23" rx="2.5" fill="url(#dsLuxuryWindow)" stroke="#EFECE4" stroke-width="1.1"/>
-                <line x1="10" y1="60.5" x2="88" y2="60.5" stroke="#EAD084" stroke-width="1"/>
-                <line x1="10" y1="62.8" x2="88" y2="62.8" stroke="#EAD084" stroke-width="1"/>
-                <text x="49" y="70.5" text-anchor="middle" dominant-baseline="middle"
-                      font-family="'Cinzel', 'Cormorant Garamond', Georgia, serif" font-size="6.1" font-weight="700"
-                      letter-spacing="0.7" fill="#F2DC9B">DANDELION STAR</text>
-
-                <!-- Caldera en verde esmeralda con anillos dorados -->
-                <rect x="92" y="29" width="44" height="50" fill="url(#dsEmeraldBoiler)" stroke="#081813" stroke-width="1.2"/>
-                <rect x="134" y="33" width="94" height="44" fill="url(#dsEmeraldBoiler)" stroke="#081813" stroke-width="1.2"/>
-
-                <rect x="228" y="32" width="42" height="46" fill="url(#dsSmokebox3D)" stroke="#0D1011" stroke-width="1.2"/>
-                <line x1="232" y1="32.5" x2="232" y2="77.5" stroke="#6E7D80" stroke-width="0.9" stroke-dasharray="1.5 2.5"/>
-                <line x1="266" y1="32.5" x2="266" y2="77.5" stroke="#6E7D80" stroke-width="0.9" stroke-dasharray="1.5 2.5"/>
-                <path d="M270,35 C281,40 281,70 270,75 Z" fill="url(#dsSmokebox3D)" stroke="#0D1011" stroke-width="1.2"/>
-                <path d="M270,40 C277,44 277,66 270,70" fill="none" stroke="#6E7D80" stroke-width="1"/>
-                <circle cx="275.5" cy="55" r="3.6" fill="#1F2628" stroke="#DFC173" stroke-width="1"/>
-                <circle cx="279" cy="55" r="1.4" fill="#EAD084"/>
-
-                <line x1="158" y1="33" x2="158" y2="77" stroke="#DFC173" stroke-width="1.4"/>
-                <line x1="194" y1="33" x2="194" y2="77" stroke="#DFC173" stroke-width="1.4"/>
-                <line x1="94" y1="46" x2="266" y2="46" stroke="#F0DC9A" stroke-width="1.3"/>
-
-                <rect x="264" y="20" width="13" height="12" rx="2" fill="url(#dsSmokebox3D)" stroke="#DFC173" stroke-width="1.15"/>
-                <path d="M266,20 L270.5,16.5 L275,20 Z" fill="#EAD084"/>
-                <circle cx="277.5" cy="26" r="4" fill="#FFF4C4"/>
-
-                <rect x="2" y="78" width="272" height="6" rx="1" fill="url(#dsChassis3D)"/>
-                <rect x="224" y="73" width="32" height="16" rx="3" fill="url(#dsEmeraldBody)" stroke="#DFC173" stroke-width="1.1"/>
-
-                <!-- PUNTA REAL DE TREN CLÁSICO -->
-                <g id="dsRealLocomotivePilot">
-                    <line x1="262" y1="39" x2="284" y2="78" stroke="#536163" stroke-width="2.2" stroke-linecap="round"/>
-                    <line x1="262.6" y1="39" x2="284.6" y2="78" stroke="#A6B4B6" stroke-width="0.8" stroke-linecap="round"/>
-                    <rect x="266" y="77.5" width="21" height="6.5" rx="1.2" fill="url(#dsChassis3D)" stroke="#0D1011" stroke-width="1"/>
-                    <line x1="267" y1="78.3" x2="286" y2="78.3" stroke="#EAD084" stroke-width="0.9"/>
-                    <rect x="287" y="79" width="7" height="3.6" rx="0.8" fill="#1F2628" stroke="#0D1011" stroke-width="0.8"/>
-                    <path d="M294,78.2 L297.5,78.2 L297.5,83.2 L294,83.2 L294,81.6 L295.6,81.6 L295.6,79.8 L294,79.8 Z" fill="#2F3739" stroke="#0D1011" stroke-width="0.7"/>
-                    <polygon points="268,84 297,102.5 268,102.5" fill="#111718" opacity="0.78"/>
-                    <polygon points="267,101 312,101.5 309,103.8 267,103.5" fill="url(#dsChassis3D)" stroke="#0D1011" stroke-width="0.9"/>
-                    <line x1="268" y1="101.4" x2="311" y2="101.9" stroke="#98A6A8" stroke-width="0.8"/>
-                    <line x1="270" y1="84" x2="274" y2="101.5" stroke="#475557" stroke-width="1.6"/>
-                    <line x1="273.5" y1="84" x2="281" y2="101.5" stroke="#536365" stroke-width="1.6"/>
-                    <line x1="277" y1="84" x2="288" y2="101.5" stroke="#5F7072" stroke-width="1.6"/>
-                    <line x1="280.5" y1="84" x2="295" y2="101.5" stroke="#6B7E80" stroke-width="1.6"/>
-                    <line x1="284" y1="84" x2="302" y2="101.5" stroke="#768B8D" stroke-width="1.6"/>
-                    <line x1="286" y1="83.5" x2="311.5" y2="102.2" stroke="#163D31" stroke-width="2.4" stroke-linecap="round"/>
-                    <line x1="286" y1="83.5" x2="311.5" y2="102.2" stroke="#EAD084" stroke-width="1.1" stroke-linecap="round"/>
-                </g>
-
-                <g class="ds-wheel" data-cx="24" data-cy="94.5">
-                    <circle cx="24" cy="94.5" r="10" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.8"/>
-                    <line x1="15" y1="94.5" x2="33" y2="94.5" stroke="#5A6365" stroke-width="1.1"/>
-                    <line x1="24" y1="85.5" x2="24" y2="103.5" stroke="#5A6365" stroke-width="1.1"/>
-                    <circle cx="24" cy="94.5" r="3.1" fill="#DFC173"/>
-                </g>
-
-                <g class="ds-wheel" data-cx="76" data-cy="90">
-                    <circle cx="76" cy="90" r="14.5" fill="url(#dsWheel3D)" stroke="#9AA5A7" stroke-width="2.1"/>
-                    <path d="M65,82.5 A12,12 0 0,1 87,82.5 Z" fill="#2A3234"/>
-                    <line x1="62" y1="90" x2="90" y2="90" stroke="#5A6365" stroke-width="1.25"/>
-                    <line x1="76" y1="76" x2="76" y2="104" stroke="#5A6365" stroke-width="1.25"/>
-                    <line x1="66" y1="80" x2="86" y2="100" stroke="#5A6365" stroke-width="1.1"/>
-                    <line x1="86" y1="80" x2="66" y2="100" stroke="#5A6365" stroke-width="1.1"/>
-                    <circle cx="76" cy="90" r="4" fill="#DFC173"/>
-                </g>
-                <g class="ds-wheel" data-cx="128" data-cy="90">
-                    <circle cx="128" cy="90" r="14.5" fill="url(#dsWheel3D)" stroke="#9AA5A7" stroke-width="2.1"/>
-                    <path d="M117,82.5 A12,12 0 0,1 139,82.5 Z" fill="#2A3234"/>
-                    <line x1="114" y1="90" x2="142" y2="90" stroke="#5A6365" stroke-width="1.25"/>
-                    <line x1="128" y1="76" x2="128" y2="104" stroke="#5A6365" stroke-width="1.25"/>
-                    <line x1="118" y1="80" x2="138" y2="100" stroke="#5A6365" stroke-width="1.1"/>
-                    <line x1="138" y1="80" x2="118" y2="100" stroke="#5A6365" stroke-width="1.1"/>
-                    <circle cx="128" cy="90" r="4" fill="#DFC173"/>
-                </g>
-                <g class="ds-wheel" data-cx="180" data-cy="90">
-                    <circle cx="180" cy="90" r="14.5" fill="url(#dsWheel3D)" stroke="#9AA5A7" stroke-width="2.1"/>
-                    <path d="M169,82.5 A12,12 0 0,1 191,82.5 Z" fill="#2A3234"/>
-                    <line x1="166" y1="90" x2="194" y2="90" stroke="#5A6365" stroke-width="1.25"/>
-                    <line x1="180" y1="76" x2="180" y2="104" stroke="#5A6365" stroke-width="1.25"/>
-                    <line x1="170" y1="80" x2="190" y2="100" stroke="#5A6365" stroke-width="1.1"/>
-                    <line x1="190" y1="80" x2="170" y2="100" stroke="#5A6365" stroke-width="1.1"/>
-                    <circle cx="180" cy="90" r="4" fill="#DFC173"/>
-                </g>
-
-                <rect x="215" y="88.5" width="58" height="4.8" rx="1.5" fill="url(#dsChassis3D)"/>
-                <g class="ds-wheel" data-cx="226" data-cy="97">
-                    <circle cx="226" cy="97" r="7.5" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="219.5" y1="97" x2="232.5" y2="97" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="226" y1="90.5" x2="226" y2="103.5" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="226" cy="97" r="2.3" fill="#DFC173"/>
-                </g>
-                <g class="ds-wheel" data-cx="262" data-cy="97">
-                    <circle cx="262" cy="97" r="7.5" fill="url(#dsWheel3D)" stroke="#8F9A9C" stroke-width="1.6"/>
-                    <line x1="255.5" y1="97" x2="268.5" y2="97" stroke="#5A6365" stroke-width="1"/>
-                    <line x1="262" y1="90.5" x2="262" y2="103.5" stroke="#5A6365" stroke-width="1"/>
-                    <circle cx="262" cy="97" r="2.3" fill="#DFC173"/>
-                </g>
-
-                <g id="dsMainRod">
-                    <rect x="73" y="88.3" width="110" height="3.4" rx="1.5" fill="#D8E2E4" stroke="#3B4547" stroke-width="0.75"/>
-                    <line x1="180" y1="90" x2="238" y2="81" stroke="#EAD084" stroke-width="2.6" stroke-linecap="round"/>
-                    <circle cx="76" cy="90" r="2.3" fill="#1D2224"/>
-                    <circle cx="128" cy="90" r="2.3" fill="#1D2224"/>
-                    <circle cx="180" cy="90" r="2.6" fill="#1D2224"/>
-                </g>
-            </g>
-        </svg>
-    </div>
-</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function () {
-    var corridor = document.getElementById('dsTrainCorridor');
-    var mover = document.getElementById('dsTrainMover');
-    var steamCanvas = document.getElementById('dsSteamCanvas');
-    if (!corridor || !mover) return;
+    var canvas = document.getElementById('ds3dAlpineCanvas');
+    if (!canvas || typeof THREE === 'undefined') return;
 
-    // Ocultar la vía recta anterior para usar las vías curvas en perspectiva de la escena alpina
-    var oldBallast = corridor.querySelector('.ds-train-ballast');
-    var oldSleepers = corridor.querySelector('.ds-train-sleepers');
-    var oldRail = corridor.querySelector('.ds-train-rail');
-    if (oldBallast) oldBallast.style.display = 'none';
-    if (oldSleepers) oldSleepers.style.display = 'none';
-    if (oldRail) oldRail.style.display = 'none';
+    // 1. RENDERIZADOR WEBGL CON SOMBRAS Y TONO CINEMATOGRÁFICO
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
 
-    var svg = mover.querySelector('svg');
-    var ctx = steamCanvas ? steamCanvas.getContext('2d') : null;
-    var wheels = mover.querySelectorAll('.ds-wheel');
-    var mainRod = document.getElementById('dsMainRod');
+    var scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x28394f, 0.0042);
 
-    var couplers = svg ? svg.querySelector('g[fill="#B99A4E"]') : null;
-    if (couplers) couplers.style.display = '';
+    var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 650);
+    camera.position.set(-8, 17, 68);
+    camera.lookAt(4, 9, -15);
 
-    if (svg) {
-        svg.setAttribute('viewBox', '0 -24 1095 136');
-        svg.style.width = '100%';
-        svg.style.height = '100%';
-        svg.style.overflow = 'visible';
+    // 2. CIELO DE ATARDECER ALPINO (TEXTURA PROCEDURAL DE ALTA RESOLUCIÓN)
+    var skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 1024;
+    skyCanvas.height = 512;
+    var sctx = skyCanvas.getContext('2d');
+    var skyGrad = sctx.createLinearGradient(0, 0, 0, 512);
+    skyGrad.addColorStop(0.00, '#0f1c2e');
+    skyGrad.addColorStop(0.32, '#243a56');
+    skyGrad.addColorStop(0.55, '#68596e');
+    skyGrad.addColorStop(0.72, '#df8c69');
+    skyGrad.addColorStop(0.84, '#f7c494');
+    skyGrad.addColorStop(1.00, '#9cb2c9');
+    sctx.fillStyle = skyGrad;
+    sctx.fillRect(0, 0, 1024, 512);
+
+    var sunGlow = sctx.createRadialGradient(340, 365, 10, 340, 365, 290);
+    sunGlow.addColorStop(0, 'rgba(255, 240, 200, 0.95)');
+    sunGlow.addColorStop(0.4, 'rgba(244, 156, 106, 0.45)');
+    sunGlow.addColorStop(1, 'rgba(36, 58, 86, 0)');
+    sctx.fillStyle = sunGlow;
+    sctx.fillRect(0, 0, 1024, 512);
+
+    var skyTex = new THREE.CanvasTexture(skyCanvas);
+    scene.background = skyTex;
+
+    // 3. ILUMINACIÓN ATMOSFÉRICA (SOL BAJO DE ATARDECER + LUZ FRÍA DE NIEVE)
+    var hemiLight = new THREE.HemisphereLight(0x9ab8dc, 0x3b4d63, 0.85);
+    scene.add(hemiLight);
+
+    var sunLight = new THREE.DirectionalLight(0xffcfa0, 1.45);
+    sunLight.position.set(-45, 38, -75);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 220;
+    var d = 75;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    var fillLight = new THREE.DirectionalLight(0x7fa4cf, 0.45);
+    fillLight.position.set(40, 30, 50);
+    scene.add(fillLight);
+
+    // 4. TERRENO MONTAÑOSO Y VALLE NEVADO ESCULPIDO EN 3D
+    function terrainHeight(x, z) {
+        // Valle profundo a la izquierda-fondo, ladera ascendente a la derecha para la villa y terraza frontal
+        var rightSlope = Math.max(0, (x + 12) * 0.34) * Math.max(0, (-z + 25) * 0.022);
+        var backMountains = (z < -45) ? Math.pow((-z - 45), 1.42) * 0.36 * (0.65 + 0.45 * Math.sin(x * 0.055 + 0.8)) : 0;
+        var leftRidge = (x < -38 && z < 10) ? Math.pow((-x - 38), 1.25) * 0.28 : 0;
+        var snowDrifts = Math.sin(x * 0.09) * Math.cos(z * 0.08) * 1.15 + Math.sin(x * 0.22 + z * 0.19) * 0.35;
+        var frontBank = (z > 24) ? (z - 24) * 0.08 : 0;
+        return rightSlope + backMountains + leftRidge + snowDrifts + frontBank - 2.5;
     }
 
-    // Generar durmientes en perspectiva a lo largo de los rieles de la escena (viewBox 1440 x 900)
-    function renderPerspectiveSleepers() {
-        var outer = document.getElementById('dsOuterRailPath');
-        var inner = document.getElementById('dsInnerRailPath');
-        var group = document.getElementById('dsPerspectiveSleepers');
-        if (!outer || !inner || !group) return;
+    var terrainGeo = new THREE.PlaneGeometry(280, 220, 150, 120);
+    terrainGeo.rotateX(-Math.PI / 2);
+    var posAttr = terrainGeo.attributes.position;
+    var colors = [];
+    for (var i = 0; i < posAttr.count; i++) {
+        var vx = posAttr.getX(i);
+        var vz = posAttr.getZ(i) - 35;
+        posAttr.setZ(i, vz);
+        var vy = terrainHeight(vx, vz);
+        posAttr.setY(i, vy);
 
-        group.innerHTML = '';
-        var lenOut = outer.getTotalLength();
-        var lenIn = inner.getTotalLength();
-        var count = 95;
-        for (var i = 0; i <= count; i++) {
-            var u = Math.pow(i / count, 1.18); // Más juntos a lo lejos y más separados al frente
-            var p1 = outer.getPointAtLength(u * lenOut);
-            var p2 = inner.getPointAtLength(u * lenIn);
-            var dx = p2.x - p1.x;
-            var dy = p2.y - p1.y;
-            var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            line.setAttribute('x1', (p1.x - dx * 0.28).toFixed(1));
-            line.setAttribute('y1', (p1.y - dy * 0.28).toFixed(1));
-            line.setAttribute('x2', (p2.x + dx * 0.28).toFixed(1));
-            line.setAttribute('y2', (p2.y + dy * 0.28).toFixed(1));
-            line.setAttribute('stroke', '#3B2B22');
-            line.setAttribute('stroke-width', (1.2 + u * 3.4).toFixed(2));
-            line.setAttribute('stroke-linecap', 'round');
-            group.appendChild(line);
+        // Variación natural entre nieve iluminada, sombras azuladas y roca en picos altos
+        if (vy > 26) {
+            colors.push(0.24, 0.29, 0.36); // Roca alpina
+        } else if (vy > 14) {
+            colors.push(0.84, 0.89, 0.95); // Nieve alta
+        } else {
+            colors.push(0.76, 0.83, 0.91); // Nieve del valle
         }
     }
-    renderPerspectiveSleepers();
+    terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    terrainGeo.computeVertexNormals();
 
-    var puffs = [];
-    var chimneyTimer = 0;
-    var cylTimer = 0;
-    var canvasTopOffset = 420;
-    var progress = 0;
-    var wheelDist = 0;
-    var lastTime = null;
+    var terrainMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.88,
+        metalness: 0.02
+    });
+    var terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
 
-    function syncCorridorPosition() {
-        var footer = document.querySelector('footer, .footer, [class*="footer"]');
-        var footerHeight = footer ? Math.round(footer.getBoundingClientRect().height) : 38;
-        if (!footerHeight || footerHeight < 20 || footerHeight > 120) {
-            footerHeight = 38;
+    // 5. VILLA ALPINA EN LA LADERA DERECHA (CABAÑAS DE MADERA, TEJADOS NEVADOS Y LUCES CÁLIDAS)
+    var woodMat = new THREE.MeshStandardMaterial({ color: 0x3f2415, roughness: 0.85 });
+    var roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, roughness: 0.72 });
+    var winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffc766 });
+
+    function createChalet(x, z, scale) {
+        var g = new THREE.Group();
+        var y = terrainHeight(x, z);
+        g.position.set(x, y - 0.3, z);
+        g.scale.setScalar(scale);
+        g.rotation.y = -0.35 + (Math.sin(x) * 0.25);
+
+        var body = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.7, 3.6), woodMat);
+        body.position.y = 1.35;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        g.add(body);
+
+        // Tejado a dos aguas cubierto de nieve gruesa
+        var roofGeo = new THREE.ConeGeometry(3.7, 2.1, 4);
+        roofGeo.rotateY(Math.PI / 4);
+        var roof = new THREE.Mesh(roofGeo, roofSnowMat);
+        roof.position.y = 3.55;
+        roof.scale.set(1.05, 1, 0.88);
+        roof.castShadow = true;
+        g.add(roof);
+
+        // Chimenea
+        var chim = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.3, 0.55), new THREE.MeshStandardMaterial({ color: 0x2c2523 }));
+        chim.position.set(1.1, 4.1, 0.4);
+        g.add(chim);
+
+        // Ventanas iluminadas cálidas
+        for (var wx = -1.3; wx <= 1.3; wx += 1.3) {
+            var win = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.72), winGlowMat);
+            win.position.set(wx, 1.45, 1.82);
+            g.add(win);
         }
-        corridor.style.setProperty('bottom', footerHeight + 'px', 'important');
 
-        if (steamCanvas && corridor) {
-            var w = corridor.offsetWidth || window.innerWidth;
-            var h = (corridor.offsetHeight || 240) + canvasTopOffset;
-            if (steamCanvas.width !== w) steamCanvas.width = w;
-            if (steamCanvas.height !== h) steamCanvas.height = h;
-            steamCanvas.style.top = (-canvasTopOffset) + 'px';
+        // Luz puntual cálida que tiñe la nieve alrededor de cada cabaña
+        var pLight = new THREE.PointLight(0xffa940, 1.1 * scale, 13 * scale);
+        pLight.position.set(0, 1.6, 2.6);
+        g.add(pLight);
+
+        scene.add(g);
+    }
+
+    var chalets = [
+        [14, -18, 1.05], [22, -14, 1.15], [30, -10, 1.25],
+        [18, -28, 0.95], [27, -24, 1.05], [35, -20, 1.10],
+        [23, -38, 0.85], [32, -34, 0.92], [40, -30, 0.95],
+        [28, -48, 0.75], [37, -44, 0.80], [11, -9,  0.98]
+    ];
+    for (var c = 0; c < chalets.length; c++) {
+        createChalet(chalets[c][0], chalets[c][1], chalets[c][2]);
+    }
+
+    // 6. BOSQUE DE ABETOS ALPINOS NEVADOS
+    var trunkMat = new THREE.MeshStandardMaterial({ color: 0x261810, roughness: 0.9 });
+    var foliageMat = new THREE.MeshStandardMaterial({ color: 0x152b29, roughness: 0.85 });
+
+    function createSnowPine(x, z, scale) {
+        var g = new THREE.Group();
+        var y = terrainHeight(x, z);
+        g.position.set(x, y - 0.2, z);
+        g.scale.setScalar(scale);
+
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 1.6, 6), trunkMat);
+        trunk.position.y = 0.8;
+        g.add(trunk);
+
+        for (var tier = 0; tier < 3; tier++) {
+            var r = 1.65 - tier * 0.36;
+            var h = 2.2 - tier * 0.25;
+            var py = 2.1 + tier * 1.25;
+            var cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), foliageMat);
+            cone.position.y = py;
+            cone.castShadow = true;
+            g.add(cone);
+
+            var snowCap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.96, h * 0.52, 7), roofSnowMat);
+            snowCap.position.y = py + h * 0.25;
+            g.add(snowCap);
+        }
+        scene.add(g);
+    }
+
+    var pineCoords = [
+        [-42, -22, 1.3], [-36, -15, 1.1], [-30, -8, 1.2], [-25, -26, 1.4],
+        [-18, -18, 1.1], [-12, -12, 1.0], [-6, -24, 1.25], [2, -16, 1.15],
+        [-38, 6, 1.5],   [-32, 12, 1.35], [-26, 18, 1.2],  [-44, 24, 1.65],
+        [-35, 32, 1.55], [-24, 38, 1.4],  [36, 4, 1.35],   [42, 12, 1.5],
+        [4, -36, 1.1],   [12, -42, 1.0],  [-15, -40, 1.2], [-28, -45, 1.3]
+    ];
+    for (var p = 0; p < pineCoords.length; p++) {
+        createSnowPine(pineCoords[p][0], pineCoords[p][1], pineCoords[p][2]);
+    }
+
+    // 7. VÍA FÉRREA CURVA 3D POR LA ORILLA EXTERIOR DE LA VILLA + VIADUCTO DE PIEDRA
+    var trackPoints = [
+        new THREE.Vector3(-46, 5.2, -38), // Sale pequeño a lo lejos en la ladera izquierda
+        new THREE.Vector3(-28, 4.4, -26),
+        new THREE.Vector3(-12, 3.6, -15), // Pasa por la orilla exterior (izquierda) de la villa
+        new THREE.Vector3(-26, 2.6, -2),  // Curva amplia hacia el valle izquierdo
+        new THREE.Vector3(-34, 1.8, 10),
+        new THREE.Vector3(-20, 1.1, 21),  // Desemboca hacia el primer plano
+        new THREE.Vector3(6,   0.7, 25),
+        new THREE.Vector3(34,  0.5, 26),
+        new THREE.Vector3(66,  0.4, 26)   // Sale por la derecha en primer plano
+    ];
+    var railCurve = new THREE.CatmullRomCurve3(trackPoints);
+
+    // Terraplén / Viaducto de piedra bajo las vías
+    var stoneMat = new THREE.MeshStandardMaterial({ color: 0x454a52, roughness: 0.9 });
+    var ballastGeo = new THREE.TubeGeometry(railCurve, 160, 1.45, 6, false);
+    ballastGeo.scale(1, 0.35, 1);
+    var ballastMesh = new THREE.Mesh(ballastGeo, stoneMat);
+    ballastMesh.position.y = -0.35;
+    ballastMesh.receiveShadow = true;
+    scene.add(ballastMesh);
+
+    // Pilares de viaducto en el tramo elevado izquierdo
+    for (var vp = 0.04; vp <= 0.38; vp += 0.055) {
+        var vPos = railCurve.getPointAt(vp);
+        var groundY = terrainHeight(vPos.x, vPos.z);
+        var pillarH = Math.max(1.5, vPos.y - groundY + 1.5);
+        var pillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, pillarH, 2.2), stoneMat);
+        pillar.position.set(vPos.x, vPos.y - pillarH / 2 - 0.2, vPos.z);
+        pillar.castShadow = true;
+        scene.add(pillar);
+    }
+
+    // Durmientes de madera y rieles de acero 3D
+    var sleeperMat = new THREE.MeshStandardMaterial({ color: 0x2b1d16, roughness: 0.9 });
+    var steelMat = new THREE.MeshStandardMaterial({ color: 0xc8d2dc, metalness: 0.85, roughness: 0.25 });
+    var sleeperGeo = new THREE.BoxGeometry(0.28, 0.14, 2.3);
+    var railPieceGeo = new THREE.BoxGeometry(0.65, 0.14, 0.11);
+
+    var numSleepers = 260;
+    for (var s = 0; s <= numSleepers; s++) {
+        var u = s / numSleepers;
+        var pt = railCurve.getPointAt(u);
+        var tan = railCurve.getTangentAt(u).normalize();
+        var angleY = Math.atan2(-tan.z, tan.x);
+
+        var sl = new THREE.Mesh(sleeperGeo, sleeperMat);
+        sl.position.copy(pt);
+        sl.rotation.y = angleY;
+        sl.receiveShadow = true;
+        scene.add(sl);
+
+        // Riel izquierdo y derecho
+        var normal = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        for (var side = -1; side <= 1; side += 2) {
+            var rSeg = new THREE.Mesh(railPieceGeo, steelMat);
+            rSeg.position.copy(pt).addScaledVector(normal, side * 0.62);
+            rSeg.position.y += 0.12;
+            rSeg.rotation.y = angleY;
+            scene.add(rSeg);
         }
     }
-    syncCorridorPosition();
-    window.addEventListener('resize', syncCorridorPosition);
-    window.addEventListener('load', syncCorridorPosition);
 
-    function spawnChimneyPuff(x, y, scale) {
-        var sc = Math.max(0.20, scale);
-        puffs.push({
-            x: x + (Math.random() - 0.5) * 2.0 * sc,
-            y: y,
-            vx: -(6 + Math.random() * 6) * sc,
-            vy: -(145 + Math.random() * 20) * sc,
-            r: (5.2 + Math.random() * 1.4) * sc,
-            maxR: (28 + Math.random() * 10) * sc,
-            age: 0,
-            life: 2.3 + Math.random() * 0.4,
-            alphaMax: (0.64 + Math.random() * 0.12) * Math.min(1, sc * 1.25)
-        });
+    // 8. TREN DE LUJO DANDELION STAR EN 3D (VERDE ESMERALDA, TECHO NEVADO, DORADO Y VENTANAS CÁLIDAS)
+    var emeraldMat = new THREE.MeshStandardMaterial({ color: 0x133b2e, roughness: 0.35, metalness: 0.25 });
+    var goldMat = new THREE.MeshStandardMaterial({ color: 0xe6c36a, roughness: 0.28, metalness: 0.85 });
+    var darkIronMat = new THREE.MeshStandardMaterial({ color: 0x181c1e, roughness: 0.5, metalness: 0.7 });
+    var coachRoofMat = new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.65 });
+
+    // Textura con el nombre DANDELION STAR en dorado para los costados de cada vagón
+    function makeBrandTexture() {
+        var c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 64;
+        var cx = c.getContext('2d');
+        cx.fillStyle = '#0f2f24';
+        cx.fillRect(0, 0, 512, 64);
+        cx.strokeStyle = '#e6c36a';
+        cx.lineWidth = 4;
+        cx.strokeRect(4, 4, 504, 56);
+        cx.fillStyle = '#f5df9c';
+        cx.font = 'bold 28px Georgia, serif';
+        cx.textAlign = 'center';
+        cx.textBaseline = 'middle';
+        cx.fillText('DANDELION STAR', 256, 33);
+        return new THREE.CanvasTexture(c);
+    }
+    var brandPlateMat = new THREE.MeshStandardMaterial({ map: makeBrandTexture(), roughness: 0.35 });
+
+    function buildLuxuryCoach(length) {
+        var car = new THREE.Group();
+
+        // Chasis y ruedas
+        var chassis = new THREE.Mesh(new THREE.BoxGeometry(length, 0.35, 1.55), darkIronMat);
+        chassis.position.y = 0.45;
+        car.add(chassis);
+
+        var wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.5, 14);
+        wheelGeo.rotateX(Math.PI / 2);
+        var wOffsets = [-length * 0.34, -length * 0.20, length * 0.20, length * 0.34];
+        for (var w = 0; w < wOffsets.length; w++) {
+            var wh = new THREE.Mesh(wheelGeo, darkIronMat);
+            wh.position.set(wOffsets[w], 0.34, 0);
+            car.add(wh);
+        }
+
+        // Carrocería verde esmeralda
+        var body = new THREE.Mesh(new THREE.BoxGeometry(length * 0.96, 1.45, 1.62), emeraldMat);
+        body.position.y = 1.32;
+        body.castShadow = true;
+        car.add(body);
+
+        // Doble filete dorado lateral y placa DANDELION STAR
+        var stripe = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.08, 1.66), goldMat);
+        stripe.position.y = 1.12;
+        car.add(stripe);
+
+        var plate = new THREE.Mesh(new THREE.BoxGeometry(length * 0.55, 0.28, 1.66), brandPlateMat);
+        plate.position.y = 0.88;
+        car.add(plate);
+
+        // Ventanas iluminadas cálidas a ambos lados
+        var winCount = 5;
+        var step = (length * 0.78) / winCount;
+        for (var i = 0; i < winCount; i++) {
+            var wx = -length * 0.31 + i * step;
+            var win = new THREE.Mesh(new THREE.BoxGeometry(step * 0.62, 0.56, 1.66), winGlowMat);
+            win.position.set(wx, 1.52, 0);
+            car.add(win);
+        }
+
+        // Techo redondeado blanco crema nevado
+        var roof = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, length * 0.98, 16, 1, false, 0, Math.PI), coachRoofMat);
+        roof.rotation.z = Math.PI / 2;
+        roof.rotation.y = Math.PI / 2;
+        roof.scale.set(1, 0.42, 1);
+        roof.position.y = 2.04;
+        roof.castShadow = true;
+        car.add(roof);
+
+        return car;
     }
 
-    function spawnCylinderWisp(x, y, scale) {
-        var sc = Math.max(0.26, scale);
-        puffs.push({
-            x: x,
-            y: y,
-            vx: -(18 + Math.random() * 8) * sc,
-            vy: -(4 + Math.random() * 4) * sc,
-            r: 3.6 * sc,
-            maxR: 14 * sc,
-            age: 0,
-            life: 1.0 + Math.random() * 0.25,
-            alphaMax: 0.26 * sc
-        });
+    function buildLocomotive() {
+        var loco = new THREE.Group();
+        var chassis = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.42, 1.55), darkIronMat);
+        chassis.position.y = 0.48;
+        loco.add(chassis);
+
+        // Ruedas motrices grandes
+        var bigWheelGeo = new THREE.CylinderGeometry(0.52, 0.52, 1.52, 16);
+        bigWheelGeo.rotateX(Math.PI / 2);
+        for (var wx = -0.6; wx <= 1.2; wx += 0.9) {
+            var bw = new THREE.Mesh(bigWheelGeo, darkIronMat);
+            bw.position.set(wx, 0.52, 0);
+            loco.add(bw);
+        }
+
+        // Cabina trasera verde esmeralda con techo nevado
+        var cab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.65, 1.64), emeraldMat);
+        cab.position.set(-1.75, 1.48, 0);
+        cab.castShadow = true;
+        loco.add(cab);
+
+        var cabWin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 1.68), winGlowMat);
+        cabWin.position.set(-1.75, 1.72, 0);
+        loco.add(cabWin);
+
+        var cabRoof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 1.78), coachRoofMat);
+        cabRoof.position.set(-1.75, 2.38, 0);
+        loco.add(cabRoof);
+
+        // Caldera cilíndrica verde esmeralda con anillos dorados
+        var boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 3.3, 18), emeraldMat);
+        boiler.rotation.z = Math.PI / 2;
+        boiler.position.set(0.75, 1.42, 0);
+        boiler.castShadow = true;
+        loco.add(boiler);
+
+        for (var bx = -0.3; bx <= 1.7; bx += 1.0) {
+            var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 18), goldMat);
+            ring.rotation.z = Math.PI / 2;
+            ring.position.set(bx, 1.42, 0);
+            loco.add(ring);
+        }
+
+        // Caja de humos negra y chimenea frontal
+        var smokebox = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.95, 18), darkIronMat);
+        smokebox.rotation.z = Math.PI / 2;
+        smokebox.position.set(2.35, 1.42, 0);
+        loco.add(smokebox);
+
+        var stack = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 0.85, 12), darkIronMat);
+        stack.position.set(2.35, 2.35, 0);
+        loco.add(stack);
+
+        // Faro frontal cálido
+        var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), winGlowMat);
+        lamp.position.set(2.85, 1.95, 0);
+        loco.add(lamp);
+
+        var headLight = new THREE.SpotLight(0xffe6a3, 2.2, 26, Math.PI / 5, 0.5);
+        headLight.position.set(2.8, 1.95, 0);
+        headLight.target.position.set(14, 0.5, 0);
+        loco.add(headLight);
+        loco.add(headLight.target);
+
+        return loco;
     }
 
-    function updateAndDrawSteam(dt) {
-        if (!ctx || !steamCanvas) return;
-        ctx.clearRect(0, 0, steamCanvas.width, steamCanvas.height);
+    // Convoy completo articulado sobre la curva 3D
+    var convoy = [
+        { mesh: buildLocomotive(),      offsetU: 0.000 },
+        { mesh: buildLuxuryCoach(3.8),  offsetU: -0.036 },
+        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.078 },
+        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.124 }
+    ];
+    for (var m = 0; m < convoy.length; m++) {
+        scene.add(convoy[m].mesh);
+    }
 
-        for (var i = puffs.length - 1; i >= 0; i--) {
-            var p = puffs[i];
-            p.age += dt;
-            if (p.age >= p.life) {
-                puffs.splice(i, 1);
+    // 9. PARTÍCULAS DE HUMO 3D DESDE LA CHIMENEA
+    var smokeGeo = new THREE.SphereGeometry(0.28, 8, 8);
+    var smokeParticles = [];
+    var smokeTimer = 0;
+
+    function spawnSmoke(pos) {
+        var mat = new THREE.MeshBasicMaterial({ color: 0xeef4fa, transparent: true, opacity: 0.55 });
+        var sp = new THREE.Mesh(smokeGeo, mat);
+        sp.position.copy(pos);
+        sp.userData = { age: 0, life: 2.2, vx: -0.6 + Math.random() * 0.4, vy: 1.5 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 0.4 };
+        scene.add(sp);
+        smokeParticles.push(sp);
+    }
+
+    // 10. BUCLE DE ANIMACIÓN FLUIDO SOBRE LAS VÍAS 3D
+    var trainU = 0.0;
+    var lastTime = performance.now();
+
+    function animate(now) {
+        var dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        trainU += dt * 0.058;
+        if (trainU > 1.16) {
+            trainU = 0.0;
+        }
+
+        for (var i = 0; i < convoy.length; i++) {
+            var u = trainU + convoy[i].offsetU;
+            if (u < 0 || u > 1) {
+                convoy[i].mesh.visible = false;
                 continue;
             }
-            var t = p.age / p.life;
-            if (t < 0.36) {
-                p.vy *= Math.pow(0.08, dt);
-                p.vx -= 44 * dt;
-            } else {
-                p.vy += 14 * dt;
-                if (p.vy > 10) p.vy = 10;
-                p.vx *= Math.pow(0.68, dt);
-            }
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
+            convoy[i].mesh.visible = true;
+            var pt = railCurve.getPointAt(u);
+            var tan = railCurve.getTangentAt(u).normalize();
+            convoy[i].mesh.position.copy(pt);
+            convoy[i].mesh.position.y += 0.16;
 
-            var currentR = p.r + (p.maxR - p.r) * Math.pow(t, 0.76);
-            var fadeIn = Math.min(1, p.age / 0.05);
-            var fadeOut = Math.pow(1 - t, 1.75);
-            var alpha = p.alphaMax * fadeIn * fadeOut;
-            if (alpha <= 0.004) continue;
-
-            var grad = ctx.createRadialGradient(p.x, p.y, currentR * 0.1, p.x, p.y, currentR);
-            grad.addColorStop(0, 'rgba(244, 249, 251, ' + alpha.toFixed(3) + ')');
-            grad.addColorStop(0.46, 'rgba(218, 230, 235, ' + (alpha * 0.64).toFixed(3) + ')');
-            grad.addColorStop(0.80, 'rgba(190, 208, 218, ' + (alpha * 0.26).toFixed(3) + ')');
-            grad.addColorStop(1, 'rgba(232, 238, 236, 0)');
-
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, currentR, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    }
-
-    // Sincronizar la posición exacta del tren sobre el riel exterior (#dsOuterRailPath) en coordenadas de ventana
-    function getPoseOnPerimeterTrack(t, W, H, trainW, trainH, corridorTop) {
-        var outer = document.getElementById('dsOuterRailPath');
-        if (!outer) {
-            return { x: -trainW + (W + trainW) * t, y: 0, scale: 1, deg: 0, opacity: 1 };
-        }
-        var totalLen = outer.getTotalLength();
-        // t va de 0 a 1.25 para permitir que todo el convoy salga por completo a la derecha
-        var clampedT = Math.min(1, t);
-        var pt = outer.getPointAtLength(clampedT * totalLen);
-
-        // Convertir coordenadas del viewBox (1440 x 900) a píxeles reales de pantalla
-        var screenX = (pt.x / 1440) * W;
-        var screenY = (pt.y / 900) * H;
-        if (t > 1) {
-            screenX += (t - 1) * W * 1.35;
+            // Orientar cada vagón exactamente tangente a la vía curva
+            var target = pt.clone().add(tan);
+            target.y = convoy[i].mesh.position.y;
+            convoy[i].mesh.lookAt(target);
+            convoy[i].mesh.rotateY(-Math.PI / 2);
         }
 
-        // Escala progresiva: nace al 15% en la orilla izquierda de la villa (y=545) y llega al 100% en la vía frontal (y=854)
-        var depthFactor = Math.max(0, Math.min(1, (pt.y - 545) / (854 - 545)));
-        var scale = 0.15 + 0.85 * Math.pow(depthFactor, 1.15);
-
-        // Inclinación suave siguiendo la pendiente de la vía
-        var ptNext = outer.getPointAtLength(Math.min(totalLen, clampedT * totalLen + 8));
-        var slopeDeg = Math.atan2((ptNext.y - pt.y) * (H / 900), Math.abs(ptNext.x - pt.x) * (W / 1440) + 1) * 180 / Math.PI;
-        if (slopeDeg > 8) slopeDeg = 8;
-        if (slopeDeg < -4) slopeDeg = -4;
-
-        // Posicionar las ruedas del tren exactamente sobre el riel (y = screenY)
-        var x = screenX - (trainW * 0.88) * scale;
-        var y = (screenY - corridorTop) - (trainH * 0.92) * scale;
-        var opacity = Math.min(1, t * 12);
-
-        return { x: x, y: y, scale: scale, deg: slopeDeg, opacity: opacity };
-    }
-
-    function step(timestamp) {
-        if (lastTime === null) lastTime = timestamp;
-        var dt = (timestamp - lastTime) / 1000;
-        if (dt > 0.1) dt = 0.016;
-        lastTime = timestamp;
-
-        var W = document.documentElement.clientWidth || window.innerWidth;
-        var H = document.documentElement.clientHeight || window.innerHeight;
-        var trainW = mover.offsetWidth || 1850;
-        var trainH = mover.offsetHeight || 225;
-        var corridorTop = corridor.getBoundingClientRect().top;
-
-        progress += dt / 13.5;
-        if (progress >= 1.32) {
-            progress = 0;
-        }
-
-        var pose = getPoseOnPerimeterTrack(progress, W, H, trainW, trainH, corridorTop);
-        mover.style.opacity = pose.opacity.toFixed(2);
-        mover.style.transform =
-            'translate3d(' + pose.x.toFixed(1) + 'px, ' + pose.y.toFixed(1) + 'px, 0) ' +
-            'rotate(' + pose.deg.toFixed(2) + 'deg) ' +
-            'scale(' + pose.scale.toFixed(4) + ')';
-
-        var nozzleX = pose.x + (969 / 1095) * trainW * pose.scale;
-        var nozzleY = canvasTopOffset + pose.y + (35 / 136) * trainH * pose.scale;
-
-        if (nozzleX > -40 && nozzleX < W + 40 && pose.opacity > 0.25) {
-            chimneyTimer += dt;
-            while (chimneyTimer >= 0.044) {
-                chimneyTimer -= 0.044;
-                spawnChimneyPuff(nozzleX, nozzleY, pose.scale);
-            }
-            cylTimer += dt;
-            if (cylTimer >= 0.24) {
-                cylTimer = 0;
-                var cylX = pose.x + (945 / 1095) * trainW * pose.scale;
-                var cylY = canvasTopOffset + pose.y + (110 / 136) * trainH * pose.scale;
-                spawnCylinderWisp(cylX, cylY, pose.scale);
+        // Humo desde la chimenea de la locomotora
+        if (trainU > 0.01 && trainU < 0.99) {
+            smokeTimer += dt;
+            if (smokeTimer > 0.07) {
+                smokeTimer = 0;
+                var locoPos = convoy[0].mesh.position.clone();
+                locoPos.y += 2.65;
+                spawnSmoke(locoPos);
             }
         }
 
-        updateAndDrawSteam(dt);
-
-        wheelDist += (195 * pose.scale) * dt;
-        var rad = wheelDist * 0.052;
-        var wheelDeg = (rad * 180 / Math.PI) % 360;
-        for (var i = 0; i < wheels.length; i++) {
-            var cx = wheels[i].getAttribute('data-cx');
-            var cy = wheels[i].getAttribute('data-cy');
-            wheels[i].setAttribute('transform', 'rotate(' + wheelDeg.toFixed(1) + ' ' + cx + ' ' + cy + ')');
+        for (var k = smokeParticles.length - 1; k >= 0; k--) {
+            var p = smokeParticles[k];
+            p.userData.age += dt;
+            if (p.userData.age >= p.userData.life) {
+                scene.remove(p);
+                smokeParticles.splice(k, 1);
+                continue;
+            }
+            var t = p.userData.age / p.userData.life;
+            p.position.x += p.userData.vx * dt;
+            p.position.y += p.userData.vy * dt;
+            p.position.z += p.userData.vz * dt;
+            p.scale.setScalar(1 + t * 3.8);
+            p.material.opacity = 0.52 * (1 - t);
         }
 
-        if (mainRod) {
-            var rodX = Math.cos(rad) * 3.4;
-            var rodY = Math.sin(rad) * 2.8;
-            mainRod.setAttribute('transform', 'translate(' + rodX.toFixed(2) + ' ' + rodY.toFixed(2) + ')');
-        }
-
-        window.requestAnimationFrame(step);
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
     }
+    requestAnimationFrame(animate);
 
-    window.requestAnimationFrame(step);
+    window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
 })();
 </script>
-<!-- FIN TREN DANDELION STAR -->
 
 
 <!-- BACKDROP Y DRAWER EDITORIAL DE DOS COLUMNAS -->
