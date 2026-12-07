@@ -6,13 +6,10 @@ if [ "$1" = "celery" ]; then
     exec "$@"
 fi
 
-echo "==> [entrypoint] Ejecutando migraciones de base de datos..."
-python manage.py migrate --noinput
+echo "==> [entrypoint] Ejecutando migraciones en segundo plano..."
+(python manage.py migrate --noinput || true) &
 
-echo "==> [entrypoint] Recolectando archivos estaticos..."
-python manage.py collectstatic --noinput
-
-echo "==> [entrypoint] Iniciando Gunicorn..."
+echo "==> [entrypoint] Iniciando Gunicorn en puerto ${PORT:-8000}..."
 exec gunicorn core.wsgi \
     --bind 0.0.0.0:${PORT:-8000} \
     --workers 1 \

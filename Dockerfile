@@ -44,6 +44,7 @@ WORKDIR /app
 
 COPY . .
 
+RUN SECRET_KEY=build-placeholder DJANGO_SETTINGS_MODULE=core.settings_prod python manage.py collectstatic --noinput || true
 RUN chmod +x docker-entrypoint.sh
 
 EXPOSE 8000
