@@ -255,7 +255,6 @@ function cambiarModoCliente(modo) {
         stripe = Stripe(pubKey);
         elements = stripe.elements();
         card = elements.create('card', {
-            hidePostalCode: true,
             style: {
                 base: {
                     fontFamily: "'Inter', 'Segoe UI', sans-serif",

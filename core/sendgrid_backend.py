@@ -63,7 +63,7 @@ class SendGridAPIBackend(BaseEmailBackend):
                                 'content': base64.b64encode(file_bytes).decode('ascii'),
                                 'filename': filename,
                                 'type': mimetype or 'application/pdf',
-                                'disposition': 'inline' if (mimetype == 'application/pdf' or filename.lower().endswith('.pdf')) else 'attachment',
+                                'disposition': 'attachment',
                             })
                     elif hasattr(attachment, 'get_payload'):
                         raw_bytes = attachment.get_payload(decode=True)
