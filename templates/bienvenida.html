@@ -1,7 +1,526 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Dandelion Star{% endblock %}
+{% block title %}Dandelion Star
+
+<style id="ds-editorial-drawer-style">
+    .ds-ed-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        background: rgba(10, 18, 28, 0.56);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+        z-index: 99998 !important;
+    }
+    .ds-ed-backdrop.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+    .ds-ed-drawer {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: min(810px, 94vw);
+        height: 100vh !important;
+        max-height: 100vh !important;
+        display: grid;
+        grid-template-columns: 305px 1fr;
+        background: #ffffff;
+        color: #111827;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+        transform: translateX(-104%);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        z-index: 99999 !important;
+        overflow: hidden;
+    }
+    .ds-ed-drawer.is-open {
+        transform: translateX(0);
+    }
+    .ds-ed-left {
+        background: #f8fafc;
+        border-right: 1px solid #e5e7eb;
+        padding: 1.35rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    .ds-ed-close {
+        align-self: flex-start;
+        background: transparent;
+        border: 1px solid #d1d5db;
+        color: #111827;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        font-size: 1rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.15rem;
+        transition: background 0.18s ease, color 0.18s ease;
+    }
+    .ds-ed-close:hover {
+        background: #111827;
+        color: #ffffff;
+        border-color: #111827;
+    }
+    .ds-ed-brand-row {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin-bottom: 1rem;
+    }
+    .ds-ed-logo-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    .ds-ed-logo-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .ds-ed-brand-title {
+        font-family: 'Great Vibes', 'Pinyon Script', cursive;
+        font-size: 1.58rem;
+        color: #b48a28;
+        text-decoration: none;
+        line-height: 1.15;
+        white-space: nowrap;
+        padding-right: 0.25rem;
+    }
+    .ds-ed-top-right-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+    }
+    .ds-ed-top-right-row .ds-ed-search-box {
+        flex: 1;
+        margin-bottom: 0;
+    }
+    .ds-ed-top-right-row .ds-ed-close {
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+    .ds-ed-red-link {
+        display: inline-block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #991b1b;
+        text-decoration: none;
+        margin-bottom: 1rem;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid #fee2e2;
+    }
+    .ds-ed-red-link:hover {
+        color: #7f1d1d;
+    }
+    .ds-ed-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    .ds-ed-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.68rem 0.85rem;
+        border-radius: 10px;
+        color: #1f2937;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.96rem;
+        transition: background 0.16s ease, color 0.16s ease;
+    }
+    .ds-ed-item:hover,
+    .ds-ed-item.is-active {
+        background: #111827;
+        color: #ffffff;
+    }
+    .ds-ed-chevron {
+        font-size: 1.15rem;
+        opacity: 0.7;
+    }
+    .ds-ed-right {
+        padding: 1.5rem 1.65rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow-y: auto;
+        background: #ffffff;
+    }
+    .ds-ed-search-box {
+        position: relative;
+        margin-bottom: 1.25rem;
+    }
+    .ds-ed-search-icon {
+        position: absolute;
+        left: 0.9rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+        display: inline-flex;
+        pointer-events: none;
+    }
+    .ds-ed-search-input {
+        width: 100%;
+        padding: 0.68rem 0.95rem 0.68rem 2.55rem;
+        border: 1px solid #d1d5db;
+        border-radius: 999px;
+        font-size: 0.92rem;
+        color: #111827;
+        background: #f9fafb;
+        outline: none;
+        transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .ds-ed-search-input:focus {
+        border-color: #111827;
+        background: #ffffff;
+    }
+    .ds-ed-sublist {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .ds-ed-sublink {
+        display: flex;
+        flex-direction: column;
+        padding: 0.72rem 0.9rem;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: background 0.16s ease;
+    }
+    .ds-ed-sublink:hover {
+        background: #f3f4f6;
+    }
+    .ds-ed-sub-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #111827;
+    }
+    .ds-ed-sub-italic {
+        font-style: italic;
+    }
+    .ds-ed-sub-desc {
+        font-size: 0.82rem;
+        color: #6b7280;
+        margin-top: 0.15rem;
+    }
+    .ds-ed-showcase {
+        margin-top: 1.25rem;
+        padding: 1.1rem 1.25rem;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%);
+        border: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    .ds-ed-enter-btn {
+        display: inline-block;
+        margin-top: 0.65rem;
+        padding: 0.48rem 0.95rem;
+        border-radius: 999px;
+        background: #111827;
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .ds-ed-enter-btn:hover {
+        background: #1f2937;
+        color: #ffffff;
+    }
+    .ds-ed-showcase-icon {
+        font-size: 2.3rem;
+        line-height: 1;
+    }
+    @media (max-width: 680px) {
+        .ds-ed-drawer {
+            grid-template-columns: 1fr;
+        }
+        .ds-ed-left {
+            border-right: none;
+            border-bottom: 1px solid #e5e7eb;
+        }
+    }
+</style>
+
+<!-- BACKDROP Y DRAWER EDITORIAL DE DOS COLUMNAS -->
+<div id="dsEdBackdrop" class="ds-ed-backdrop"></div>
+
+<aside id="dsEdDrawer" class="ds-ed-drawer" aria-hidden="true">
+    <div class="ds-ed-left">
+        <div class="ds-ed-brand-row">
+            <button type="button" id="dsDrawerLogoBtn" class="ds-ed-logo-btn" title="Haz clic para ver el logo">
+                <img src="{% static 'img/logo.png' %}" alt="Logotipo Dandelion Star">
+            </button>
+            <a href="/" class="ds-ed-brand-title" title="Ir al inicio">Dandelion Star</a>
+        </div>
+
+        <a href="/" class="ds-ed-red-link">Inicio del Sistema</a>
+
+        <ul class="ds-ed-list" id="dsEdModuleList">
+            <li><a href="/productos/" class="ds-ed-item is-active" data-mod-idx="0"><span>Productos</span><span class="ds-ed-chevron">›</span></a></li>
+            <li><a href="/clientes/" class="ds-ed-item" data-mod-idx="1"><span>Clientes</span><span class="ds-ed-chevron">›</span></a></li>
+            <li><a href="/proveedores/" class="ds-ed-item" data-mod-idx="2"><span>Proveedores</span><span class="ds-ed-chevron">›</span></a></li>
+            <li><a href="/ventas/" class="ds-ed-item" data-mod-idx="3"><span>Ventas</span><span class="ds-ed-chevron">›</span></a></li>
+            <li><a href="/reportes/" class="ds-ed-item" data-mod-idx="4"><span>Reportes</span><span class="ds-ed-chevron">›</span></a></li>
+            <li><a href="/admin/" class="ds-ed-item" data-mod-idx="5"><span>Admin</span><span class="ds-ed-chevron">›</span></a></li>
+        </ul>
+    </div>
+
+    <div class="ds-ed-right">
+        <div>
+            <div class="ds-ed-top-right-row">
+                <div class="ds-ed-search-box">
+                    <span class="ds-ed-search-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+                        </svg>
+                    </span>
+                    <input type="text" id="dsEdSearchInput" class="ds-ed-search-input" placeholder="Buscar módulo o sección...">
+                </div>
+                <button type="button" id="dsEdCloseBtn" class="ds-ed-close" title="Cerrar menú">✕</button>
+            </div>
+
+            <ul class="ds-ed-sublist" id="dsEdSubList"></ul>
+        </div>
+
+        <div class="ds-ed-showcase" id="dsEdShowcase">
+            <div>
+                <div style="font-weight:700;font-size:1.05rem;color:#111;" id="dsEdShowTitle">Productos</div>
+                <div style="font-size:0.85rem;color:#555;margin-top:0.2rem;" id="dsEdShowDesc">Inventario, precios y stock</div>
+                <a href="/productos/" id="dsEdEnterBtn" class="ds-ed-enter-btn">Entrar al módulo →</a>
+            </div>
+            <div class="ds-ed-showcase-icon" id="dsEdShowIcon">📦</div>
+        </div>
+    </div>
+</aside>
+
+<script id="ds-editorial-drawer-script">
+(function () {
+    var modulos = [
+        {
+            id: 'productos',
+            titulo: 'Productos',
+            subtitulo: 'Inventario, precios y stock',
+            icono: '📦',
+            href: '/productos/',
+            opciones: [
+                { label: 'Todo Productos', desc: 'Catálogo completo por bloques y categorías' },
+                { label: 'Control de Inventario', desc: 'Existencias, precios y disponibilidad' },
+                { label: 'Categorías y Proveedores', desc: 'Clasificación y surtido activo' }
+            ]
+        },
+        {
+            id: 'clientes',
+            titulo: 'Clientes',
+            subtitulo: 'Cartera y gestión de clientes',
+            icono: '👥',
+            href: '/clientes/',
+            opciones: [
+                { label: 'Todo Clientes', desc: 'Directorio general y datos de contacto' },
+                { label: 'Historial Comercial', desc: 'Seguimiento de compras y frecuencia' },
+                { label: 'Registro de Clientes', desc: 'Alta y actualización de cartera' }
+            ]
+        },
+        {
+            id: 'proveedores',
+            titulo: 'Proveedores',
+            subtitulo: 'Red de proveedores',
+            icono: '🏢',
+            href: '/proveedores/',
+            opciones: [
+                { label: 'Todo Proveedores', desc: 'Catálogo de casas y distribuidores' },
+                { label: 'Abastecimiento', desc: 'Relación con productos y costos' },
+                { label: 'Gestión de Contactos', desc: 'Información fiscal y comercial' }
+            ]
+        },
+        {
+            id: 'ventas',
+            titulo: 'Ventas',
+            subtitulo: 'Pedidos, facturas y cobros',
+            icono: '💰',
+            href: '/ventas/',
+            opciones: [
+                { label: 'Todo Ventas', desc: 'Historial de operaciones y tickets' },
+                { label: 'Pedidos y Facturación', desc: 'Registro de salidas y movimientos' },
+                { label: 'Control de Cobros', desc: 'Resumen de ingresos del sistema' }
+            ]
+        },
+        {
+            id: 'reportes',
+            titulo: 'Reportes',
+            subtitulo: 'Dashboard y analítica',
+            icono: '📊',
+            href: '/reportes/',
+            opciones: [
+                { label: 'Dashboard General', desc: 'Indicadores clave de rendimiento' },
+                { label: 'Analítica de Ventas', desc: 'Comportamiento por periodo y categoría' },
+                { label: 'Estado de Inventario', desc: 'Valoración y rotación de stock' }
+            ]
+        },
+        {
+            id: 'admin',
+            titulo: 'Admin',
+            subtitulo: 'Panel de administración Django',
+            icono: '⚙️',
+            href: '/admin/',
+            opciones: [
+                { label: 'Panel Django Admin', desc: 'Administración avanzada de tablas' },
+                { label: 'Usuarios y Permisos', desc: 'Control de accesos y roles' },
+                { label: 'Configuración del Sistema', desc: 'Mantenimiento de registros' }
+            ]
+        }
+    ];
+
+    var drawer = document.getElementById('dsEdDrawer');
+    var backdrop = document.getElementById('dsEdBackdrop');
+    var openMenuBtn = document.getElementById('dsOpenMenuBtn');
+    var openSearchBtn = document.getElementById('dsOpenSearchBtn');
+    var closeBtn = document.getElementById('dsEdCloseBtn');
+    var drawerLogoBtn = document.getElementById('dsDrawerLogoBtn');
+    var searchInput = document.getElementById('dsEdSearchInput');
+    var subList = document.getElementById('dsEdSubList');
+    var showTitle = document.getElementById('dsEdShowTitle');
+    var showDesc = document.getElementById('dsEdShowDesc');
+    var showIcon = document.getElementById('dsEdShowIcon');
+    var enterBtn = document.getElementById('dsEdEnterBtn');
+    var modItems = document.querySelectorAll('.ds-ed-item');
+
+    if (!drawer || !backdrop) return;
+
+    function renderPanelDerecho(idx) {
+        var mod = modulos[idx] || modulos[0];
+        modItems.forEach(function (el) {
+            el.classList.toggle('is-active', Number(el.getAttribute('data-mod-idx')) === idx);
+        });
+
+        subList.innerHTML = '';
+        mod.opciones.forEach(function (op, i) {
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.href = mod.href;
+            a.className = 'ds-ed-sublink';
+            var italicClass = (i === 1) ? ' ds-ed-sub-italic' : '';
+            a.innerHTML = '<span class="ds-ed-sub-title' + italicClass + '">' + op.label + '</span>' +
+                          '<span class="ds-ed-sub-desc">' + op.desc + '</span>';
+            li.appendChild(a);
+            subList.appendChild(li);
+        });
+
+        showTitle.textContent = mod.titulo;
+        showDesc.textContent = mod.subtitulo;
+        showIcon.textContent = mod.icono;
+        enterBtn.href = mod.href;
+    }
+
+    function abrirDrawer(enfocarBusqueda) {
+        if (backdrop.parentNode !== document.body) document.body.appendChild(backdrop);
+        if (drawer.parentNode !== document.body) document.body.appendChild(drawer);
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        if (enfocarBusqueda && searchInput) {
+            searchInput.value = '';
+            renderPanelDerecho(0);
+            setTimeout(function () { searchInput.focus(); }, 120);
+        }
+    }
+
+    function cerrarDrawer() {
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+    }
+
+    if (drawerLogoBtn) {
+        drawerLogoBtn.addEventListener('click', function () {
+            cerrarDrawer();
+            var topLogo = document.querySelector('.erp-medallion, [title*="ver el logo" i]:not(#dsDrawerLogoBtn), nav img[src*="logo.png"]');
+            if (topLogo) topLogo.click();
+        });
+    }
+
+    modItems.forEach(function (item) {
+        item.addEventListener('mouseenter', function () {
+            renderPanelDerecho(Number(item.getAttribute('data-mod-idx')));
+        });
+    });
+
+    if (openMenuBtn) {
+        openMenuBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            abrirDrawer(false);
+        });
+    }
+    if (openSearchBtn) {
+        openSearchBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            abrirDrawer(true);
+        });
+    }
+    if (closeBtn) closeBtn.addEventListener('click', cerrarDrawer);
+    backdrop.addEventListener('click', cerrarDrawer);
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') cerrarDrawer();
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            var q = searchInput.value.toLowerCase().trim();
+            if (!q) {
+                renderPanelDerecho(0);
+                return;
+            }
+            subList.innerHTML = '';
+            modulos.forEach(function (mod) {
+                var coincide = mod.titulo.toLowerCase().indexOf(q) !== -1 ||
+                               mod.subtitulo.toLowerCase().indexOf(q) !== -1 ||
+                               mod.opciones.some(function (o) {
+                                   return o.label.toLowerCase().indexOf(q) !== -1 || o.desc.toLowerCase().indexOf(q) !== -1;
+                               });
+                if (coincide) {
+                    var li = document.createElement('li');
+                    li.innerHTML = '<a href="' + mod.href + '" class="ds-ed-sublink">' +
+                                   '<span class="ds-ed-sub-title">' + mod.icono + ' ' + mod.titulo + '</span>' +
+                                   '<span class="ds-ed-sub-desc">' + mod.subtitulo + '</span></a>';
+                    subList.appendChild(li);
+                }
+            });
+        });
+    }
+
+    renderPanelDerecho(0);
+})();
+</script>
+{% endblock %}
 {% block content %}
 <style id="ds-zindex-order">
     html, body {
@@ -1833,6 +2352,524 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
     });
+})();
+</script>
+
+<style id="ds-editorial-drawer-style">
+    .ds-ed-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        background: rgba(10, 18, 28, 0.56);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+        z-index: 99998 !important;
+    }
+    .ds-ed-backdrop.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+    .ds-ed-drawer {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: min(810px, 94vw);
+        height: 100vh !important;
+        max-height: 100vh !important;
+        display: grid;
+        grid-template-columns: 305px 1fr;
+        background: #ffffff;
+        color: #111827;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+        transform: translateX(-104%);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        z-index: 99999 !important;
+        overflow: hidden;
+    }
+    .ds-ed-drawer.is-open {
+        transform: translateX(0);
+    }
+    .ds-ed-left {
+        background: #f8fafc;
+        border-right: 1px solid #e5e7eb;
+        padding: 1.35rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    .ds-ed-close {
+        align-self: flex-start;
+        background: transparent;
+        border: 1px solid #d1d5db;
+        color: #111827;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        font-size: 1rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.15rem;
+        transition: background 0.18s ease, color 0.18s ease;
+    }
+    .ds-ed-close:hover {
+        background: #111827;
+        color: #ffffff;
+        border-color: #111827;
+    }
+    .ds-ed-brand-row {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin-bottom: 1rem;
+    }
+    .ds-ed-logo-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    .ds-ed-logo-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .ds-ed-brand-title {
+        font-family: 'Great Vibes', 'Pinyon Script', cursive;
+        font-size: 1.58rem;
+        color: #b48a28;
+        text-decoration: none;
+        line-height: 1.15;
+        white-space: nowrap;
+        padding-right: 0.25rem;
+    }
+    .ds-ed-top-right-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+    }
+    .ds-ed-top-right-row .ds-ed-search-box {
+        flex: 1;
+        margin-bottom: 0;
+    }
+    .ds-ed-top-right-row .ds-ed-close {
+        margin-bottom: 0;
+        flex-shrink: 0;
+    }
+    .ds-ed-red-link {
+        display: inline-block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #991b1b;
+        text-decoration: none;
+        margin-bottom: 1rem;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid #fee2e2;
+    }
+    .ds-ed-red-link:hover {
+        color: #7f1d1d;
+    }
+    .ds-ed-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    .ds-ed-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.68rem 0.85rem;
+        border-radius: 10px;
+        color: #1f2937;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.96rem;
+        transition: background 0.16s ease, color 0.16s ease;
+    }
+    .ds-ed-item:hover,
+    .ds-ed-item.is-active {
+        background: #111827;
+        color: #ffffff;
+    }
+    .ds-ed-chevron {
+        font-size: 1.15rem;
+        opacity: 0.7;
+    }
+    .ds-ed-right {
+        padding: 1.5rem 1.65rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow-y: auto;
+        background: #ffffff;
+    }
+    .ds-ed-search-box {
+        position: relative;
+        margin-bottom: 1.25rem;
+    }
+    .ds-ed-search-icon {
+        position: absolute;
+        left: 0.9rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+        display: inline-flex;
+        pointer-events: none;
+    }
+    .ds-ed-search-input {
+        width: 100%;
+        padding: 0.68rem 0.95rem 0.68rem 2.55rem;
+        border: 1px solid #d1d5db;
+        border-radius: 999px;
+        font-size: 0.92rem;
+        color: #111827;
+        background: #f9fafb;
+        outline: none;
+        transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .ds-ed-search-input:focus {
+        border-color: #111827;
+        background: #ffffff;
+    }
+    .ds-ed-sublist {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .ds-ed-sublink {
+        display: flex;
+        flex-direction: column;
+        padding: 0.72rem 0.9rem;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: background 0.16s ease;
+    }
+    .ds-ed-sublink:hover {
+        background: #f3f4f6;
+    }
+    .ds-ed-sub-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #111827;
+    }
+    .ds-ed-sub-italic {
+        font-style: italic;
+    }
+    .ds-ed-sub-desc {
+        font-size: 0.82rem;
+        color: #6b7280;
+        margin-top: 0.15rem;
+    }
+    .ds-ed-showcase {
+        margin-top: 1.25rem;
+        padding: 1.1rem 1.25rem;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%);
+        border: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    .ds-ed-enter-btn {
+        display: inline-block;
+        margin-top: 0.65rem;
+        padding: 0.48rem 0.95rem;
+        border-radius: 999px;
+        background: #111827;
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .ds-ed-enter-btn:hover {
+        background: #1f2937;
+        color: #ffffff;
+    }
+    .ds-ed-showcase-icon {
+        font-size: 2.3rem;
+        line-height: 1;
+    }
+    @media (max-width: 680px) {
+        .ds-ed-drawer {
+            grid-template-columns: 1fr;
+        }
+        .ds-ed-left {
+            border-right: none;
+            border-bottom: 1px solid #e5e7eb;
+        }
+    }
+</style>
+
+<!-- BACKDROP Y DRAWER EDITORIAL DE DOS COLUMNAS -->
+<div id="dsEdBackdrop" class="ds-ed-backdrop"></div>
+
+<aside id="dsEdDrawer" class="ds-ed-drawer" aria-hidden="true">
+    <div class="ds-ed-left">
+        <div class="ds-ed-brand-row">
+            <button type="button" id="dsDrawerLogoBtn" class="ds-ed-logo-btn" title="Haz clic para ver el logo">
+                <img src="{% static 'img/logo.png' %}" alt="Logotipo Dandelion Star">
+            </button>
+            <a href="/" class="ds-ed-brand-title" title="Ir al inicio">Dandelion Star</a>
+        </div>
+
+        <a href="/" class="ds-ed-red-link">Inicio del Sistema</a>
+
+        <ul class="ds-ed-list" id="dsEdModuleList">
+            <li><a href="/productos/" class="ds-ed-item is-active" data-mod-idx="0"><span>Productos</span><span class="ds-ed-chevron">›</span></a></li>
+            <li><a href="/clientes/" class="ds-ed-item" data-mod-idx="1"><span>Clientes</span><span class="ds-ed-chevron">›</span></a></li>
+            <li><a href="/proveedores/" class="ds-ed-item" data-mod-idx="2"><span>Proveedores</span><span class="ds-ed-chevron">›</span></a></li>
+            <li><a href="/ventas/" class="ds-ed-item" data-mod-idx="3"><span>Ventas</span><span class="ds-ed-chevron">›</span></a></li>
+            <li><a href="/reportes/" class="ds-ed-item" data-mod-idx="4"><span>Reportes</span><span class="ds-ed-chevron">›</span></a></li>
+            <li><a href="/admin/" class="ds-ed-item" data-mod-idx="5"><span>Admin</span><span class="ds-ed-chevron">›</span></a></li>
+        </ul>
+    </div>
+
+    <div class="ds-ed-right">
+        <div>
+            <div class="ds-ed-top-right-row">
+                <div class="ds-ed-search-box">
+                    <span class="ds-ed-search-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
+                        </svg>
+                    </span>
+                    <input type="text" id="dsEdSearchInput" class="ds-ed-search-input" placeholder="Buscar módulo o sección...">
+                </div>
+                <button type="button" id="dsEdCloseBtn" class="ds-ed-close" title="Cerrar menú">✕</button>
+            </div>
+
+            <ul class="ds-ed-sublist" id="dsEdSubList"></ul>
+        </div>
+
+        <div class="ds-ed-showcase" id="dsEdShowcase">
+            <div>
+                <div style="font-weight:700;font-size:1.05rem;color:#111;" id="dsEdShowTitle">Productos</div>
+                <div style="font-size:0.85rem;color:#555;margin-top:0.2rem;" id="dsEdShowDesc">Inventario, precios y stock</div>
+                <a href="/productos/" id="dsEdEnterBtn" class="ds-ed-enter-btn">Entrar al módulo →</a>
+            </div>
+            <div class="ds-ed-showcase-icon" id="dsEdShowIcon">📦</div>
+        </div>
+    </div>
+</aside>
+
+<script id="ds-editorial-drawer-script">
+(function () {
+    var modulos = [
+        {
+            id: 'productos',
+            titulo: 'Productos',
+            subtitulo: 'Inventario, precios y stock',
+            icono: '📦',
+            href: '/productos/',
+            opciones: [
+                { label: 'Todo Productos', desc: 'Catálogo completo por bloques y categorías' },
+                { label: 'Control de Inventario', desc: 'Existencias, precios y disponibilidad' },
+                { label: 'Categorías y Proveedores', desc: 'Clasificación y surtido activo' }
+            ]
+        },
+        {
+            id: 'clientes',
+            titulo: 'Clientes',
+            subtitulo: 'Cartera y gestión de clientes',
+            icono: '👥',
+            href: '/clientes/',
+            opciones: [
+                { label: 'Todo Clientes', desc: 'Directorio general y datos de contacto' },
+                { label: 'Historial Comercial', desc: 'Seguimiento de compras y frecuencia' },
+                { label: 'Registro de Clientes', desc: 'Alta y actualización de cartera' }
+            ]
+        },
+        {
+            id: 'proveedores',
+            titulo: 'Proveedores',
+            subtitulo: 'Red de proveedores',
+            icono: '🏢',
+            href: '/proveedores/',
+            opciones: [
+                { label: 'Todo Proveedores', desc: 'Catálogo de casas y distribuidores' },
+                { label: 'Abastecimiento', desc: 'Relación con productos y costos' },
+                { label: 'Gestión de Contactos', desc: 'Información fiscal y comercial' }
+            ]
+        },
+        {
+            id: 'ventas',
+            titulo: 'Ventas',
+            subtitulo: 'Pedidos, facturas y cobros',
+            icono: '💰',
+            href: '/ventas/',
+            opciones: [
+                { label: 'Todo Ventas', desc: 'Historial de operaciones y tickets' },
+                { label: 'Pedidos y Facturación', desc: 'Registro de salidas y movimientos' },
+                { label: 'Control de Cobros', desc: 'Resumen de ingresos del sistema' }
+            ]
+        },
+        {
+            id: 'reportes',
+            titulo: 'Reportes',
+            subtitulo: 'Dashboard y analítica',
+            icono: '📊',
+            href: '/reportes/',
+            opciones: [
+                { label: 'Dashboard General', desc: 'Indicadores clave de rendimiento' },
+                { label: 'Analítica de Ventas', desc: 'Comportamiento por periodo y categoría' },
+                { label: 'Estado de Inventario', desc: 'Valoración y rotación de stock' }
+            ]
+        },
+        {
+            id: 'admin',
+            titulo: 'Admin',
+            subtitulo: 'Panel de administración Django',
+            icono: '⚙️',
+            href: '/admin/',
+            opciones: [
+                { label: 'Panel Django Admin', desc: 'Administración avanzada de tablas' },
+                { label: 'Usuarios y Permisos', desc: 'Control de accesos y roles' },
+                { label: 'Configuración del Sistema', desc: 'Mantenimiento de registros' }
+            ]
+        }
+    ];
+
+    var drawer = document.getElementById('dsEdDrawer');
+    var backdrop = document.getElementById('dsEdBackdrop');
+    var openMenuBtn = document.getElementById('dsOpenMenuBtn');
+    var openSearchBtn = document.getElementById('dsOpenSearchBtn');
+    var closeBtn = document.getElementById('dsEdCloseBtn');
+    var drawerLogoBtn = document.getElementById('dsDrawerLogoBtn');
+    var searchInput = document.getElementById('dsEdSearchInput');
+    var subList = document.getElementById('dsEdSubList');
+    var showTitle = document.getElementById('dsEdShowTitle');
+    var showDesc = document.getElementById('dsEdShowDesc');
+    var showIcon = document.getElementById('dsEdShowIcon');
+    var enterBtn = document.getElementById('dsEdEnterBtn');
+    var modItems = document.querySelectorAll('.ds-ed-item');
+
+    if (!drawer || !backdrop) return;
+
+    function renderPanelDerecho(idx) {
+        var mod = modulos[idx] || modulos[0];
+        modItems.forEach(function (el) {
+            el.classList.toggle('is-active', Number(el.getAttribute('data-mod-idx')) === idx);
+        });
+
+        subList.innerHTML = '';
+        mod.opciones.forEach(function (op, i) {
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.href = mod.href;
+            a.className = 'ds-ed-sublink';
+            var italicClass = (i === 1) ? ' ds-ed-sub-italic' : '';
+            a.innerHTML = '<span class="ds-ed-sub-title' + italicClass + '">' + op.label + '</span>' +
+                          '<span class="ds-ed-sub-desc">' + op.desc + '</span>';
+            li.appendChild(a);
+            subList.appendChild(li);
+        });
+
+        showTitle.textContent = mod.titulo;
+        showDesc.textContent = mod.subtitulo;
+        showIcon.textContent = mod.icono;
+        enterBtn.href = mod.href;
+    }
+
+    function abrirDrawer(enfocarBusqueda) {
+        if (backdrop.parentNode !== document.body) document.body.appendChild(backdrop);
+        if (drawer.parentNode !== document.body) document.body.appendChild(drawer);
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        if (enfocarBusqueda && searchInput) {
+            searchInput.value = '';
+            renderPanelDerecho(0);
+            setTimeout(function () { searchInput.focus(); }, 120);
+        }
+    }
+
+    function cerrarDrawer() {
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+    }
+
+    if (drawerLogoBtn) {
+        drawerLogoBtn.addEventListener('click', function () {
+            cerrarDrawer();
+            var topLogo = document.querySelector('.erp-medallion, [title*="ver el logo" i]:not(#dsDrawerLogoBtn), nav img[src*="logo.png"]');
+            if (topLogo) topLogo.click();
+        });
+    }
+
+    modItems.forEach(function (item) {
+        item.addEventListener('mouseenter', function () {
+            renderPanelDerecho(Number(item.getAttribute('data-mod-idx')));
+        });
+    });
+
+    if (openMenuBtn) {
+        openMenuBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            abrirDrawer(false);
+        });
+    }
+    if (openSearchBtn) {
+        openSearchBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            abrirDrawer(true);
+        });
+    }
+    if (closeBtn) closeBtn.addEventListener('click', cerrarDrawer);
+    backdrop.addEventListener('click', cerrarDrawer);
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') cerrarDrawer();
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            var q = searchInput.value.toLowerCase().trim();
+            if (!q) {
+                renderPanelDerecho(0);
+                return;
+            }
+            subList.innerHTML = '';
+            modulos.forEach(function (mod) {
+                var coincide = mod.titulo.toLowerCase().indexOf(q) !== -1 ||
+                               mod.subtitulo.toLowerCase().indexOf(q) !== -1 ||
+                               mod.opciones.some(function (o) {
+                                   return o.label.toLowerCase().indexOf(q) !== -1 || o.desc.toLowerCase().indexOf(q) !== -1;
+                               });
+                if (coincide) {
+                    var li = document.createElement('li');
+                    li.innerHTML = '<a href="' + mod.href + '" class="ds-ed-sublink">' +
+                                   '<span class="ds-ed-sub-title">' + mod.icono + ' ' + mod.titulo + '</span>' +
+                                   '<span class="ds-ed-sub-desc">' + mod.subtitulo + '</span></a>';
+                    subList.appendChild(li);
+                }
+            });
+        });
+    }
+
+    renderPanelDerecho(0);
 })();
 </script>
 {% endblock %}
