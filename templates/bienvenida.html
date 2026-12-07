@@ -1,7 +1,745 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Dandelion Star{% endblock %}
+{% block title %}Dandelion Star<!-- ESCENA CINEMATOGRÁFICA ALPINA 3D (THREE.JS WEBGL) DANDELION STAR -->
+<style id="ds-alpine-layer-fix">
+    body, .main-content, main, .container-fluid, .welcome-wrapper, .hero-section {
+        background-color: transparent !important;
+    }
+    #ds3dAlpineWrapper {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        background: #0d1624;
+    }
+    /* Asegura que el contenido central quede sobre el 3D sin tapar navbar, dropdowns ni modales (z-index 1030+) */
+    .welcome-wrapper, .hero-section, main > .container, main > .container-fluid {
+        position: relative;
+        z-index: 1;
+    }
+</style>
+<div id="ds3dAlpineWrapper" aria-hidden="true">
+    <canvas id="ds3dAlpineCanvas" style="width:100%;height:100%;display:block;"></canvas>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+    var canvas = document.getElementById('ds3dAlpineCanvas');
+    if (!canvas || typeof THREE === 'undefined') return;
+
+    var oldCorridor = document.getElementById('dsTrainCorridor');
+    if (oldCorridor) oldCorridor.style.display = 'none';
+
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    var scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x1f2d40, 0.0042);
+
+    var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 650);
+    camera.position.set(0, 18.0, 67);
+    camera.lookAt(0, 7.0, -16);
+
+    // Cielo de atardecer alpino visible detrás del título superior
+    function makeSkyTexture() {
+        var c = document.createElement('canvas');
+        c.width = 1024; c.height = 512;
+        var ctx = c.getContext('2d');
+        var g = ctx.createLinearGradient(0, 0, 0, 512);
+        g.addColorStop(0.00, '#0c1626');
+        g.addColorStop(0.28, '#1f3350');
+        g.addColorStop(0.46, '#62546c');
+        g.addColorStop(0.60, '#df8862');
+        g.addColorStop(0.72, '#f8c896');
+        g.addColorStop(0.86, '#cad6e4');
+        g.addColorStop(1.00, '#8ba0b8');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 1024, 512);
+
+        var sun = ctx.createRadialGradient(340, 315, 8, 340, 315, 290);
+        sun.addColorStop(0, 'rgba(255, 244, 212, 0.96)');
+        sun.addColorStop(0.4, 'rgba(244, 152, 98, 0.52)');
+        sun.addColorStop(1, 'rgba(31, 51, 80, 0)');
+        ctx.fillStyle = sun;
+        ctx.fillRect(0, 0, 1024, 512);
+        return new THREE.CanvasTexture(c);
+    }
+    scene.background = makeSkyTexture();
+
+    function makeWoodTexture() {
+        var c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#3b2113';
+        ctx.fillRect(0, 0, 256, 256);
+        for (var y = 0; y < 256; y += 16) {
+            ctx.fillStyle = (y % 32 === 0) ? '#2c170c' : '#4b2b1a';
+            ctx.fillRect(0, y, 256, 14);
+            ctx.fillStyle = '#180b05';
+            ctx.fillRect(0, y + 14, 256, 2);
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+    }
+
+    function makeStoneTexture() {
+        var c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#3b414a';
+        ctx.fillRect(0, 0, 256, 256);
+        for (var r = 0; r < 16; r++) {
+            var y = r * 16;
+            var offset = (r % 2) * 16;
+            for (var col = -1; col < 9; col++) {
+                var shade = 50 + ((r * 7 + col * 13) % 28);
+                ctx.fillStyle = 'rgb(' + shade + ',' + (shade + 4) + ',' + (shade + 10) + ')';
+                ctx.fillRect(col * 32 + offset + 1, y + 1, 30, 14);
+            }
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 2);
+        return tex;
+    }
+
+    var woodTex = makeWoodTexture();
+    var stoneTex = makeStoneTexture();
+
+    var hemiLight = new THREE.HemisphereLight(0xa3c1e6, 0x324359, 0.90);
+    scene.add(hemiLight);
+
+    var sunLight = new THREE.DirectionalLight(0xffcba0, 1.55);
+    sunLight.position.set(-48, 38, -82);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 230;
+    var d = 80;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    var rimLight = new THREE.DirectionalLight(0x7ca2d1, 0.48);
+    rimLight.position.set(45, 28, 52);
+    scene.add(rimLight);
+
+    function hash2(x, z) {
+        var n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+        return n - Math.floor(n);
+    }
+    function noise2(x, z) {
+        var ix = Math.floor(x), iz = Math.floor(z);
+        var fx = x - ix, fz = z - iz;
+        var ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+        var a = hash2(ix, iz), b = hash2(ix + 1, iz);
+        var c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
+        return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+    }
+    function fbm(x, z) {
+        var v = 0, amp = 0.5, freq = 1;
+        for (var i = 0; i < 4; i++) {
+            v += amp * noise2(x * freq, z * freq);
+            freq *= 2.05;
+            amp *= 0.5;
+        }
+        return v;
+    }
+
+    function terrainHeight(x, z) {
+        var detail = (fbm(x * 0.06, z * 0.06) - 0.5) * 2.8;
+        var ridgeDetail = Math.abs(fbm(x * 0.11 + 4.2, z * 0.11) - 0.5) * 4.2;
+
+        var villageSlope = Math.max(0, (x + 4) * 0.13) * Math.max(0, (-z + 12) * 0.013);
+
+        var backMountains = 0;
+        if (z < -42) {
+            var distBack = -z - 42;
+            var valleyV = 0.28 + 0.52 * Math.min(1.3, Math.abs(x + 8) * 0.022);
+            backMountains = Math.pow(distBack, 1.22) * 0.22 * valleyV + ridgeDetail * (distBack * 0.025);
+        }
+
+        var leftMountain = (x < -30 && z < 18) ? Math.pow((-x - 30), 1.18) * 0.28 + ridgeDetail * 0.3 : 0;
+        var rightMountain = (x > 34 && z < 10) ? Math.pow((x - 34), 1.18) * 0.28 + ridgeDetail * 0.3 : 0;
+
+        var frontBank = (z > 24) ? (z - 24) * 0.06 : 0;
+        return villageSlope + backMountains + leftMountain + rightMountain + detail + frontBank - 2.6;
+    }
+
+    var terrainGeo = new THREE.PlaneGeometry(300, 240, 190, 150);
+    terrainGeo.rotateX(-Math.PI / 2);
+    var posAttr = terrainGeo.attributes.position;
+    var colors = [];
+    for (var i = 0; i < posAttr.count; i++) {
+        var vx = posAttr.getX(i);
+        var vz = posAttr.getZ(i) - 40;
+        posAttr.setZ(i, vz);
+        var vy = terrainHeight(vx, vz);
+        posAttr.setY(i, vy);
+
+        var rockMask = fbm(vx * 0.15, vz * 0.15);
+        if (vy > 13 && rockMask > 0.43) {
+            colors.push(0.18, 0.22, 0.29);
+        } else if (vy > 8.5) {
+            colors.push(0.88, 0.92, 0.97);
+        } else {
+            colors.push(0.79, 0.86, 0.94);
+        }
+    }
+    terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    terrainGeo.computeVertexNormals();
+
+    var terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
+        vertexColors: true, roughness: 0.86, metalness: 0.02
+    }));
+    terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
+
+    var woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
+    var darkTimberMat = new THREE.MeshStandardMaterial({ color: 0x24130a, roughness: 0.88 });
+    var roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xf7fafe, roughness: 0.66 });
+    var winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffcc6e });
+    var chaletChimneys = [];
+
+    function createDetailedChalet(x, z, scale) {
+        var g = new THREE.Group();
+        var y = terrainHeight(x, z);
+        g.position.set(x, y - 0.35, z);
+        g.scale.setScalar(scale);
+        g.rotation.y = -0.25 + Math.sin(x * 0.7) * 0.25;
+
+        var base = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.7, 4.0), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9 }));
+        base.position.y = 0.35;
+        g.add(base);
+
+        var body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.6, 3.8), woodMat);
+        body.position.y = 1.9;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        g.add(body);
+
+        var balcony = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.16, 0.75), darkTimberMat);
+        balcony.position.set(0, 1.75, 2.15);
+        g.add(balcony);
+
+        var roofShape = new THREE.Shape();
+        roofShape.moveTo(-2.95, 0);
+        roofShape.lineTo(0, 1.95);
+        roofShape.lineTo(2.95, 0);
+        roofShape.lineTo(2.75, -0.25);
+        roofShape.lineTo(0, 1.55);
+        roofShape.lineTo(-2.75, -0.25);
+        roofShape.closePath();
+
+        var roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 4.4, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 });
+        roofGeo.translate(0, 0, -2.2);
+        var roofMesh = new THREE.Mesh(roofGeo, roofSnowMat);
+        roofMesh.position.y = 3.15;
+        roofMesh.castShadow = true;
+        g.add(roofMesh);
+
+        var gableShape = new THREE.Shape();
+        gableShape.moveTo(-2.4, 0);
+        gableShape.lineTo(0, 1.65);
+        gableShape.lineTo(2.4, 0);
+        gableShape.closePath();
+        var gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 3.76, bevelEnabled: false });
+        gableGeo.translate(0, 0, -1.88);
+        var gableMesh = new THREE.Mesh(gableGeo, woodMat);
+        gableMesh.position.y = 3.15;
+        g.add(gableMesh);
+
+        var chim = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.35, 0.55), new THREE.MeshStandardMaterial({ map: stoneTex }));
+        chim.position.set(1.25, 4.45, 0.3);
+        g.add(chim);
+        chaletChimneys.push(new THREE.Vector3(x + 1.1 * scale, y + 4.9 * scale, z));
+
+        var winRows = [1.25, 2.45];
+        for (var r = 0; r < winRows.length; r++) {
+            for (var wx = -1.45; wx <= 1.45; wx += 1.45) {
+                var frame = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.08), darkTimberMat);
+                frame.position.set(wx, winRows[r], 1.91);
+                g.add(frame);
+                var glass = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.56), winGlowMat);
+                glass.position.set(wx, winRows[r], 1.96);
+                g.add(glass);
+            }
+        }
+
+        var pLight = new THREE.PointLight(0xffa63b, 1.35 * scale, 15 * scale);
+        pLight.position.set(0, 1.8, 3.0);
+        g.add(pLight);
+
+        scene.add(g);
+    }
+
+    var chalets = [
+        [-4, -10, 1.05], [5,  -12, 1.00], [13, -15, 0.94],
+        [-1, -20, 0.90], [8,  -22, 0.86], [16, -24, 0.82],
+        [4,  -30, 0.78], [13, -32, 0.75], [21, -34, 0.72],
+        [10, -40, 0.68], [19, -42, 0.65]
+    ];
+    for (var c = 0; c < chalets.length; c++) {
+        createDetailedChalet(chalets[c][0], chalets[c][1], chalets[c][2]);
+    }
+
+    var trunkMat = new THREE.MeshStandardMaterial({ color: 0x21130b, roughness: 0.92 });
+    var foliageMat = new THREE.MeshStandardMaterial({ color: 0x112624, roughness: 0.88 });
+
+    function createRealisticPine(x, z, scale) {
+        var g = new THREE.Group();
+        var y = terrainHeight(x, z);
+        g.position.set(x, y - 0.25, z);
+        g.scale.setScalar(scale);
+
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.30, 1.8, 7), trunkMat);
+        trunk.position.y = 0.9;
+        g.add(trunk);
+
+        for (var tier = 0; tier < 5; tier++) {
+            var r = 1.85 - tier * 0.31;
+            var h = 1.85 - tier * 0.18;
+            var py = 1.65 + tier * 0.95;
+            var cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), foliageMat);
+            cone.position.y = py;
+            cone.rotation.y = tier * 0.65;
+            cone.castShadow = true;
+            g.add(cone);
+
+            var snowCap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.94, h * 0.46, 9), roofSnowMat);
+            snowCap.position.y = py + h * 0.26;
+            snowCap.rotation.y = tier * 0.65;
+            g.add(snowCap);
+        }
+        scene.add(g);
+    }
+
+    var pineCoords = [
+        [-18, 2,  1.22], [-13, 5,  1.35], [-8,  3,  1.18], [-15, -3, 1.12],
+        [-10, -2, 1.08], [-3,  6,  1.02],
+        [-34, -18, 1.35], [-30, -8, 1.25], [-36, 4, 1.50], [-34, 16, 1.60],
+        [-38, 28, 1.80], [-28, 34, 1.45], [-20, 38, 1.30],
+        [36,  -12, 1.35], [38, -22, 1.45], [40, 6, 1.50],
+        [42,  18, 1.70], [36, 28, 1.45], [-24, -26, 1.25], [-14, -34, 1.15]
+    ];
+    for (var p = 0; p < pineCoords.length; p++) {
+        createRealisticPine(pineCoords[p][0], pineCoords[p][1], pineCoords[p][2]);
+    }
+
+    // Vía férrea en "S" elevada por encima de la nieve en todo su recorrido + 2 túneles de piedra
+    var rawTrackPoints = [
+        new THREE.Vector3(-14, 0, -25), // Túnel 1 en la montaña izquierda
+        new THREE.Vector3(-24, 0, -13),
+        new THREE.Vector3(-28, 0, 2),
+        new THREE.Vector3(-18, 0, 12),
+        new THREE.Vector3(2,   0, 10),
+        new THREE.Vector3(10,  0, 2),
+        new THREE.Vector3(18,  0, -8),  // Túnel 2 en la entrada del giro derecho
+        new THREE.Vector3(29,  0, -2),  // Curva derecha elevada con vías sobre la nieve
+        new THREE.Vector3(31,  0, 10),
+        new THREE.Vector3(16,  0, 21),
+        new THREE.Vector3(-10, 0, 26),
+        new THREE.Vector3(-44, 0, 28)
+    ];
+
+    var trackPoints = rawTrackPoints.map(function (pt, idx) {
+        var baseElevation = 4.2 - (idx / (rawTrackPoints.length - 1)) * 3.4;
+        var minGround = terrainHeight(pt.x, pt.z) + 1.15;
+        return new THREE.Vector3(pt.x, Math.max(baseElevation, minGround), pt.z);
+    });
+    var railCurve = new THREE.CatmullRomCurve3(trackPoints);
+
+    var viaductMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.88 });
+
+    // Bocas de túnel de piedra con arco oscuro y montículo rocoso-nevado
+    function createStoneTunnel(uPos, reverseDir) {
+        var pos = railCurve.getPointAt(uPos);
+        var tan = railCurve.getTangentAt(uPos).normalize();
+        if (reverseDir) tan.negate();
+        var angleY = Math.atan2(tan.x, tan.z);
+
+        var tGroup = new THREE.Group();
+        tGroup.position.copy(pos);
+        tGroup.rotation.y = angleY;
+
+        var portalWall = new THREE.Mesh(new THREE.BoxGeometry(4.8, 4.5, 2.2), viaductMat);
+        portalWall.position.set(0, 2.0, 0);
+        portalWall.castShadow = true;
+        tGroup.add(portalWall);
+
+        var cornice = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.45, 2.5), roofSnowMat);
+        cornice.position.set(0, 4.35, 0);
+        tGroup.add(cornice);
+
+        var hole = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.48, 2.4, 16), new THREE.MeshBasicMaterial({ color: 0x05070a }));
+        hole.rotation.x = Math.PI / 2;
+        hole.position.set(0, 1.48, 0.05);
+        tGroup.add(hole);
+
+        var mound = new THREE.Mesh(new THREE.ConeGeometry(7.2, 7.6, 8), roofSnowMat);
+        mound.position.set(0, 3.2, -2.5);
+        mound.scale.set(1.25, 1.0, 1.15);
+        tGroup.add(mound);
+
+        scene.add(tGroup);
+    }
+
+    // Túnel 1 al inicio izquierdo y Túnel 2 en la entrada del giro derecho
+    createStoneTunnel(0.015, false);
+    createStoneTunnel(0.555, true);
+
+    var ballastGeo = new THREE.TubeGeometry(railCurve, 240, 1.52, 8, false);
+    ballastGeo.scale(1, 0.38, 1);
+    var ballastMesh = new THREE.Mesh(ballastGeo, viaductMat);
+    ballastMesh.position.y = -0.32;
+    ballastMesh.receiveShadow = true;
+    scene.add(ballastMesh);
+
+    var railPostMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, metalness: 0.7, roughness: 0.4 });
+    for (var vp = 0.03; vp <= 0.82; vp += 0.034) {
+        if (vp > 0.34 && vp < 0.50) continue;
+        var vPos = railCurve.getPointAt(vp);
+        var vTan = railCurve.getTangentAt(vp).normalize();
+        var vNorm = new THREE.Vector3(-vTan.z, 0, vTan.x).normalize();
+        var angleY = Math.atan2(-vTan.z, vTan.x);
+
+        var groundY = terrainHeight(vPos.x, vPos.z);
+        var pillarH = Math.max(2.0, vPos.y - groundY + 2.0);
+        var pillar = new THREE.Mesh(new THREE.BoxGeometry(1.35, pillarH, 2.4), viaductMat);
+        pillar.position.set(vPos.x, vPos.y - pillarH / 2 - 0.25, vPos.z);
+        pillar.rotation.y = angleY;
+        pillar.castShadow = true;
+        scene.add(pillar);
+
+        for (var side = -1; side <= 1; side += 2) {
+            var post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6), railPostMat);
+            post.position.copy(vPos).addScaledVector(vNorm, side * 1.15);
+            post.position.y += 0.32;
+            scene.add(post);
+        }
+    }
+
+    var sleeperMat = new THREE.MeshStandardMaterial({ color: 0x261811, roughness: 0.92 });
+    var steelMat = new THREE.MeshStandardMaterial({ color: 0xd4dde6, metalness: 0.88, roughness: 0.22 });
+    var sleeperGeo = new THREE.BoxGeometry(0.30, 0.14, 2.35);
+    var railPieceGeo = new THREE.BoxGeometry(0.68, 0.15, 0.11);
+
+    var numSleepers = 360;
+    for (var s = 0; s <= numSleepers; s++) {
+        var u = s / numSleepers;
+        var pt = railCurve.getPointAt(u);
+        var tan = railCurve.getTangentAt(u).normalize();
+        var angleY = Math.atan2(-tan.z, tan.x);
+
+        var sl = new THREE.Mesh(sleeperGeo, sleeperMat);
+        sl.position.copy(pt);
+        sl.rotation.y = angleY;
+        sl.receiveShadow = true;
+        scene.add(sl);
+
+        var normal = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        for (var side = -1; side <= 1; side += 2) {
+            var rSeg = new THREE.Mesh(railPieceGeo, steelMat);
+            rSeg.position.copy(pt).addScaledVector(normal, side * 0.62);
+            rSeg.position.y += 0.12;
+            rSeg.rotation.y = angleY;
+            scene.add(rSeg);
+        }
+    }
+
+    var emeraldMat = new THREE.MeshStandardMaterial({ color: 0x11382b, roughness: 0.32, metalness: 0.28 });
+    var goldMat = new THREE.MeshStandardMaterial({ color: 0xe8c56b, roughness: 0.25, metalness: 0.88 });
+    var darkIronMat = new THREE.MeshStandardMaterial({ color: 0x161a1c, roughness: 0.45, metalness: 0.75 });
+    var coachRoofMat = new THREE.MeshStandardMaterial({ color: 0xf8f6f0, roughness: 0.62 });
+
+    function makeBrandTexture() {
+        var c = document.createElement('canvas');
+        c.width = 512; c.height = 64;
+        var cx = c.getContext('2d');
+        cx.fillStyle = '#0d2b21';
+        cx.fillRect(0, 0, 512, 64);
+        cx.strokeStyle = '#e8c56b';
+        cx.lineWidth = 4;
+        cx.strokeRect(4, 4, 504, 56);
+        cx.fillStyle = '#f7e3a4';
+        cx.font = 'bold 28px Georgia, serif';
+        cx.textAlign = 'center';
+        cx.textBaseline = 'middle';
+        cx.fillText('DANDELION STAR', 256, 33);
+        return new THREE.CanvasTexture(c);
+    }
+    var brandPlateMat = new THREE.MeshStandardMaterial({ map: makeBrandTexture(), roughness: 0.32 });
+
+    var allWheels = [];
+    var locoMainRods = [];
+
+    function buildLuxuryCoach(length) {
+        var car = new THREE.Group();
+        var chassis = new THREE.Mesh(new THREE.BoxGeometry(length, 0.34, 1.55), darkIronMat);
+        chassis.position.y = 0.45;
+        car.add(chassis);
+
+        var couplerF = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
+        couplerF.position.set(length * 0.52, 0.48, 0);
+        car.add(couplerF);
+        var couplerB = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
+        couplerB.position.set(-length * 0.52, 0.48, 0);
+        car.add(couplerB);
+
+        var wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.52, 16);
+        wheelGeo.rotateX(Math.PI / 2);
+        var wOffsets = [-length * 0.34, -length * 0.20, length * 0.20, length * 0.34];
+        for (var w = 0; w < wOffsets.length; w++) {
+            var wh = new THREE.Mesh(wheelGeo, darkIronMat);
+            wh.position.set(wOffsets[w], 0.34, 0);
+            car.add(wh);
+            allWheels.push({ mesh: wh, r: 0.32 });
+        }
+
+        var body = new THREE.Mesh(new THREE.BoxGeometry(length * 0.96, 1.46, 1.62), emeraldMat);
+        body.position.y = 1.33;
+        body.castShadow = true;
+        car.add(body);
+
+        var stripe1 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.06, 1.66), goldMat);
+        stripe1.position.y = 1.15;
+        car.add(stripe1);
+        var stripe2 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.05, 1.66), goldMat);
+        stripe2.position.y = 1.06;
+        car.add(stripe2);
+
+        var plate = new THREE.Mesh(new THREE.BoxGeometry(length * 0.56, 0.28, 1.66), brandPlateMat);
+        plate.position.y = 0.86;
+        car.add(plate);
+
+        var winCount = 5;
+        var step = (length * 0.78) / winCount;
+        for (var i = 0; i < winCount; i++) {
+            var wx = -length * 0.31 + i * step;
+            var win = new THREE.Mesh(new THREE.BoxGeometry(step * 0.62, 0.56, 1.66), winGlowMat);
+            win.position.set(wx, 1.53, 0);
+            car.add(win);
+        }
+
+        var roof = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, length * 0.98, 16, 1, false, 0, Math.PI), coachRoofMat);
+        roof.rotation.z = Math.PI / 2;
+        roof.rotation.y = Math.PI / 2;
+        roof.scale.set(1, 0.42, 1);
+        roof.position.y = 2.05;
+        roof.castShadow = true;
+        car.add(roof);
+
+        return car;
+    }
+
+    function buildLocomotive() {
+        var loco = new THREE.Group();
+        var chassis = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.42, 1.55), darkIronMat);
+        chassis.position.y = 0.48;
+        loco.add(chassis);
+
+        var bigWheelGeo = new THREE.CylinderGeometry(0.52, 0.52, 1.52, 18);
+        bigWheelGeo.rotateX(Math.PI / 2);
+        for (var wx = -0.6; wx <= 1.2; wx += 0.9) {
+            var bw = new THREE.Mesh(bigWheelGeo, darkIronMat);
+            bw.position.set(wx, 0.52, 0);
+            loco.add(bw);
+            allWheels.push({ mesh: bw, r: 0.52 });
+        }
+
+        for (var side = -1; side <= 1; side += 2) {
+            var rod = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.09, 0.06), goldMat);
+            rod.position.set(0.3, 0.46, side * 0.82);
+            loco.add(rod);
+            locoMainRods.push({ mesh: rod, baseX: 0.3, baseY: 0.46 });
+        }
+
+        var cab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.65, 1.64), emeraldMat);
+        cab.position.set(-1.75, 1.48, 0);
+        cab.castShadow = true;
+        loco.add(cab);
+
+        var cabWin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 1.68), winGlowMat);
+        cabWin.position.set(-1.75, 1.72, 0);
+        loco.add(cabWin);
+
+        var cabRoof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 1.78), coachRoofMat);
+        cabRoof.position.set(-1.75, 2.38, 0);
+        loco.add(cabRoof);
+
+        var boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 3.3, 20), emeraldMat);
+        boiler.rotation.z = Math.PI / 2;
+        boiler.position.set(0.75, 1.42, 0);
+        boiler.castShadow = true;
+        loco.add(boiler);
+
+        for (var bx = -0.3; bx <= 1.7; bx += 1.0) {
+            var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 20), goldMat);
+            ring.rotation.z = Math.PI / 2;
+            ring.position.set(bx, 1.42, 0);
+            loco.add(ring);
+        }
+
+        var smokebox = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.95, 20), darkIronMat);
+        smokebox.rotation.z = Math.PI / 2;
+        smokebox.position.set(2.35, 1.42, 0);
+        loco.add(smokebox);
+
+        var stack = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.16, 0.88, 14), darkIronMat);
+        stack.position.set(2.35, 2.36, 0);
+        loco.add(stack);
+
+        var cowcatcher = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.1, 4), darkIronMat);
+        cowcatcher.rotation.z = -Math.PI / 2;
+        cowcatcher.rotation.y = Math.PI / 4;
+        cowcatcher.scale.set(0.65, 1, 1.1);
+        cowcatcher.position.set(3.05, 0.45, 0);
+        loco.add(cowcatcher);
+
+        var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), winGlowMat);
+        lamp.position.set(2.85, 1.95, 0);
+        loco.add(lamp);
+
+        var headLight = new THREE.SpotLight(0xffe6a3, 2.5, 30, Math.PI / 5, 0.5);
+        headLight.position.set(2.8, 1.95, 0);
+        headLight.target.position.set(14, 0.5, 0);
+        loco.add(headLight);
+        loco.add(headLight.target);
+
+        return loco;
+    }
+
+    var convoy = [
+        { mesh: buildLocomotive(),      offsetU: 0.000 },
+        { mesh: buildLuxuryCoach(3.8),  offsetU: -0.025 },
+        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.053 },
+        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.084 }
+    ];
+    for (var m = 0; m < convoy.length; m++) {
+        scene.add(convoy[m].mesh);
+    }
+
+    var smokeGeo = new THREE.SphereGeometry(0.26, 8, 8);
+    var smokeParticles = [];
+    var smokeTimer = 0;
+    var villageSmokeTimer = 0;
+
+    function spawnSmoke(pos, scaleFactor, maxLife) {
+        var mat = new THREE.MeshBasicMaterial({ color: 0xf0f5fb, transparent: true, opacity: 0.48 });
+        var sp = new THREE.Mesh(smokeGeo, mat);
+        sp.position.copy(pos);
+        sp.scale.setScalar(scaleFactor);
+        sp.userData = {
+            age: 0,
+            life: maxLife || 2.3,
+            baseScale: scaleFactor,
+            vx: -0.35 + Math.random() * 0.35,
+            vy: 1.35 + Math.random() * 0.45,
+            vz: (Math.random() - 0.5) * 0.35
+        };
+        scene.add(sp);
+        smokeParticles.push(sp);
+    }
+
+    var trainU = 0.0;
+    var wheelAngle = 0;
+    var lastTime = performance.now();
+
+    function animate(now) {
+        var dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        trainU += dt * 0.045;
+        if (trainU > 1.12) {
+            trainU = 0.0;
+        }
+
+        wheelAngle += dt * 7.5;
+        for (var w = 0; w < allWheels.length; w++) {
+            allWheels[w].mesh.rotation.z = -wheelAngle / allWheels[w].r;
+        }
+        for (var r = 0; r < locoMainRods.length; r++) {
+            var rod = locoMainRods[r];
+            rod.mesh.position.x = rod.baseX + Math.cos(wheelAngle) * 0.14;
+            rod.mesh.position.y = rod.baseY + Math.sin(wheelAngle) * 0.11;
+        }
+
+        for (var i = 0; i < convoy.length; i++) {
+            var u = trainU + convoy[i].offsetU;
+            if (u < 0 || u > 1) {
+                convoy[i].mesh.visible = false;
+                continue;
+            }
+            convoy[i].mesh.visible = true;
+            var pt = railCurve.getPointAt(u);
+            var tan = railCurve.getTangentAt(u).normalize();
+            convoy[i].mesh.position.copy(pt);
+            convoy[i].mesh.position.y += 0.16;
+
+            var target = pt.clone().add(tan);
+            target.y = convoy[i].mesh.position.y;
+            convoy[i].mesh.lookAt(target);
+            convoy[i].mesh.rotateY(-Math.PI / 2);
+        }
+
+        if (trainU > 0.01 && trainU < 0.99) {
+            smokeTimer += dt;
+            if (smokeTimer > 0.065) {
+                smokeTimer = 0;
+                var locoPos = convoy[0].mesh.position.clone();
+                locoPos.y += 2.68;
+                spawnSmoke(locoPos, 1.0, 2.2);
+            }
+        }
+
+        villageSmokeTimer += dt;
+        if (villageSmokeTimer > 0.35 && chaletChimneys.length > 0) {
+            villageSmokeTimer = 0;
+            var ch = chaletChimneys[Math.floor(Math.random() * chaletChimneys.length)];
+            spawnSmoke(ch, 0.55, 3.1);
+        }
+
+        for (var k = smokeParticles.length - 1; k >= 0; k--) {
+            var p = smokeParticles[k];
+            p.userData.age += dt;
+            if (p.userData.age >= p.userData.life) {
+                scene.remove(p);
+                smokeParticles.splice(k, 1);
+                continue;
+            }
+            var t = p.userData.age / p.userData.life;
+            p.position.x += p.userData.vx * dt;
+            p.position.y += p.userData.vy * dt;
+            p.position.z += p.userData.vz * dt;
+            p.scale.setScalar(p.userData.baseScale * (1 + t * 3.6));
+            p.material.opacity = 0.46 * (1 - t);
+        }
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+})();
+</script>
+{% endblock %}
 <style id="ds-hero-title-restore">
 
 {% block content %}
@@ -395,763 +1133,7 @@
 
     </div>
 
-<!-- ESCENA CINEMATOGRÁFICA ALPINA 3D (THREE.JS WEBGL) DANDELION STAR -->
-<style id="ds-alpine-layer-fix">
-    body, .main-content, main, .container-fluid, .welcome-wrapper, .hero-section {
-        background-color: transparent !important;
-    }
-    #ds3dAlpineWrapper {
-        position: fixed;
-        inset: 0;
-        z-index: -1 !important;
-        pointer-events: none;
-        overflow: hidden;
-        background: #0d1624;
-    }
-    nav, header, .navbar, .topbar, .sidebar, footer, .footer, main, .container, .container-fluid,
-    [class*="hero"], [class*="welcome"], [class*="title"], [class*="brand"] {
-        position: relative;
-        z-index: 5;
-    }
-</style>
-<div id="ds3dAlpineWrapper" aria-hidden="true">
-    <canvas id="ds3dAlpineCanvas" style="width:100%;height:100%;display:block;"></canvas>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-(function () {
-    var canvas = document.getElementById('ds3dAlpineCanvas');
-    if (!canvas || typeof THREE === 'undefined') return;
 
-    var oldCorridor = document.getElementById('dsTrainCorridor');
-    if (oldCorridor) oldCorridor.style.display = 'none';
-
-    // 1. RENDERIZADOR WEBGL 3D
-    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-
-    var scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x1f2d40, 0.0044);
-
-    var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 650);
-    camera.position.set(0, 17.5, 66);
-    camera.lookAt(0, 7.5, -16);
-
-    // 2. CIELO DE ATARDECER ALPINO VISIBLE EN LA PARTE SUPERIOR
-    function makeSkyTexture() {
-        var c = document.createElement('canvas');
-        c.width = 1024; c.height = 512;
-        var ctx = c.getContext('2d');
-        var g = ctx.createLinearGradient(0, 0, 0, 512);
-        g.addColorStop(0.00, '#0c1626');
-        g.addColorStop(0.28, '#1f3350');
-        g.addColorStop(0.46, '#62546c');
-        g.addColorStop(0.60, '#df8862');
-        g.addColorStop(0.72, '#f8c896');
-        g.addColorStop(0.86, '#cad6e4');
-        g.addColorStop(1.00, '#8ba0b8');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 1024, 512);
-
-        var sun = ctx.createRadialGradient(340, 320, 8, 340, 320, 290);
-        sun.addColorStop(0, 'rgba(255, 244, 212, 0.96)');
-        sun.addColorStop(0.4, 'rgba(244, 152, 98, 0.52)');
-        sun.addColorStop(1, 'rgba(31, 51, 80, 0)');
-        ctx.fillStyle = sun;
-        ctx.fillRect(0, 0, 1024, 512);
-        return new THREE.CanvasTexture(c);
-    }
-    scene.background = makeSkyTexture();
-
-    function makeWoodTexture() {
-        var c = document.createElement('canvas');
-        c.width = 256; c.height = 256;
-        var ctx = c.getContext('2d');
-        ctx.fillStyle = '#3b2113';
-        ctx.fillRect(0, 0, 256, 256);
-        for (var y = 0; y < 256; y += 16) {
-            ctx.fillStyle = (y % 32 === 0) ? '#2c170c' : '#4b2b1a';
-            ctx.fillRect(0, y, 256, 14);
-            ctx.fillStyle = '#180b05';
-            ctx.fillRect(0, y + 14, 256, 2);
-        }
-        var tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        return tex;
-    }
-
-    function makeStoneTexture() {
-        var c = document.createElement('canvas');
-        c.width = 256; c.height = 256;
-        var ctx = c.getContext('2d');
-        ctx.fillStyle = '#3b414a';
-        ctx.fillRect(0, 0, 256, 256);
-        for (var r = 0; r < 16; r++) {
-            var y = r * 16;
-            var offset = (r % 2) * 16;
-            for (var col = -1; col < 9; col++) {
-                var shade = 50 + ((r * 7 + col * 13) % 28);
-                ctx.fillStyle = 'rgb(' + shade + ',' + (shade + 4) + ',' + (shade + 10) + ')';
-                ctx.fillRect(col * 32 + offset + 1, y + 1, 30, 14);
-            }
-        }
-        var tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(3, 2);
-        return tex;
-    }
-
-    var woodTex = makeWoodTexture();
-    var stoneTex = makeStoneTexture();
-
-    // 3. ILUMINACIÓN ATMOSFÉRICA 3D
-    var hemiLight = new THREE.HemisphereLight(0xa3c1e6, 0x324359, 0.90);
-    scene.add(hemiLight);
-
-    var sunLight = new THREE.DirectionalLight(0xffcba0, 1.55);
-    sunLight.position.set(-48, 38, -82);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.camera.near = 10;
-    sunLight.shadow.camera.far = 230;
-    var d = 80;
-    sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d;
-    sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.bias = -0.0005;
-    scene.add(sunLight);
-
-    var rimLight = new THREE.DirectionalLight(0x7ca2d1, 0.48);
-    rimLight.position.set(45, 28, 52);
-    scene.add(rimLight);
-
-    // 4. TERRENO ALPINO 3D (DEJANDO VER EL CIELO DE ATARDECER ARRIBA Y SIN TAPAR LA CURVA DERECHA)
-    function hash2(x, z) {
-        var n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
-        return n - Math.floor(n);
-    }
-    function noise2(x, z) {
-        var ix = Math.floor(x), iz = Math.floor(z);
-        var fx = x - ix, fz = z - iz;
-        var ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
-        var a = hash2(ix, iz), b = hash2(ix + 1, iz);
-        var c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
-        return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
-    }
-    function fbm(x, z) {
-        var v = 0, amp = 0.5, freq = 1;
-        for (var i = 0; i < 4; i++) {
-            v += amp * noise2(x * freq, z * freq);
-            freq *= 2.05;
-            amp *= 0.5;
-        }
-        return v;
-    }
-
-    function terrainHeight(x, z) {
-        var detail = (fbm(x * 0.06, z * 0.06) - 0.5) * 3.0;
-        var ridgeDetail = Math.abs(fbm(x * 0.11 + 4.2, z * 0.11) - 0.5) * 4.5;
-
-        // Ladera suave en el centro-derecha para la villa alpina (sin subir tanto como para tapar la vía)
-        var villageSlope = Math.max(0, (x + 4) * 0.14) * Math.max(0, (-z + 12) * 0.014);
-
-        // Cordilleras lejanas más bajas al centro para mostrar el cielo del atardecer
-        var backMountains = 0;
-        if (z < -42) {
-            var distBack = -z - 42;
-            var valleyV = 0.30 + 0.55 * Math.min(1.3, Math.abs(x + 8) * 0.022);
-            backMountains = Math.pow(distBack, 1.24) * 0.24 * valleyV + ridgeDetail * (distBack * 0.028);
-        }
-
-        // Flancos montañosos laterales moderados
-        var leftMountain = (x < -30 && z < 18) ? Math.pow((-x - 30), 1.18) * 0.28 + ridgeDetail * 0.3 : 0;
-        var rightMountain = (x > 34 && z < 10) ? Math.pow((x - 34), 1.18) * 0.28 + ridgeDetail * 0.3 : 0;
-
-        var frontBank = (z > 24) ? (z - 24) * 0.06 : 0;
-        return villageSlope + backMountains + leftMountain + rightMountain + detail + frontBank - 2.6;
-    }
-
-    var terrainGeo = new THREE.PlaneGeometry(300, 240, 190, 150);
-    terrainGeo.rotateX(-Math.PI / 2);
-    var posAttr = terrainGeo.attributes.position;
-    var colors = [];
-    for (var i = 0; i < posAttr.count; i++) {
-        var vx = posAttr.getX(i);
-        var vz = posAttr.getZ(i) - 40;
-        posAttr.setZ(i, vz);
-        var vy = terrainHeight(vx, vz);
-        posAttr.setY(i, vy);
-
-        var rockMask = fbm(vx * 0.15, vz * 0.15);
-        if (vy > 14 && rockMask > 0.43) {
-            colors.push(0.18, 0.22, 0.29);
-        } else if (vy > 9) {
-            colors.push(0.88, 0.92, 0.97);
-        } else {
-            colors.push(0.79, 0.86, 0.94);
-        }
-    }
-    terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    terrainGeo.computeVertexNormals();
-
-    var terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
-        vertexColors: true, roughness: 0.86, metalness: 0.02
-    }));
-    terrainMesh.receiveShadow = true;
-    scene.add(terrainMesh);
-
-    // 5. CHALETS DE LA VILLA ALPINA EN EL VALLE CENTRAL-DERECHO
-    var woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
-    var darkTimberMat = new THREE.MeshStandardMaterial({ color: 0x24130a, roughness: 0.88 });
-    var roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xf7fafe, roughness: 0.66 });
-    var winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffcc6e });
-    var chaletChimneys = [];
-
-    function createDetailedChalet(x, z, scale) {
-        var g = new THREE.Group();
-        var y = terrainHeight(x, z);
-        g.position.set(x, y - 0.35, z);
-        g.scale.setScalar(scale);
-        g.rotation.y = -0.25 + Math.sin(x * 0.7) * 0.25;
-
-        var base = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.7, 4.0), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9 }));
-        base.position.y = 0.35;
-        g.add(base);
-
-        var body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.6, 3.8), woodMat);
-        body.position.y = 1.9;
-        body.castShadow = true;
-        body.receiveShadow = true;
-        g.add(body);
-
-        var balcony = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.16, 0.75), darkTimberMat);
-        balcony.position.set(0, 1.75, 2.15);
-        g.add(balcony);
-
-        var roofShape = new THREE.Shape();
-        roofShape.moveTo(-2.95, 0);
-        roofShape.lineTo(0, 1.95);
-        roofShape.lineTo(2.95, 0);
-        roofShape.lineTo(2.75, -0.25);
-        roofShape.lineTo(0, 1.55);
-        roofShape.lineTo(-2.75, -0.25);
-        roofShape.closePath();
-
-        var roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 4.4, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 });
-        roofGeo.translate(0, 0, -2.2);
-        var roofMesh = new THREE.Mesh(roofGeo, roofSnowMat);
-        roofMesh.position.y = 3.15;
-        roofMesh.castShadow = true;
-        g.add(roofMesh);
-
-        var gableShape = new THREE.Shape();
-        gableShape.moveTo(-2.4, 0);
-        gableShape.lineTo(0, 1.65);
-        gableShape.lineTo(2.4, 0);
-        gableShape.closePath();
-        var gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 3.76, bevelEnabled: false });
-        gableGeo.translate(0, 0, -1.88);
-        var gableMesh = new THREE.Mesh(gableGeo, woodMat);
-        gableMesh.position.y = 3.15;
-        g.add(gableMesh);
-
-        var chim = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.35, 0.55), new THREE.MeshStandardMaterial({ map: stoneTex }));
-        chim.position.set(1.25, 4.45, 0.3);
-        g.add(chim);
-        chaletChimneys.push(new THREE.Vector3(x + 1.1 * scale, y + 4.9 * scale, z));
-
-        var winRows = [1.25, 2.45];
-        for (var r = 0; r < winRows.length; r++) {
-            for (var wx = -1.45; wx <= 1.45; wx += 1.45) {
-                var frame = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.08), darkTimberMat);
-                frame.position.set(wx, winRows[r], 1.91);
-                g.add(frame);
-                var glass = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.56), winGlowMat);
-                glass.position.set(wx, winRows[r], 1.96);
-                g.add(glass);
-            }
-        }
-
-        var pLight = new THREE.PointLight(0xffa63b, 1.35 * scale, 15 * scale);
-        pLight.position.set(0, 1.8, 3.0);
-        g.add(pLight);
-
-        scene.add(g);
-    }
-
-    var chalets = [
-        [-4, -10, 1.05], [5,  -12, 1.00], [13, -15, 0.94],
-        [-1, -20, 0.90], [8,  -22, 0.86], [16, -24, 0.82],
-        [4,  -30, 0.78], [13, -32, 0.75], [21, -34, 0.72],
-        [10, -40, 0.68], [19, -42, 0.65]
-    ];
-    for (var c = 0; c < chalets.length; c++) {
-        createDetailedChalet(chalets[c][0], chalets[c][1], chalets[c][2]);
-    }
-
-    // 6. BOSQUE DE ABETOS ALPINOS NEVADOS
-    var trunkMat = new THREE.MeshStandardMaterial({ color: 0x21130b, roughness: 0.92 });
-    var foliageMat = new THREE.MeshStandardMaterial({ color: 0x112624, roughness: 0.88 });
-
-    function createRealisticPine(x, z, scale) {
-        var g = new THREE.Group();
-        var y = terrainHeight(x, z);
-        g.position.set(x, y - 0.25, z);
-        g.scale.setScalar(scale);
-
-        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.30, 1.8, 7), trunkMat);
-        trunk.position.y = 0.9;
-        g.add(trunk);
-
-        for (var tier = 0; tier < 5; tier++) {
-            var r = 1.85 - tier * 0.31;
-            var h = 1.85 - tier * 0.18;
-            var py = 1.65 + tier * 0.95;
-            var cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), foliageMat);
-            cone.position.y = py;
-            cone.rotation.y = tier * 0.65;
-            cone.castShadow = true;
-            g.add(cone);
-
-            var snowCap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.94, h * 0.46, 9), roofSnowMat);
-            snowCap.position.y = py + h * 0.26;
-            snowCap.rotation.y = tier * 0.65;
-            g.add(snowCap);
-        }
-        scene.add(g);
-    }
-
-    var pineCoords = [
-        [-18, 2,  1.22], [-13, 5,  1.35], [-8,  3,  1.18], [-15, -3, 1.12],
-        [-10, -2, 1.08], [-3,  6,  1.02],
-        [-34, -18, 1.35], [-30, -8, 1.25], [-36, 4, 1.50], [-34, 16, 1.60],
-        [-38, 28, 1.80], [-28, 34, 1.45], [-20, 38, 1.30],
-        [36,  -12, 1.35], [38, -22, 1.45], [40, 6, 1.50],
-        [42,  18, 1.70], [36, 28, 1.45], [-24, -26, 1.25], [-14, -34, 1.15]
-    ];
-    for (var p = 0; p < pineCoords.length; p++) {
-        createRealisticPine(pineCoords[p][0], pineCoords[p][1], pineCoords[p][2]);
-    }
-
-    // 7. VÍA FÉRREA CURVA EN "S" ELEVADA SOBRE LA NIEVE + DOS TÚNELES EN LOS EXTREMOS SUPERIORES
-    var rawTrackPoints = [
-        new THREE.Vector3(-14, 0, -25), // Inicio dentro del Túnel 1 en la montaña izquierda
-        new THREE.Vector3(-24, 0, -13), // Sale del túnel hacia la herradura izquierda
-        new THREE.Vector3(-28, 0, 2),   // Curva cerrada izquierda rodeando los abetos
-        new THREE.Vector3(-18, 0, 12),  // Borde inferior de la herradura
-        new THREE.Vector3(2,   0, 10),  // Pasa por delante de la villa
-        new THREE.Vector3(10,  0, 2),   // Sube hacia el hombro derecho
-        new THREE.Vector3(18,  0, -8),  // Entrada al viaducto / Túnel 2 derecho
-        new THREE.Vector3(29,  0, -2),  // Curva derecha siempre visible sobre la nieve
-        new THREE.Vector3(31,  0, 10),  // Descenso desde la curva derecha
-        new THREE.Vector3(16,  0, 21),  // Diagonal hacia el primer plano
-        new THREE.Vector3(-10, 0, 26),  // Rieles principales en primer plano
-        new THREE.Vector3(-44, 0, 28)   // Salida por la izquierda en primer plano
-    ];
-
-    // Garantizar que cada punto de la vía quede SIEMPRE por encima de la nieve (jamás enterrado)
-    var trackPoints = rawTrackPoints.map(function (pt, idx) {
-        var baseElevation = 3.8 - (idx / (rawTrackPoints.length - 1)) * 3.2;
-        var minGround = terrainHeight(pt.x, pt.z) + 0.85;
-        return new THREE.Vector3(pt.x, Math.max(baseElevation, minGround), pt.z);
-    });
-    var railCurve = new THREE.CatmullRomCurve3(trackPoints);
-
-    var viaductMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.88 });
-
-    // Función para construir bocas de túnel de piedra con arco oscuro y montículo nevado
-    function createStoneTunnel(uPos, reverseDir) {
-        var pos = railCurve.getPointAt(uPos);
-        var tan = railCurve.getTangentAt(uPos).normalize();
-        if (reverseDir) tan.negate();
-        var angleY = Math.atan2(tan.x, tan.z);
-
-        var tGroup = new THREE.Group();
-        tGroup.position.copy(pos);
-        tGroup.rotation.y = angleY;
-
-        // Portal frontal de piedra
-        var portalWall = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.4, 2.2), viaductMat);
-        portalWall.position.set(0, 2.0, 0);
-        portalWall.castShadow = true;
-        tGroup.add(portalWall);
-
-        // Cornisa superior del túnel con nieve
-        var cornice = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.45, 2.5), roofSnowMat);
-        cornice.position.set(0, 4.3, 0);
-        tGroup.add(cornice);
-
-        // Boca oscura interior del túnel
-        var hole = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 2.4, 16), new THREE.MeshBasicMaterial({ color: 0x05070a }));
-        hole.rotation.x = Math.PI / 2;
-        hole.position.set(0, 1.45, 0.05);
-        tGroup.add(hole);
-
-        // Montículo rocoso-nevado que abraza el túnel para integrarlo a la montaña
-        var mound = new THREE.Mesh(new THREE.ConeGeometry(6.8, 7.2, 8), roofSnowMat);
-        mound.position.set(0, 3.1, -2.4);
-        mound.scale.set(1.2, 1.0, 1.1);
-        tGroup.add(mound);
-
-        scene.add(tGroup);
-    }
-
-    // Túnel 1 al inicio (izquierda detrás de la villa) y Túnel 2 en la entrada del giro derecho
-    createStoneTunnel(0.015, false);
-    createStoneTunnel(0.555, true);
-
-    // Terraplén / Viaducto de piedra continuo bajo todas las vías
-    var ballastGeo = new THREE.TubeGeometry(railCurve, 240, 1.48, 8, false);
-    ballastGeo.scale(1, 0.36, 1);
-    var ballastMesh = new THREE.Mesh(ballastGeo, viaductMat);
-    ballastMesh.position.y = -0.32;
-    ballastMesh.receiveShadow = true;
-    scene.add(ballastMesh);
-
-    // Pilares del viaducto de piedra y barandilla metálica en las curvas elevadas
-    var railPostMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, metalness: 0.7, roughness: 0.4 });
-    for (var vp = 0.04; vp <= 0.80; vp += 0.034) {
-        if (vp > 0.34 && vp < 0.50) continue;
-        var vPos = railCurve.getPointAt(vp);
-        var vTan = railCurve.getTangentAt(vp).normalize();
-        var vNorm = new THREE.Vector3(-vTan.z, 0, vTan.x).normalize();
-        var angleY = Math.atan2(-vTan.z, vTan.x);
-
-        var groundY = terrainHeight(vPos.x, vPos.z);
-        var pillarH = Math.max(1.8, vPos.y - groundY + 1.8);
-        var pillar = new THREE.Mesh(new THREE.BoxGeometry(1.35, pillarH, 2.35), viaductMat);
-        pillar.position.set(vPos.x, vPos.y - pillarH / 2 - 0.25, vPos.z);
-        pillar.rotation.y = angleY;
-        pillar.castShadow = true;
-        scene.add(pillar);
-
-        for (var side = -1; side <= 1; side += 2) {
-            var post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6), railPostMat);
-            post.position.copy(vPos).addScaledVector(vNorm, side * 1.15);
-            post.position.y += 0.32;
-            scene.add(post);
-        }
-    }
-
-    // Durmientes y rieles de acero 3D siempre visibles sobre el balasto
-    var sleeperMat = new THREE.MeshStandardMaterial({ color: 0x261811, roughness: 0.92 });
-    var steelMat = new THREE.MeshStandardMaterial({ color: 0xd4dde6, metalness: 0.88, roughness: 0.22 });
-    var sleeperGeo = new THREE.BoxGeometry(0.30, 0.14, 2.35);
-    var railPieceGeo = new THREE.BoxGeometry(0.68, 0.15, 0.11);
-
-    var numSleepers = 360;
-    for (var s = 0; s <= numSleepers; s++) {
-        var u = s / numSleepers;
-        var pt = railCurve.getPointAt(u);
-        var tan = railCurve.getTangentAt(u).normalize();
-        var angleY = Math.atan2(-tan.z, tan.x);
-
-        var sl = new THREE.Mesh(sleeperGeo, sleeperMat);
-        sl.position.copy(pt);
-        sl.rotation.y = angleY;
-        sl.receiveShadow = true;
-        scene.add(sl);
-
-        var normal = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
-        for (var side = -1; side <= 1; side += 2) {
-            var rSeg = new THREE.Mesh(railPieceGeo, steelMat);
-            rSeg.position.copy(pt).addScaledVector(normal, side * 0.62);
-            rSeg.position.y += 0.12;
-            rSeg.rotation.y = angleY;
-            scene.add(rSeg);
-        }
-    }
-
-    // 8. TREN DE LUJO DANDELION STAR EN 3D ARTICULADO SOBRE LA CURVA
-    var emeraldMat = new THREE.MeshStandardMaterial({ color: 0x11382b, roughness: 0.32, metalness: 0.28 });
-    var goldMat = new THREE.MeshStandardMaterial({ color: 0xe8c56b, roughness: 0.25, metalness: 0.88 });
-    var darkIronMat = new THREE.MeshStandardMaterial({ color: 0x161a1c, roughness: 0.45, metalness: 0.75 });
-    var coachRoofMat = new THREE.MeshStandardMaterial({ color: 0xf8f6f0, roughness: 0.62 });
-
-    function makeBrandTexture() {
-        var c = document.createElement('canvas');
-        c.width = 512; c.height = 64;
-        var cx = c.getContext('2d');
-        cx.fillStyle = '#0d2b21';
-        cx.fillRect(0, 0, 512, 64);
-        cx.strokeStyle = '#e8c56b';
-        cx.lineWidth = 4;
-        cx.strokeRect(4, 4, 504, 56);
-        cx.fillStyle = '#f7e3a4';
-        cx.font = 'bold 28px Georgia, serif';
-        cx.textAlign = 'center';
-        cx.textBaseline = 'middle';
-        cx.fillText('DANDELION STAR', 256, 33);
-        return new THREE.CanvasTexture(c);
-    }
-    var brandPlateMat = new THREE.MeshStandardMaterial({ map: makeBrandTexture(), roughness: 0.32 });
-
-    var allWheels = [];
-    var locoMainRods = [];
-
-    function buildLuxuryCoach(length) {
-        var car = new THREE.Group();
-        var chassis = new THREE.Mesh(new THREE.BoxGeometry(length, 0.34, 1.55), darkIronMat);
-        chassis.position.y = 0.45;
-        car.add(chassis);
-
-        var couplerF = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
-        couplerF.position.set(length * 0.52, 0.48, 0);
-        car.add(couplerF);
-        var couplerB = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
-        couplerB.position.set(-length * 0.52, 0.48, 0);
-        car.add(couplerB);
-
-        var wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.52, 16);
-        wheelGeo.rotateX(Math.PI / 2);
-        var wOffsets = [-length * 0.34, -length * 0.20, length * 0.20, length * 0.34];
-        for (var w = 0; w < wOffsets.length; w++) {
-            var wh = new THREE.Mesh(wheelGeo, darkIronMat);
-            wh.position.set(wOffsets[w], 0.34, 0);
-            car.add(wh);
-            allWheels.push({ mesh: wh, r: 0.32 });
-        }
-
-        var body = new THREE.Mesh(new THREE.BoxGeometry(length * 0.96, 1.46, 1.62), emeraldMat);
-        body.position.y = 1.33;
-        body.castShadow = true;
-        car.add(body);
-
-        var stripe1 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.06, 1.66), goldMat);
-        stripe1.position.y = 1.15;
-        car.add(stripe1);
-        var stripe2 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.05, 1.66), goldMat);
-        stripe2.position.y = 1.06;
-        car.add(stripe2);
-
-        var plate = new THREE.Mesh(new THREE.BoxGeometry(length * 0.56, 0.28, 1.66), brandPlateMat);
-        plate.position.y = 0.86;
-        car.add(plate);
-
-        var winCount = 5;
-        var step = (length * 0.78) / winCount;
-        for (var i = 0; i < winCount; i++) {
-            var wx = -length * 0.31 + i * step;
-            var win = new THREE.Mesh(new THREE.BoxGeometry(step * 0.62, 0.56, 1.66), winGlowMat);
-            win.position.set(wx, 1.53, 0);
-            car.add(win);
-        }
-
-        var roof = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, length * 0.98, 16, 1, false, 0, Math.PI), coachRoofMat);
-        roof.rotation.z = Math.PI / 2;
-        roof.rotation.y = Math.PI / 2;
-        roof.scale.set(1, 0.42, 1);
-        roof.position.y = 2.05;
-        roof.castShadow = true;
-        car.add(roof);
-
-        return car;
-    }
-
-    function buildLocomotive() {
-        var loco = new THREE.Group();
-        var chassis = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.42, 1.55), darkIronMat);
-        chassis.position.y = 0.48;
-        loco.add(chassis);
-
-        var bigWheelGeo = new THREE.CylinderGeometry(0.52, 0.52, 1.52, 18);
-        bigWheelGeo.rotateX(Math.PI / 2);
-        for (var wx = -0.6; wx <= 1.2; wx += 0.9) {
-            var bw = new THREE.Mesh(bigWheelGeo, darkIronMat);
-            bw.position.set(wx, 0.52, 0);
-            loco.add(bw);
-            allWheels.push({ mesh: bw, r: 0.52 });
-        }
-
-        for (var side = -1; side <= 1; side += 2) {
-            var rod = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.09, 0.06), goldMat);
-            rod.position.set(0.3, 0.46, side * 0.82);
-            loco.add(rod);
-            locoMainRods.push({ mesh: rod, baseX: 0.3, baseY: 0.46 });
-        }
-
-        var cab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.65, 1.64), emeraldMat);
-        cab.position.set(-1.75, 1.48, 0);
-        cab.castShadow = true;
-        loco.add(cab);
-
-        var cabWin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 1.68), winGlowMat);
-        cabWin.position.set(-1.75, 1.72, 0);
-        loco.add(cabWin);
-
-        var cabRoof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 1.78), coachRoofMat);
-        cabRoof.position.set(-1.75, 2.38, 0);
-        loco.add(cabRoof);
-
-        var boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 3.3, 20), emeraldMat);
-        boiler.rotation.z = Math.PI / 2;
-        boiler.position.set(0.75, 1.42, 0);
-        boiler.castShadow = true;
-        loco.add(boiler);
-
-        for (var bx = -0.3; bx <= 1.7; bx += 1.0) {
-            var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 20), goldMat);
-            ring.rotation.z = Math.PI / 2;
-            ring.position.set(bx, 1.42, 0);
-            loco.add(ring);
-        }
-
-        var smokebox = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.95, 20), darkIronMat);
-        smokebox.rotation.z = Math.PI / 2;
-        smokebox.position.set(2.35, 1.42, 0);
-        loco.add(smokebox);
-
-        var stack = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.16, 0.88, 14), darkIronMat);
-        stack.position.set(2.35, 2.36, 0);
-        loco.add(stack);
-
-        var cowcatcher = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.1, 4), darkIronMat);
-        cowcatcher.rotation.z = -Math.PI / 2;
-        cowcatcher.rotation.y = Math.PI / 4;
-        cowcatcher.scale.set(0.65, 1, 1.1);
-        cowcatcher.position.set(3.05, 0.45, 0);
-        loco.add(cowcatcher);
-
-        var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), winGlowMat);
-        lamp.position.set(2.85, 1.95, 0);
-        loco.add(lamp);
-
-        var headLight = new THREE.SpotLight(0xffe6a3, 2.5, 30, Math.PI / 5, 0.5);
-        headLight.position.set(2.8, 1.95, 0);
-        headLight.target.position.set(14, 0.5, 0);
-        loco.add(headLight);
-        loco.add(headLight.target);
-
-        return loco;
-    }
-
-    var convoy = [
-        { mesh: buildLocomotive(),      offsetU: 0.000 },
-        { mesh: buildLuxuryCoach(3.8),  offsetU: -0.025 },
-        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.053 },
-        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.084 }
-    ];
-    for (var m = 0; m < convoy.length; m++) {
-        scene.add(convoy[m].mesh);
-    }
-
-    // 9. HUMO VOLUMÉTRICO 3D PARA LA LOCOMOTORA Y LAS CHIMENEAS DE LA VILLA
-    var smokeGeo = new THREE.SphereGeometry(0.26, 8, 8);
-    var smokeParticles = [];
-    var smokeTimer = 0;
-    var villageSmokeTimer = 0;
-
-    function spawnSmoke(pos, scaleFactor, maxLife) {
-        var mat = new THREE.MeshBasicMaterial({ color: 0xf0f5fb, transparent: true, opacity: 0.48 });
-        var sp = new THREE.Mesh(smokeGeo, mat);
-        sp.position.copy(pos);
-        sp.scale.setScalar(scaleFactor);
-        sp.userData = {
-            age: 0,
-            life: maxLife || 2.3,
-            baseScale: scaleFactor,
-            vx: -0.35 + Math.random() * 0.35,
-            vy: 1.35 + Math.random() * 0.45,
-            vz: (Math.random() - 0.5) * 0.35
-        };
-        scene.add(sp);
-        smokeParticles.push(sp);
-    }
-
-    // 10. ANIMACIÓN FLUIDA DEL TREN, RUEDAS, BIELAS Y HUMO EN 3D
-    var trainU = 0.0;
-    var wheelAngle = 0;
-    var lastTime = performance.now();
-
-    function animate(now) {
-        var dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-
-        trainU += dt * 0.045;
-        if (trainU > 1.12) {
-            trainU = 0.0;
-        }
-
-        wheelAngle += dt * 7.5;
-        for (var w = 0; w < allWheels.length; w++) {
-            allWheels[w].mesh.rotation.z = -wheelAngle / allWheels[w].r;
-        }
-        for (var r = 0; r < locoMainRods.length; r++) {
-            var rod = locoMainRods[r];
-            rod.mesh.position.x = rod.baseX + Math.cos(wheelAngle) * 0.14;
-            rod.mesh.position.y = rod.baseY + Math.sin(wheelAngle) * 0.11;
-        }
-
-        for (var i = 0; i < convoy.length; i++) {
-            var u = trainU + convoy[i].offsetU;
-            if (u < 0 || u > 1) {
-                convoy[i].mesh.visible = false;
-                continue;
-            }
-            convoy[i].mesh.visible = true;
-            var pt = railCurve.getPointAt(u);
-            var tan = railCurve.getTangentAt(u).normalize();
-            convoy[i].mesh.position.copy(pt);
-            convoy[i].mesh.position.y += 0.16;
-
-            var target = pt.clone().add(tan);
-            target.y = convoy[i].mesh.position.y;
-            convoy[i].mesh.lookAt(target);
-            convoy[i].mesh.rotateY(-Math.PI / 2);
-        }
-
-        if (trainU > 0.01 && trainU < 0.99) {
-            smokeTimer += dt;
-            if (smokeTimer > 0.065) {
-                smokeTimer = 0;
-                var locoPos = convoy[0].mesh.position.clone();
-                locoPos.y += 2.68;
-                spawnSmoke(locoPos, 1.0, 2.2);
-            }
-        }
-
-        villageSmokeTimer += dt;
-        if (villageSmokeTimer > 0.35 && chaletChimneys.length > 0) {
-            villageSmokeTimer = 0;
-            var ch = chaletChimneys[Math.floor(Math.random() * chaletChimneys.length)];
-            spawnSmoke(ch, 0.55, 3.1);
-        }
-
-        for (var k = smokeParticles.length - 1; k >= 0; k--) {
-            var p = smokeParticles[k];
-            p.userData.age += dt;
-            if (p.userData.age >= p.userData.life) {
-                scene.remove(p);
-                smokeParticles.splice(k, 1);
-                continue;
-            }
-            var t = p.userData.age / p.userData.life;
-            p.position.x += p.userData.vx * dt;
-            p.position.y += p.userData.vy * dt;
-            p.position.z += p.userData.vz * dt;
-            p.scale.setScalar(p.userData.baseScale * (1 + t * 3.6));
-            p.material.opacity = 0.46 * (1 - t);
-        }
-
-        renderer.render(scene, camera);
-        requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
-
-    window.addEventListener('resize', function () {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-})();
-</script>
 <script>
 (function () {
     var canvas = document.getElementById('ds3dAlpineCanvas');
@@ -1755,6 +1737,744 @@
     }
 
     // 10. ANIMACIÓN FLUIDA DEL TREN, RUEDAS, BIELAS Y HUMO EN 3D
+    var trainU = 0.0;
+    var wheelAngle = 0;
+    var lastTime = performance.now();
+
+    function animate(now) {
+        var dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        trainU += dt * 0.045;
+        if (trainU > 1.12) {
+            trainU = 0.0;
+        }
+
+        wheelAngle += dt * 7.5;
+        for (var w = 0; w < allWheels.length; w++) {
+            allWheels[w].mesh.rotation.z = -wheelAngle / allWheels[w].r;
+        }
+        for (var r = 0; r < locoMainRods.length; r++) {
+            var rod = locoMainRods[r];
+            rod.mesh.position.x = rod.baseX + Math.cos(wheelAngle) * 0.14;
+            rod.mesh.position.y = rod.baseY + Math.sin(wheelAngle) * 0.11;
+        }
+
+        for (var i = 0; i < convoy.length; i++) {
+            var u = trainU + convoy[i].offsetU;
+            if (u < 0 || u > 1) {
+                convoy[i].mesh.visible = false;
+                continue;
+            }
+            convoy[i].mesh.visible = true;
+            var pt = railCurve.getPointAt(u);
+            var tan = railCurve.getTangentAt(u).normalize();
+            convoy[i].mesh.position.copy(pt);
+            convoy[i].mesh.position.y += 0.16;
+
+            var target = pt.clone().add(tan);
+            target.y = convoy[i].mesh.position.y;
+            convoy[i].mesh.lookAt(target);
+            convoy[i].mesh.rotateY(-Math.PI / 2);
+        }
+
+        if (trainU > 0.01 && trainU < 0.99) {
+            smokeTimer += dt;
+            if (smokeTimer > 0.065) {
+                smokeTimer = 0;
+                var locoPos = convoy[0].mesh.position.clone();
+                locoPos.y += 2.68;
+                spawnSmoke(locoPos, 1.0, 2.2);
+            }
+        }
+
+        villageSmokeTimer += dt;
+        if (villageSmokeTimer > 0.35 && chaletChimneys.length > 0) {
+            villageSmokeTimer = 0;
+            var ch = chaletChimneys[Math.floor(Math.random() * chaletChimneys.length)];
+            spawnSmoke(ch, 0.55, 3.1);
+        }
+
+        for (var k = smokeParticles.length - 1; k >= 0; k--) {
+            var p = smokeParticles[k];
+            p.userData.age += dt;
+            if (p.userData.age >= p.userData.life) {
+                scene.remove(p);
+                smokeParticles.splice(k, 1);
+                continue;
+            }
+            var t = p.userData.age / p.userData.life;
+            p.position.x += p.userData.vx * dt;
+            p.position.y += p.userData.vy * dt;
+            p.position.z += p.userData.vz * dt;
+            p.scale.setScalar(p.userData.baseScale * (1 + t * 3.6));
+            p.material.opacity = 0.46 * (1 - t);
+        }
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+})();
+</script>
+<!-- ESCENA CINEMATOGRÁFICA ALPINA 3D (THREE.JS WEBGL) DANDELION STAR -->
+<style id="ds-alpine-layer-fix">
+    body, .main-content, main, .container-fluid, .welcome-wrapper, .hero-section {
+        background-color: transparent !important;
+    }
+    #ds3dAlpineWrapper {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        background: #0d1624;
+    }
+    /* Asegura que el contenido central quede sobre el 3D sin tapar navbar, dropdowns ni modales (z-index 1030+) */
+    .welcome-wrapper, .hero-section, main > .container, main > .container-fluid {
+        position: relative;
+        z-index: 1;
+    }
+</style>
+<div id="ds3dAlpineWrapper" aria-hidden="true">
+    <canvas id="ds3dAlpineCanvas" style="width:100%;height:100%;display:block;"></canvas>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+    var canvas = document.getElementById('ds3dAlpineCanvas');
+    if (!canvas || typeof THREE === 'undefined') return;
+
+    var oldCorridor = document.getElementById('dsTrainCorridor');
+    if (oldCorridor) oldCorridor.style.display = 'none';
+
+    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    var scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x1f2d40, 0.0042);
+
+    var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 650);
+    camera.position.set(0, 18.0, 67);
+    camera.lookAt(0, 7.0, -16);
+
+    // Cielo de atardecer alpino visible detrás del título superior
+    function makeSkyTexture() {
+        var c = document.createElement('canvas');
+        c.width = 1024; c.height = 512;
+        var ctx = c.getContext('2d');
+        var g = ctx.createLinearGradient(0, 0, 0, 512);
+        g.addColorStop(0.00, '#0c1626');
+        g.addColorStop(0.28, '#1f3350');
+        g.addColorStop(0.46, '#62546c');
+        g.addColorStop(0.60, '#df8862');
+        g.addColorStop(0.72, '#f8c896');
+        g.addColorStop(0.86, '#cad6e4');
+        g.addColorStop(1.00, '#8ba0b8');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 1024, 512);
+
+        var sun = ctx.createRadialGradient(340, 315, 8, 340, 315, 290);
+        sun.addColorStop(0, 'rgba(255, 244, 212, 0.96)');
+        sun.addColorStop(0.4, 'rgba(244, 152, 98, 0.52)');
+        sun.addColorStop(1, 'rgba(31, 51, 80, 0)');
+        ctx.fillStyle = sun;
+        ctx.fillRect(0, 0, 1024, 512);
+        return new THREE.CanvasTexture(c);
+    }
+    scene.background = makeSkyTexture();
+
+    function makeWoodTexture() {
+        var c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#3b2113';
+        ctx.fillRect(0, 0, 256, 256);
+        for (var y = 0; y < 256; y += 16) {
+            ctx.fillStyle = (y % 32 === 0) ? '#2c170c' : '#4b2b1a';
+            ctx.fillRect(0, y, 256, 14);
+            ctx.fillStyle = '#180b05';
+            ctx.fillRect(0, y + 14, 256, 2);
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+    }
+
+    function makeStoneTexture() {
+        var c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#3b414a';
+        ctx.fillRect(0, 0, 256, 256);
+        for (var r = 0; r < 16; r++) {
+            var y = r * 16;
+            var offset = (r % 2) * 16;
+            for (var col = -1; col < 9; col++) {
+                var shade = 50 + ((r * 7 + col * 13) % 28);
+                ctx.fillStyle = 'rgb(' + shade + ',' + (shade + 4) + ',' + (shade + 10) + ')';
+                ctx.fillRect(col * 32 + offset + 1, y + 1, 30, 14);
+            }
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 2);
+        return tex;
+    }
+
+    var woodTex = makeWoodTexture();
+    var stoneTex = makeStoneTexture();
+
+    var hemiLight = new THREE.HemisphereLight(0xa3c1e6, 0x324359, 0.90);
+    scene.add(hemiLight);
+
+    var sunLight = new THREE.DirectionalLight(0xffcba0, 1.55);
+    sunLight.position.set(-48, 38, -82);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 230;
+    var d = 80;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    var rimLight = new THREE.DirectionalLight(0x7ca2d1, 0.48);
+    rimLight.position.set(45, 28, 52);
+    scene.add(rimLight);
+
+    function hash2(x, z) {
+        var n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+        return n - Math.floor(n);
+    }
+    function noise2(x, z) {
+        var ix = Math.floor(x), iz = Math.floor(z);
+        var fx = x - ix, fz = z - iz;
+        var ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+        var a = hash2(ix, iz), b = hash2(ix + 1, iz);
+        var c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
+        return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+    }
+    function fbm(x, z) {
+        var v = 0, amp = 0.5, freq = 1;
+        for (var i = 0; i < 4; i++) {
+            v += amp * noise2(x * freq, z * freq);
+            freq *= 2.05;
+            amp *= 0.5;
+        }
+        return v;
+    }
+
+    function terrainHeight(x, z) {
+        var detail = (fbm(x * 0.06, z * 0.06) - 0.5) * 2.8;
+        var ridgeDetail = Math.abs(fbm(x * 0.11 + 4.2, z * 0.11) - 0.5) * 4.2;
+
+        var villageSlope = Math.max(0, (x + 4) * 0.13) * Math.max(0, (-z + 12) * 0.013);
+
+        var backMountains = 0;
+        if (z < -42) {
+            var distBack = -z - 42;
+            var valleyV = 0.28 + 0.52 * Math.min(1.3, Math.abs(x + 8) * 0.022);
+            backMountains = Math.pow(distBack, 1.22) * 0.22 * valleyV + ridgeDetail * (distBack * 0.025);
+        }
+
+        var leftMountain = (x < -30 && z < 18) ? Math.pow((-x - 30), 1.18) * 0.28 + ridgeDetail * 0.3 : 0;
+        var rightMountain = (x > 34 && z < 10) ? Math.pow((x - 34), 1.18) * 0.28 + ridgeDetail * 0.3 : 0;
+
+        var frontBank = (z > 24) ? (z - 24) * 0.06 : 0;
+        return villageSlope + backMountains + leftMountain + rightMountain + detail + frontBank - 2.6;
+    }
+
+    var terrainGeo = new THREE.PlaneGeometry(300, 240, 190, 150);
+    terrainGeo.rotateX(-Math.PI / 2);
+    var posAttr = terrainGeo.attributes.position;
+    var colors = [];
+    for (var i = 0; i < posAttr.count; i++) {
+        var vx = posAttr.getX(i);
+        var vz = posAttr.getZ(i) - 40;
+        posAttr.setZ(i, vz);
+        var vy = terrainHeight(vx, vz);
+        posAttr.setY(i, vy);
+
+        var rockMask = fbm(vx * 0.15, vz * 0.15);
+        if (vy > 13 && rockMask > 0.43) {
+            colors.push(0.18, 0.22, 0.29);
+        } else if (vy > 8.5) {
+            colors.push(0.88, 0.92, 0.97);
+        } else {
+            colors.push(0.79, 0.86, 0.94);
+        }
+    }
+    terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    terrainGeo.computeVertexNormals();
+
+    var terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
+        vertexColors: true, roughness: 0.86, metalness: 0.02
+    }));
+    terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
+
+    var woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
+    var darkTimberMat = new THREE.MeshStandardMaterial({ color: 0x24130a, roughness: 0.88 });
+    var roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xf7fafe, roughness: 0.66 });
+    var winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffcc6e });
+    var chaletChimneys = [];
+
+    function createDetailedChalet(x, z, scale) {
+        var g = new THREE.Group();
+        var y = terrainHeight(x, z);
+        g.position.set(x, y - 0.35, z);
+        g.scale.setScalar(scale);
+        g.rotation.y = -0.25 + Math.sin(x * 0.7) * 0.25;
+
+        var base = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.7, 4.0), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9 }));
+        base.position.y = 0.35;
+        g.add(base);
+
+        var body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.6, 3.8), woodMat);
+        body.position.y = 1.9;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        g.add(body);
+
+        var balcony = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.16, 0.75), darkTimberMat);
+        balcony.position.set(0, 1.75, 2.15);
+        g.add(balcony);
+
+        var roofShape = new THREE.Shape();
+        roofShape.moveTo(-2.95, 0);
+        roofShape.lineTo(0, 1.95);
+        roofShape.lineTo(2.95, 0);
+        roofShape.lineTo(2.75, -0.25);
+        roofShape.lineTo(0, 1.55);
+        roofShape.lineTo(-2.75, -0.25);
+        roofShape.closePath();
+
+        var roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 4.4, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 });
+        roofGeo.translate(0, 0, -2.2);
+        var roofMesh = new THREE.Mesh(roofGeo, roofSnowMat);
+        roofMesh.position.y = 3.15;
+        roofMesh.castShadow = true;
+        g.add(roofMesh);
+
+        var gableShape = new THREE.Shape();
+        gableShape.moveTo(-2.4, 0);
+        gableShape.lineTo(0, 1.65);
+        gableShape.lineTo(2.4, 0);
+        gableShape.closePath();
+        var gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 3.76, bevelEnabled: false });
+        gableGeo.translate(0, 0, -1.88);
+        var gableMesh = new THREE.Mesh(gableGeo, woodMat);
+        gableMesh.position.y = 3.15;
+        g.add(gableMesh);
+
+        var chim = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.35, 0.55), new THREE.MeshStandardMaterial({ map: stoneTex }));
+        chim.position.set(1.25, 4.45, 0.3);
+        g.add(chim);
+        chaletChimneys.push(new THREE.Vector3(x + 1.1 * scale, y + 4.9 * scale, z));
+
+        var winRows = [1.25, 2.45];
+        for (var r = 0; r < winRows.length; r++) {
+            for (var wx = -1.45; wx <= 1.45; wx += 1.45) {
+                var frame = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.08), darkTimberMat);
+                frame.position.set(wx, winRows[r], 1.91);
+                g.add(frame);
+                var glass = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.56), winGlowMat);
+                glass.position.set(wx, winRows[r], 1.96);
+                g.add(glass);
+            }
+        }
+
+        var pLight = new THREE.PointLight(0xffa63b, 1.35 * scale, 15 * scale);
+        pLight.position.set(0, 1.8, 3.0);
+        g.add(pLight);
+
+        scene.add(g);
+    }
+
+    var chalets = [
+        [-4, -10, 1.05], [5,  -12, 1.00], [13, -15, 0.94],
+        [-1, -20, 0.90], [8,  -22, 0.86], [16, -24, 0.82],
+        [4,  -30, 0.78], [13, -32, 0.75], [21, -34, 0.72],
+        [10, -40, 0.68], [19, -42, 0.65]
+    ];
+    for (var c = 0; c < chalets.length; c++) {
+        createDetailedChalet(chalets[c][0], chalets[c][1], chalets[c][2]);
+    }
+
+    var trunkMat = new THREE.MeshStandardMaterial({ color: 0x21130b, roughness: 0.92 });
+    var foliageMat = new THREE.MeshStandardMaterial({ color: 0x112624, roughness: 0.88 });
+
+    function createRealisticPine(x, z, scale) {
+        var g = new THREE.Group();
+        var y = terrainHeight(x, z);
+        g.position.set(x, y - 0.25, z);
+        g.scale.setScalar(scale);
+
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.30, 1.8, 7), trunkMat);
+        trunk.position.y = 0.9;
+        g.add(trunk);
+
+        for (var tier = 0; tier < 5; tier++) {
+            var r = 1.85 - tier * 0.31;
+            var h = 1.85 - tier * 0.18;
+            var py = 1.65 + tier * 0.95;
+            var cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), foliageMat);
+            cone.position.y = py;
+            cone.rotation.y = tier * 0.65;
+            cone.castShadow = true;
+            g.add(cone);
+
+            var snowCap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.94, h * 0.46, 9), roofSnowMat);
+            snowCap.position.y = py + h * 0.26;
+            snowCap.rotation.y = tier * 0.65;
+            g.add(snowCap);
+        }
+        scene.add(g);
+    }
+
+    var pineCoords = [
+        [-18, 2,  1.22], [-13, 5,  1.35], [-8,  3,  1.18], [-15, -3, 1.12],
+        [-10, -2, 1.08], [-3,  6,  1.02],
+        [-34, -18, 1.35], [-30, -8, 1.25], [-36, 4, 1.50], [-34, 16, 1.60],
+        [-38, 28, 1.80], [-28, 34, 1.45], [-20, 38, 1.30],
+        [36,  -12, 1.35], [38, -22, 1.45], [40, 6, 1.50],
+        [42,  18, 1.70], [36, 28, 1.45], [-24, -26, 1.25], [-14, -34, 1.15]
+    ];
+    for (var p = 0; p < pineCoords.length; p++) {
+        createRealisticPine(pineCoords[p][0], pineCoords[p][1], pineCoords[p][2]);
+    }
+
+    // Vía férrea en "S" elevada por encima de la nieve en todo su recorrido + 2 túneles de piedra
+    var rawTrackPoints = [
+        new THREE.Vector3(-14, 0, -25), // Túnel 1 en la montaña izquierda
+        new THREE.Vector3(-24, 0, -13),
+        new THREE.Vector3(-28, 0, 2),
+        new THREE.Vector3(-18, 0, 12),
+        new THREE.Vector3(2,   0, 10),
+        new THREE.Vector3(10,  0, 2),
+        new THREE.Vector3(18,  0, -8),  // Túnel 2 en la entrada del giro derecho
+        new THREE.Vector3(29,  0, -2),  // Curva derecha elevada con vías sobre la nieve
+        new THREE.Vector3(31,  0, 10),
+        new THREE.Vector3(16,  0, 21),
+        new THREE.Vector3(-10, 0, 26),
+        new THREE.Vector3(-44, 0, 28)
+    ];
+
+    var trackPoints = rawTrackPoints.map(function (pt, idx) {
+        var baseElevation = 4.2 - (idx / (rawTrackPoints.length - 1)) * 3.4;
+        var minGround = terrainHeight(pt.x, pt.z) + 1.15;
+        return new THREE.Vector3(pt.x, Math.max(baseElevation, minGround), pt.z);
+    });
+    var railCurve = new THREE.CatmullRomCurve3(trackPoints);
+
+    var viaductMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.88 });
+
+    // Bocas de túnel de piedra con arco oscuro y montículo rocoso-nevado
+    function createStoneTunnel(uPos, reverseDir) {
+        var pos = railCurve.getPointAt(uPos);
+        var tan = railCurve.getTangentAt(uPos).normalize();
+        if (reverseDir) tan.negate();
+        var angleY = Math.atan2(tan.x, tan.z);
+
+        var tGroup = new THREE.Group();
+        tGroup.position.copy(pos);
+        tGroup.rotation.y = angleY;
+
+        var portalWall = new THREE.Mesh(new THREE.BoxGeometry(4.8, 4.5, 2.2), viaductMat);
+        portalWall.position.set(0, 2.0, 0);
+        portalWall.castShadow = true;
+        tGroup.add(portalWall);
+
+        var cornice = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.45, 2.5), roofSnowMat);
+        cornice.position.set(0, 4.35, 0);
+        tGroup.add(cornice);
+
+        var hole = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.48, 2.4, 16), new THREE.MeshBasicMaterial({ color: 0x05070a }));
+        hole.rotation.x = Math.PI / 2;
+        hole.position.set(0, 1.48, 0.05);
+        tGroup.add(hole);
+
+        var mound = new THREE.Mesh(new THREE.ConeGeometry(7.2, 7.6, 8), roofSnowMat);
+        mound.position.set(0, 3.2, -2.5);
+        mound.scale.set(1.25, 1.0, 1.15);
+        tGroup.add(mound);
+
+        scene.add(tGroup);
+    }
+
+    // Túnel 1 al inicio izquierdo y Túnel 2 en la entrada del giro derecho
+    createStoneTunnel(0.015, false);
+    createStoneTunnel(0.555, true);
+
+    var ballastGeo = new THREE.TubeGeometry(railCurve, 240, 1.52, 8, false);
+    ballastGeo.scale(1, 0.38, 1);
+    var ballastMesh = new THREE.Mesh(ballastGeo, viaductMat);
+    ballastMesh.position.y = -0.32;
+    ballastMesh.receiveShadow = true;
+    scene.add(ballastMesh);
+
+    var railPostMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, metalness: 0.7, roughness: 0.4 });
+    for (var vp = 0.03; vp <= 0.82; vp += 0.034) {
+        if (vp > 0.34 && vp < 0.50) continue;
+        var vPos = railCurve.getPointAt(vp);
+        var vTan = railCurve.getTangentAt(vp).normalize();
+        var vNorm = new THREE.Vector3(-vTan.z, 0, vTan.x).normalize();
+        var angleY = Math.atan2(-vTan.z, vTan.x);
+
+        var groundY = terrainHeight(vPos.x, vPos.z);
+        var pillarH = Math.max(2.0, vPos.y - groundY + 2.0);
+        var pillar = new THREE.Mesh(new THREE.BoxGeometry(1.35, pillarH, 2.4), viaductMat);
+        pillar.position.set(vPos.x, vPos.y - pillarH / 2 - 0.25, vPos.z);
+        pillar.rotation.y = angleY;
+        pillar.castShadow = true;
+        scene.add(pillar);
+
+        for (var side = -1; side <= 1; side += 2) {
+            var post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6), railPostMat);
+            post.position.copy(vPos).addScaledVector(vNorm, side * 1.15);
+            post.position.y += 0.32;
+            scene.add(post);
+        }
+    }
+
+    var sleeperMat = new THREE.MeshStandardMaterial({ color: 0x261811, roughness: 0.92 });
+    var steelMat = new THREE.MeshStandardMaterial({ color: 0xd4dde6, metalness: 0.88, roughness: 0.22 });
+    var sleeperGeo = new THREE.BoxGeometry(0.30, 0.14, 2.35);
+    var railPieceGeo = new THREE.BoxGeometry(0.68, 0.15, 0.11);
+
+    var numSleepers = 360;
+    for (var s = 0; s <= numSleepers; s++) {
+        var u = s / numSleepers;
+        var pt = railCurve.getPointAt(u);
+        var tan = railCurve.getTangentAt(u).normalize();
+        var angleY = Math.atan2(-tan.z, tan.x);
+
+        var sl = new THREE.Mesh(sleeperGeo, sleeperMat);
+        sl.position.copy(pt);
+        sl.rotation.y = angleY;
+        sl.receiveShadow = true;
+        scene.add(sl);
+
+        var normal = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        for (var side = -1; side <= 1; side += 2) {
+            var rSeg = new THREE.Mesh(railPieceGeo, steelMat);
+            rSeg.position.copy(pt).addScaledVector(normal, side * 0.62);
+            rSeg.position.y += 0.12;
+            rSeg.rotation.y = angleY;
+            scene.add(rSeg);
+        }
+    }
+
+    var emeraldMat = new THREE.MeshStandardMaterial({ color: 0x11382b, roughness: 0.32, metalness: 0.28 });
+    var goldMat = new THREE.MeshStandardMaterial({ color: 0xe8c56b, roughness: 0.25, metalness: 0.88 });
+    var darkIronMat = new THREE.MeshStandardMaterial({ color: 0x161a1c, roughness: 0.45, metalness: 0.75 });
+    var coachRoofMat = new THREE.MeshStandardMaterial({ color: 0xf8f6f0, roughness: 0.62 });
+
+    function makeBrandTexture() {
+        var c = document.createElement('canvas');
+        c.width = 512; c.height = 64;
+        var cx = c.getContext('2d');
+        cx.fillStyle = '#0d2b21';
+        cx.fillRect(0, 0, 512, 64);
+        cx.strokeStyle = '#e8c56b';
+        cx.lineWidth = 4;
+        cx.strokeRect(4, 4, 504, 56);
+        cx.fillStyle = '#f7e3a4';
+        cx.font = 'bold 28px Georgia, serif';
+        cx.textAlign = 'center';
+        cx.textBaseline = 'middle';
+        cx.fillText('DANDELION STAR', 256, 33);
+        return new THREE.CanvasTexture(c);
+    }
+    var brandPlateMat = new THREE.MeshStandardMaterial({ map: makeBrandTexture(), roughness: 0.32 });
+
+    var allWheels = [];
+    var locoMainRods = [];
+
+    function buildLuxuryCoach(length) {
+        var car = new THREE.Group();
+        var chassis = new THREE.Mesh(new THREE.BoxGeometry(length, 0.34, 1.55), darkIronMat);
+        chassis.position.y = 0.45;
+        car.add(chassis);
+
+        var couplerF = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
+        couplerF.position.set(length * 0.52, 0.48, 0);
+        car.add(couplerF);
+        var couplerB = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
+        couplerB.position.set(-length * 0.52, 0.48, 0);
+        car.add(couplerB);
+
+        var wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.52, 16);
+        wheelGeo.rotateX(Math.PI / 2);
+        var wOffsets = [-length * 0.34, -length * 0.20, length * 0.20, length * 0.34];
+        for (var w = 0; w < wOffsets.length; w++) {
+            var wh = new THREE.Mesh(wheelGeo, darkIronMat);
+            wh.position.set(wOffsets[w], 0.34, 0);
+            car.add(wh);
+            allWheels.push({ mesh: wh, r: 0.32 });
+        }
+
+        var body = new THREE.Mesh(new THREE.BoxGeometry(length * 0.96, 1.46, 1.62), emeraldMat);
+        body.position.y = 1.33;
+        body.castShadow = true;
+        car.add(body);
+
+        var stripe1 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.06, 1.66), goldMat);
+        stripe1.position.y = 1.15;
+        car.add(stripe1);
+        var stripe2 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.05, 1.66), goldMat);
+        stripe2.position.y = 1.06;
+        car.add(stripe2);
+
+        var plate = new THREE.Mesh(new THREE.BoxGeometry(length * 0.56, 0.28, 1.66), brandPlateMat);
+        plate.position.y = 0.86;
+        car.add(plate);
+
+        var winCount = 5;
+        var step = (length * 0.78) / winCount;
+        for (var i = 0; i < winCount; i++) {
+            var wx = -length * 0.31 + i * step;
+            var win = new THREE.Mesh(new THREE.BoxGeometry(step * 0.62, 0.56, 1.66), winGlowMat);
+            win.position.set(wx, 1.53, 0);
+            car.add(win);
+        }
+
+        var roof = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, length * 0.98, 16, 1, false, 0, Math.PI), coachRoofMat);
+        roof.rotation.z = Math.PI / 2;
+        roof.rotation.y = Math.PI / 2;
+        roof.scale.set(1, 0.42, 1);
+        roof.position.y = 2.05;
+        roof.castShadow = true;
+        car.add(roof);
+
+        return car;
+    }
+
+    function buildLocomotive() {
+        var loco = new THREE.Group();
+        var chassis = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.42, 1.55), darkIronMat);
+        chassis.position.y = 0.48;
+        loco.add(chassis);
+
+        var bigWheelGeo = new THREE.CylinderGeometry(0.52, 0.52, 1.52, 18);
+        bigWheelGeo.rotateX(Math.PI / 2);
+        for (var wx = -0.6; wx <= 1.2; wx += 0.9) {
+            var bw = new THREE.Mesh(bigWheelGeo, darkIronMat);
+            bw.position.set(wx, 0.52, 0);
+            loco.add(bw);
+            allWheels.push({ mesh: bw, r: 0.52 });
+        }
+
+        for (var side = -1; side <= 1; side += 2) {
+            var rod = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.09, 0.06), goldMat);
+            rod.position.set(0.3, 0.46, side * 0.82);
+            loco.add(rod);
+            locoMainRods.push({ mesh: rod, baseX: 0.3, baseY: 0.46 });
+        }
+
+        var cab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.65, 1.64), emeraldMat);
+        cab.position.set(-1.75, 1.48, 0);
+        cab.castShadow = true;
+        loco.add(cab);
+
+        var cabWin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 1.68), winGlowMat);
+        cabWin.position.set(-1.75, 1.72, 0);
+        loco.add(cabWin);
+
+        var cabRoof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 1.78), coachRoofMat);
+        cabRoof.position.set(-1.75, 2.38, 0);
+        loco.add(cabRoof);
+
+        var boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 3.3, 20), emeraldMat);
+        boiler.rotation.z = Math.PI / 2;
+        boiler.position.set(0.75, 1.42, 0);
+        boiler.castShadow = true;
+        loco.add(boiler);
+
+        for (var bx = -0.3; bx <= 1.7; bx += 1.0) {
+            var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 20), goldMat);
+            ring.rotation.z = Math.PI / 2;
+            ring.position.set(bx, 1.42, 0);
+            loco.add(ring);
+        }
+
+        var smokebox = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.95, 20), darkIronMat);
+        smokebox.rotation.z = Math.PI / 2;
+        smokebox.position.set(2.35, 1.42, 0);
+        loco.add(smokebox);
+
+        var stack = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.16, 0.88, 14), darkIronMat);
+        stack.position.set(2.35, 2.36, 0);
+        loco.add(stack);
+
+        var cowcatcher = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.1, 4), darkIronMat);
+        cowcatcher.rotation.z = -Math.PI / 2;
+        cowcatcher.rotation.y = Math.PI / 4;
+        cowcatcher.scale.set(0.65, 1, 1.1);
+        cowcatcher.position.set(3.05, 0.45, 0);
+        loco.add(cowcatcher);
+
+        var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), winGlowMat);
+        lamp.position.set(2.85, 1.95, 0);
+        loco.add(lamp);
+
+        var headLight = new THREE.SpotLight(0xffe6a3, 2.5, 30, Math.PI / 5, 0.5);
+        headLight.position.set(2.8, 1.95, 0);
+        headLight.target.position.set(14, 0.5, 0);
+        loco.add(headLight);
+        loco.add(headLight.target);
+
+        return loco;
+    }
+
+    var convoy = [
+        { mesh: buildLocomotive(),      offsetU: 0.000 },
+        { mesh: buildLuxuryCoach(3.8),  offsetU: -0.025 },
+        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.053 },
+        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.084 }
+    ];
+    for (var m = 0; m < convoy.length; m++) {
+        scene.add(convoy[m].mesh);
+    }
+
+    var smokeGeo = new THREE.SphereGeometry(0.26, 8, 8);
+    var smokeParticles = [];
+    var smokeTimer = 0;
+    var villageSmokeTimer = 0;
+
+    function spawnSmoke(pos, scaleFactor, maxLife) {
+        var mat = new THREE.MeshBasicMaterial({ color: 0xf0f5fb, transparent: true, opacity: 0.48 });
+        var sp = new THREE.Mesh(smokeGeo, mat);
+        sp.position.copy(pos);
+        sp.scale.setScalar(scaleFactor);
+        sp.userData = {
+            age: 0,
+            life: maxLife || 2.3,
+            baseScale: scaleFactor,
+            vx: -0.35 + Math.random() * 0.35,
+            vy: 1.35 + Math.random() * 0.45,
+            vz: (Math.random() - 0.5) * 0.35
+        };
+        scene.add(sp);
+        smokeParticles.push(sp);
+    }
+
     var trainU = 0.0;
     var wheelAngle = 0;
     var lastTime = performance.now();
