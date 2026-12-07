@@ -8,7 +8,20 @@
         border: 1.5px solid #d0d7de;
         border-radius: 8px;
         padding: .75rem 1rem;
+        min-height: 44px;
+        position: relative;
+        z-index: 5;
         transition: border-color .2s;
+    }
+    #card-element .StripeElement,
+    #card-element iframe {
+        display: block !important;
+        width: 100% !important;
+        min-height: 24px !important;
+        height: 24px !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
     }
     #card-element.StripeElement--focus {
         border-color: #4A90D9;
@@ -224,23 +237,40 @@ function cambiarModoCliente(modo) {
 <script>
 (function () {
     'use strict';
-    const stripe = Stripe('{{ publishable_key }}');
-    const elements = stripe.elements();
-    const clientSecret = '{{ client_secret }}';
+    const pubKey = '{{ publishable_key|escapejs }}'.trim();
+    const clientSecret = '{{ client_secret|escapejs }}'.trim();
+    const errorDiv = document.getElementById('card-errors');
 
-    const card = elements.create('card', {
-        style: {
-            base: {
-                fontFamily: "'Inter', 'Segoe UI', sans-serif",
-                fontSize: '15px',
-                color: '#1A1A2E',
-                '::placeholder': { color: '#8AA0B8' },
+    if (typeof Stripe === 'undefined') {
+        errorDiv.textContent = 'No se pudo cargar Stripe.js. Revisa tu conexión o bloqueadores de anuncios.';
+        return;
+    }
+    if (!pubKey || !pubKey.startsWith('pk_')) {
+        errorDiv.textContent = 'Falta configurar STRIPE_PUBLISHABLE_KEY (pk_test_...) en las variables de entorno del servidor.';
+        return;
+    }
+
+    let stripe, elements, card;
+    try {
+        stripe = Stripe(pubKey);
+        elements = stripe.elements();
+        card = elements.create('card', {
+            hidePostalCode: true,
+            style: {
+                base: {
+                    fontFamily: "'Inter', 'Segoe UI', sans-serif",
+                    fontSize: '15px',
+                    color: '#1A1A2E',
+                    '::placeholder': { color: '#8AA0B8' },
+                },
+                invalid: { color: '#C0392B', iconColor: '#C0392B' },
             },
-            invalid: { color: '#C0392B', iconColor: '#C0392B' },
-        },
-    });
-    card.mount('#card-element');
-
+        });
+        card.mount('#card-element');
+    } catch (err) {
+        errorDiv.textContent = 'Error al inicializar el campo de tarjeta: ' + err.message;
+        return;
+    }
     card.on('change', function (event) {
         const errorDiv = document.getElementById('card-errors');
         errorDiv.textContent = event.error ? event.error.message : '';

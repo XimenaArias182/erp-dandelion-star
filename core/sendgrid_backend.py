@@ -1,4 +1,4 @@
-﻿import base64
+import base64
 import json
 import os
 import ssl
@@ -58,12 +58,13 @@ class SendGridAPIBackend(BaseEmailBackend):
                         filename, file_content = attachment[0], attachment[1]
                         mimetype = attachment[2] if len(attachment) > 2 else 'application/pdf'
                         file_bytes = file_content.encode('utf-8') if isinstance(file_content, str) else file_content
-                        attachments_payload.append({
-                            'content': base64.b64encode(file_bytes).decode('ascii'),
-                            'filename': filename,
-                            'type': mimetype,
-                            'disposition': 'attachment',
-                        })
+                        if file_bytes:
+                            attachments_payload.append({
+                                'content': base64.b64encode(file_bytes).decode('ascii'),
+                                'filename': filename,
+                                'type': mimetype or 'application/pdf',
+                                'disposition': 'inline' if (mimetype == 'application/pdf' or filename.lower().endswith('.pdf')) else 'attachment',
+                            })
                     elif hasattr(attachment, 'get_payload'):
                         raw_bytes = attachment.get_payload(decode=True)
                         filename = attachment.get_filename() or 'archivo'

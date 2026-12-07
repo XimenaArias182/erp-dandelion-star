@@ -1,4 +1,4 @@
-﻿# ventas/views.py
+# ventas/views.py
 """Vistas de la app ventas — W07.
 
 Lectura: VentaListView y VentaDetailView.
@@ -265,7 +265,7 @@ def venta_pdf(request, venta_id: int) -> HttpResponse:
 
     response = HttpResponse(pdf_bytes, content_type='application/pdf')
     response['Content-Disposition'] = (
-        f'attachment; filename="factura_{venta.pk:05d}.pdf"'
+        f'inline; filename="factura_{venta.pk:05d}.pdf"'
     )
     return response
 
