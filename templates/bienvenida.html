@@ -1,539 +1,34 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Dandelion Star
-
-<style id="ds-editorial-drawer-style">
-    .ds-ed-backdrop {
-        position: fixed !important;
-        inset: 0 !important;
-        background: rgba(10, 18, 28, 0.56);
-        backdrop-filter: blur(4px);
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transition: opacity 0.25s ease, visibility 0.25s ease;
-        z-index: 99998 !important;
-    }
-    .ds-ed-backdrop.is-open {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
-    }
-    .ds-ed-drawer {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        bottom: 0 !important;
-        width: min(810px, 94vw);
-        height: 100vh !important;
-        max-height: 100vh !important;
-        display: grid;
-        grid-template-columns: 305px 1fr;
-        background: #ffffff;
-        color: #111827;
-        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
-        transform: translateX(-104%);
-        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        z-index: 99999 !important;
-        overflow: hidden;
-    }
-    .ds-ed-drawer.is-open {
-        transform: translateX(0);
-    }
-    .ds-ed-left {
-        background: #f8fafc;
-        border-right: 1px solid #e5e7eb;
-        padding: 1.35rem 1.25rem;
-        display: flex;
-        flex-direction: column;
-        overflow-y: auto;
-    }
-    .ds-ed-close {
-        align-self: flex-start;
-        background: transparent;
-        border: 1px solid #d1d5db;
-        color: #111827;
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        font-size: 1rem;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 1.15rem;
-        transition: background 0.18s ease, color 0.18s ease;
-    }
-    .ds-ed-close:hover {
-        background: #111827;
-        color: #ffffff;
-        border-color: #111827;
-    }
-    .ds-ed-brand-row {
-        display: flex;
-        align-items: center;
-        gap: 0.7rem;
-        margin-bottom: 1rem;
-    }
-    .ds-ed-logo-btn {
-        background: none;
-        border: none;
-        padding: 0;
-        cursor: pointer;
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        overflow: hidden;
-        flex-shrink: 0;
-    }
-    .ds-ed-logo-btn img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-    .ds-ed-brand-title {
-        font-family: 'Great Vibes', 'Pinyon Script', cursive;
-        font-size: 1.58rem;
-        color: #b48a28;
-        text-decoration: none;
-        line-height: 1.15;
-        white-space: nowrap;
-        padding-right: 0.25rem;
-    }
-    .ds-ed-top-right-row {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        margin-bottom: 1.25rem;
-    }
-    .ds-ed-top-right-row .ds-ed-search-box {
-        flex: 1;
-        margin-bottom: 0;
-    }
-    .ds-ed-top-right-row .ds-ed-close {
-        margin-bottom: 0;
-        flex-shrink: 0;
-    }
-    .ds-ed-red-link {
-        display: inline-block;
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #991b1b;
-        text-decoration: none;
-        margin-bottom: 1rem;
-        padding-bottom: 0.35rem;
-        border-bottom: 1px solid #fee2e2;
-    }
-    .ds-ed-red-link:hover {
-        color: #7f1d1d;
-    }
-    .ds-ed-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-    .ds-ed-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.68rem 0.85rem;
-        border-radius: 10px;
-        color: #1f2937;
-        text-decoration: none;
-        font-weight: 500;
-        font-size: 0.96rem;
-        transition: background 0.16s ease, color 0.16s ease;
-    }
-    .ds-ed-item:hover,
-    .ds-ed-item.is-active {
-        background: #111827;
-        color: #ffffff;
-    }
-    .ds-ed-chevron {
-        font-size: 1.15rem;
-        opacity: 0.7;
-    }
-    .ds-ed-right {
-        padding: 1.5rem 1.65rem;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        overflow-y: auto;
-        background: #ffffff;
-    }
-    .ds-ed-search-box {
-        position: relative;
-        margin-bottom: 1.25rem;
-    }
-    .ds-ed-search-icon {
-        position: absolute;
-        left: 0.9rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #6b7280;
-        display: inline-flex;
-        pointer-events: none;
-    }
-    .ds-ed-search-input {
-        width: 100%;
-        padding: 0.68rem 0.95rem 0.68rem 2.55rem;
-        border: 1px solid #d1d5db;
-        border-radius: 999px;
-        font-size: 0.92rem;
-        color: #111827;
-        background: #f9fafb;
-        outline: none;
-        transition: border-color 0.18s ease, background 0.18s ease;
-    }
-    .ds-ed-search-input:focus {
-        border-color: #111827;
-        background: #ffffff;
-    }
-    .ds-ed-sublist {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-    .ds-ed-sublink {
-        display: flex;
-        flex-direction: column;
-        padding: 0.72rem 0.9rem;
-        border-radius: 10px;
-        text-decoration: none;
-        transition: background 0.16s ease;
-    }
-    .ds-ed-sublink:hover {
-        background: #f3f4f6;
-    }
-    .ds-ed-sub-title {
-        font-weight: 600;
-        font-size: 0.95rem;
-        color: #111827;
-    }
-    .ds-ed-sub-italic {
-        font-style: italic;
-    }
-    .ds-ed-sub-desc {
-        font-size: 0.82rem;
-        color: #6b7280;
-        margin-top: 0.15rem;
-    }
-    .ds-ed-showcase {
-        margin-top: 1.25rem;
-        padding: 1.1rem 1.25rem;
-        border-radius: 14px;
-        background: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%);
-        border: 1px solid #e5e7eb;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-    .ds-ed-enter-btn {
-        display: inline-block;
-        margin-top: 0.65rem;
-        padding: 0.48rem 0.95rem;
-        border-radius: 999px;
-        background: #111827;
-        color: #ffffff;
-        font-size: 0.82rem;
-        font-weight: 600;
-        text-decoration: none;
-    }
-    .ds-ed-enter-btn:hover {
-        background: #1f2937;
-        color: #ffffff;
-    }
-    .ds-ed-showcase-icon {
-        font-size: 2.3rem;
-        line-height: 1;
-    }
-    @media (max-width: 680px) {
-        .ds-ed-drawer {
-            grid-template-columns: 1fr;
-        }
-        .ds-ed-left {
-            border-right: none;
-            border-bottom: 1px solid #e5e7eb;
-        }
-    }
-</style>
-
-<!-- BACKDROP Y DRAWER EDITORIAL DE DOS COLUMNAS -->
-<div id="dsEdBackdrop" class="ds-ed-backdrop"></div>
-
-<aside id="dsEdDrawer" class="ds-ed-drawer" aria-hidden="true">
-    <div class="ds-ed-left">
-        <div class="ds-ed-brand-row">
-            <button type="button" id="dsDrawerLogoBtn" class="ds-ed-logo-btn" title="Haz clic para ver el logo">
-                <img src="{% static 'img/logo.png' %}" alt="Logotipo Dandelion Star">
-            </button>
-            <a href="/" class="ds-ed-brand-title" title="Ir al inicio">Dandelion Star</a>
-        </div>
-
-        <a href="/" class="ds-ed-red-link">Inicio del Sistema</a>
-
-        <ul class="ds-ed-list" id="dsEdModuleList">
-            <li><a href="/productos/" class="ds-ed-item is-active" data-mod-idx="0"><span>Productos</span><span class="ds-ed-chevron">›</span></a></li>
-            <li><a href="/clientes/" class="ds-ed-item" data-mod-idx="1"><span>Clientes</span><span class="ds-ed-chevron">›</span></a></li>
-            <li><a href="/proveedores/" class="ds-ed-item" data-mod-idx="2"><span>Proveedores</span><span class="ds-ed-chevron">›</span></a></li>
-            <li><a href="/ventas/" class="ds-ed-item" data-mod-idx="3"><span>Ventas</span><span class="ds-ed-chevron">›</span></a></li>
-            <li><a href="/reportes/" class="ds-ed-item" data-mod-idx="4"><span>Reportes</span><span class="ds-ed-chevron">›</span></a></li>
-            <li><a href="/admin/" class="ds-ed-item" data-mod-idx="5"><span>Admin</span><span class="ds-ed-chevron">›</span></a></li>
-        </ul>
-    </div>
-
-    <div class="ds-ed-right">
-        <div>
-            <div class="ds-ed-top-right-row">
-                <div class="ds-ed-search-box">
-                    <span class="ds-ed-search-icon">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <circle cx="11" cy="11" r="7"></circle>
-                            <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
-                        </svg>
-                    </span>
-                    <input type="text" id="dsEdSearchInput" class="ds-ed-search-input" placeholder="Buscar módulo o sección...">
-                </div>
-                <button type="button" id="dsEdCloseBtn" class="ds-ed-close" title="Cerrar menú">✕</button>
-            </div>
-
-            <ul class="ds-ed-sublist" id="dsEdSubList"></ul>
-        </div>
-
-        <div class="ds-ed-showcase" id="dsEdShowcase">
-            <div>
-                <div style="font-weight:700;font-size:1.05rem;color:#111;" id="dsEdShowTitle">Productos</div>
-                <div style="font-size:0.85rem;color:#555;margin-top:0.2rem;" id="dsEdShowDesc">Inventario, precios y stock</div>
-                <a href="/productos/" id="dsEdEnterBtn" class="ds-ed-enter-btn">Entrar al módulo →</a>
-            </div>
-            <div class="ds-ed-showcase-icon" id="dsEdShowIcon">📦</div>
-        </div>
-    </div>
-</aside>
-
-<script id="ds-editorial-drawer-script">
-(function () {
-    var modulos = [
-        {
-            id: 'productos',
-            titulo: 'Productos',
-            subtitulo: 'Inventario, precios y stock',
-            icono: '📦',
-            href: '/productos/',
-            opciones: [
-                { label: 'Todo Productos', desc: 'Catálogo completo por bloques y categorías' },
-                { label: 'Control de Inventario', desc: 'Existencias, precios y disponibilidad' },
-                { label: 'Categorías y Proveedores', desc: 'Clasificación y surtido activo' }
-            ]
-        },
-        {
-            id: 'clientes',
-            titulo: 'Clientes',
-            subtitulo: 'Cartera y gestión de clientes',
-            icono: '👥',
-            href: '/clientes/',
-            opciones: [
-                { label: 'Todo Clientes', desc: 'Directorio general y datos de contacto' },
-                { label: 'Historial Comercial', desc: 'Seguimiento de compras y frecuencia' },
-                { label: 'Registro de Clientes', desc: 'Alta y actualización de cartera' }
-            ]
-        },
-        {
-            id: 'proveedores',
-            titulo: 'Proveedores',
-            subtitulo: 'Red de proveedores',
-            icono: '🏢',
-            href: '/proveedores/',
-            opciones: [
-                { label: 'Todo Proveedores', desc: 'Catálogo de casas y distribuidores' },
-                { label: 'Abastecimiento', desc: 'Relación con productos y costos' },
-                { label: 'Gestión de Contactos', desc: 'Información fiscal y comercial' }
-            ]
-        },
-        {
-            id: 'ventas',
-            titulo: 'Ventas',
-            subtitulo: 'Pedidos, facturas y cobros',
-            icono: '💰',
-            href: '/ventas/',
-            opciones: [
-                { label: 'Todo Ventas', desc: 'Historial de operaciones y tickets' },
-                { label: 'Pedidos y Facturación', desc: 'Registro de salidas y movimientos' },
-                { label: 'Control de Cobros', desc: 'Resumen de ingresos del sistema' }
-            ]
-        },
-        {
-            id: 'reportes',
-            titulo: 'Reportes',
-            subtitulo: 'Dashboard y analítica',
-            icono: '📊',
-            href: '/reportes/',
-            opciones: [
-                { label: 'Dashboard General', desc: 'Indicadores clave de rendimiento' },
-                { label: 'Analítica de Ventas', desc: 'Comportamiento por periodo y categoría' },
-                { label: 'Estado de Inventario', desc: 'Valoración y rotación de stock' }
-            ]
-        },
-        {
-            id: 'admin',
-            titulo: 'Admin',
-            subtitulo: 'Panel de administración Django',
-            icono: '⚙️',
-            href: '/admin/',
-            opciones: [
-                { label: 'Panel Django Admin', desc: 'Administración avanzada de tablas' },
-                { label: 'Usuarios y Permisos', desc: 'Control de accesos y roles' },
-                { label: 'Configuración del Sistema', desc: 'Mantenimiento de registros' }
-            ]
-        }
-    ];
-
-    var drawer = document.getElementById('dsEdDrawer');
-    var backdrop = document.getElementById('dsEdBackdrop');
-    var openMenuBtn = document.getElementById('dsOpenMenuBtn');
-    var openSearchBtn = document.getElementById('dsOpenSearchBtn');
-    var closeBtn = document.getElementById('dsEdCloseBtn');
-    var drawerLogoBtn = document.getElementById('dsDrawerLogoBtn');
-    var searchInput = document.getElementById('dsEdSearchInput');
-    var subList = document.getElementById('dsEdSubList');
-    var showTitle = document.getElementById('dsEdShowTitle');
-    var showDesc = document.getElementById('dsEdShowDesc');
-    var showIcon = document.getElementById('dsEdShowIcon');
-    var enterBtn = document.getElementById('dsEdEnterBtn');
-    var modItems = document.querySelectorAll('.ds-ed-item');
-
-    if (!drawer || !backdrop) return;
-
-    function renderPanelDerecho(idx) {
-        var mod = modulos[idx] || modulos[0];
-        modItems.forEach(function (el) {
-            el.classList.toggle('is-active', Number(el.getAttribute('data-mod-idx')) === idx);
-        });
-
-        subList.innerHTML = '';
-        mod.opciones.forEach(function (op, i) {
-            var li = document.createElement('li');
-            var a = document.createElement('a');
-            a.href = mod.href;
-            a.className = 'ds-ed-sublink';
-            var italicClass = (i === 1) ? ' ds-ed-sub-italic' : '';
-            a.innerHTML = '<span class="ds-ed-sub-title' + italicClass + '">' + op.label + '</span>' +
-                          '<span class="ds-ed-sub-desc">' + op.desc + '</span>';
-            li.appendChild(a);
-            subList.appendChild(li);
-        });
-
-        showTitle.textContent = mod.titulo;
-        showDesc.textContent = mod.subtitulo;
-        showIcon.textContent = mod.icono;
-        enterBtn.href = mod.href;
-    }
-
-    function abrirDrawer(enfocarBusqueda) {
-        if (backdrop.parentNode !== document.body) document.body.appendChild(backdrop);
-        if (drawer.parentNode !== document.body) document.body.appendChild(drawer);
-        drawer.classList.add('is-open');
-        backdrop.classList.add('is-open');
-        drawer.setAttribute('aria-hidden', 'false');
-        if (enfocarBusqueda && searchInput) {
-            searchInput.value = '';
-            renderPanelDerecho(0);
-            setTimeout(function () { searchInput.focus(); }, 120);
-        }
-    }
-
-    function cerrarDrawer() {
-        drawer.classList.remove('is-open');
-        backdrop.classList.remove('is-open');
-        drawer.setAttribute('aria-hidden', 'true');
-    }
-
-    if (drawerLogoBtn) {
-        drawerLogoBtn.addEventListener('click', function () {
-            cerrarDrawer();
-            var topLogo = document.querySelector('.erp-medallion, [title*="ver el logo" i]:not(#dsDrawerLogoBtn), nav img[src*="logo.png"]');
-            if (topLogo) topLogo.click();
-        });
-    }
-
-    modItems.forEach(function (item) {
-        item.addEventListener('mouseenter', function () {
-            renderPanelDerecho(Number(item.getAttribute('data-mod-idx')));
-        });
-    });
-
-    if (openMenuBtn) {
-        openMenuBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            abrirDrawer(false);
-        });
-    }
-    if (openSearchBtn) {
-        openSearchBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            abrirDrawer(true);
-        });
-    }
-    if (closeBtn) closeBtn.addEventListener('click', cerrarDrawer);
-    backdrop.addEventListener('click', cerrarDrawer);
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') cerrarDrawer();
-    });
-
-    if (searchInput) {
-        searchInput.addEventListener('input', function () {
-            var q = searchInput.value.toLowerCase().trim();
-            if (!q) {
-                renderPanelDerecho(0);
-                return;
-            }
-            subList.innerHTML = '';
-            modulos.forEach(function (mod) {
-                var coincide = mod.titulo.toLowerCase().indexOf(q) !== -1 ||
-                               mod.subtitulo.toLowerCase().indexOf(q) !== -1 ||
-                               mod.opciones.some(function (o) {
-                                   return o.label.toLowerCase().indexOf(q) !== -1 || o.desc.toLowerCase().indexOf(q) !== -1;
-                               });
-                if (coincide) {
-                    var li = document.createElement('li');
-                    li.innerHTML = '<a href="' + mod.href + '" class="ds-ed-sublink">' +
-                                   '<span class="ds-ed-sub-title">' + mod.icono + ' ' + mod.titulo + '</span>' +
-                                   '<span class="ds-ed-sub-desc">' + mod.subtitulo + '</span></a>';
-                    subList.appendChild(li);
-                }
-            });
-        });
-    }
-
-    renderPanelDerecho(0);
-})();
-</script>
-{% endblock %}
+{% block title %}Dandelion Star{% endblock %}
 {% block content %}
 <style id="ds-zindex-order">
-    html, body {
+    html, body, html[data-theme="dark"], body[data-theme="dark"], html[data-theme="light"], body[data-theme="light"] {
         background: transparent !important;
+        background-color: transparent !important;
     }
-    main, .main-content, .content-wrapper, .erp-main, .welcome-wrapper, .hero-section, .ds-home-stage {
+    #ds3dAlpineWrapper {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        z-index: 1 !important;
+        pointer-events: none !important;
+    }
+    main, .main-content, .content-wrapper, .erp-main, .erp-main > .container, .welcome-wrapper, .hero-section, .ds-home-stage {
         background: transparent !important;
-        position: relative;
-        z-index: 1;
+        background-color: transparent !important;
+        position: relative !important;
+        z-index: 2 !important;
     }
-    header, nav, .navbar, .topbar, footer, .footer {
-        position: relative;
-        z-index: 10;
+    .ds-minimal-lines-btn svg {
+        stroke: #f8fafc !important;
+        filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.88));
+    }
+    header, nav, .navbar, .topbar, .erp-navbar, footer, .footer, .erp-footer {
+        position: relative !important;
+        z-index: 10 !important;
     }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -551,7 +46,7 @@
     }
     .ds-home-subtitle {
         font-size: 1rem;
-        color: #2b3440;
+        color: #f3f6fb; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85); font-weight: 500;
         margin: 0.25rem 0 0.85rem;
     }
     .ds-tech-pills {
@@ -603,7 +98,7 @@
         font-family: 'Helvetica Neue', Inter, Arial, sans-serif !important;
         font-size: 0.95rem !important;
         font-weight: 700 !important;
-        color: #16181d !important;
+        color: #f8fafc !important; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.88) !important;
         transition: opacity 0.16s ease, transform 0.16s ease !important;
     }
     .ds-minimal-lines-btn:hover {
@@ -927,748 +422,29 @@
     </div>
 
 <!-- ESCENA CINEMATOGRÁFICA ALPINA 3D (THREE.JS WEBGL) DANDELION STAR -->
-<div id="ds3dAlpineWrapper" aria-hidden="true" style="position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#0d1624;">
+<div id="ds3dAlpineWrapper" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none;overflow:hidden;background:#101c2e;">
     <canvas id="ds3dAlpineCanvas" style="width:100%;height:100%;display:block;"></canvas>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(function () {
+(function initDsAlpineScene() {
+    var wrapper = document.getElementById('ds3dAlpineWrapper');
+    if (wrapper && wrapper.parentNode !== document.body) {
+        document.body.insertBefore(wrapper, document.body.firstChild);
+    }
+    if (typeof THREE === 'undefined') {
+        if (!window._dsThreeFallbackLoading) {
+            window._dsThreeFallbackLoading = true;
+            var fb = document.createElement('script');
+            fb.src = 'https://unpkg.com/three@0.128.0/build/three.min.js';
+            fb.onload = initDsAlpineScene;
+            document.head.appendChild(fb);
+        }
+        return;
+    }
     var canvas = document.getElementById('ds3dAlpineCanvas');
-    if (!canvas || typeof THREE === 'undefined') return;
-
-    var oldCorridor = document.getElementById('dsTrainCorridor');
-    if (oldCorridor) oldCorridor.style.display = 'none';
-
-    // 1. RENDERIZADOR WEBGL 3D
-    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
-
-    var scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x1f2d40, 0.0044);
-
-    var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 650);
-    camera.position.set(0, 17.5, 66);
-    camera.lookAt(0, 7.5, -16);
-
-    // 2. CIELO DE ATARDECER ALPINO VISIBLE EN LA PARTE SUPERIOR
-    function makeSkyTexture() {
-        var c = document.createElement('canvas');
-        c.width = 1024; c.height = 512;
-        var ctx = c.getContext('2d');
-        var g = ctx.createLinearGradient(0, 0, 0, 512);
-        g.addColorStop(0.00, '#0c1626');
-        g.addColorStop(0.28, '#1f3350');
-        g.addColorStop(0.46, '#62546c');
-        g.addColorStop(0.60, '#df8862');
-        g.addColorStop(0.72, '#f8c896');
-        g.addColorStop(0.86, '#cad6e4');
-        g.addColorStop(1.00, '#8ba0b8');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 1024, 512);
-
-        var sun = ctx.createRadialGradient(340, 320, 8, 340, 320, 290);
-        sun.addColorStop(0, 'rgba(255, 244, 212, 0.96)');
-        sun.addColorStop(0.4, 'rgba(244, 152, 98, 0.52)');
-        sun.addColorStop(1, 'rgba(31, 51, 80, 0)');
-        ctx.fillStyle = sun;
-        ctx.fillRect(0, 0, 1024, 512);
-        return new THREE.CanvasTexture(c);
-    }
-    scene.background = makeSkyTexture();
-
-    function makeWoodTexture() {
-        var c = document.createElement('canvas');
-        c.width = 256; c.height = 256;
-        var ctx = c.getContext('2d');
-        ctx.fillStyle = '#3b2113';
-        ctx.fillRect(0, 0, 256, 256);
-        for (var y = 0; y < 256; y += 16) {
-            ctx.fillStyle = (y % 32 === 0) ? '#2c170c' : '#4b2b1a';
-            ctx.fillRect(0, y, 256, 14);
-            ctx.fillStyle = '#180b05';
-            ctx.fillRect(0, y + 14, 256, 2);
-        }
-        var tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        return tex;
-    }
-
-    function makeStoneTexture() {
-        var c = document.createElement('canvas');
-        c.width = 256; c.height = 256;
-        var ctx = c.getContext('2d');
-        ctx.fillStyle = '#3b414a';
-        ctx.fillRect(0, 0, 256, 256);
-        for (var r = 0; r < 16; r++) {
-            var y = r * 16;
-            var offset = (r % 2) * 16;
-            for (var col = -1; col < 9; col++) {
-                var shade = 50 + ((r * 7 + col * 13) % 28);
-                ctx.fillStyle = 'rgb(' + shade + ',' + (shade + 4) + ',' + (shade + 10) + ')';
-                ctx.fillRect(col * 32 + offset + 1, y + 1, 30, 14);
-            }
-        }
-        var tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(3, 2);
-        return tex;
-    }
-
-    var woodTex = makeWoodTexture();
-    var stoneTex = makeStoneTexture();
-
-    // 3. ILUMINACIÓN ATMOSFÉRICA 3D
-    var hemiLight = new THREE.HemisphereLight(0xa3c1e6, 0x324359, 0.90);
-    scene.add(hemiLight);
-
-    var sunLight = new THREE.DirectionalLight(0xffcba0, 1.55);
-    sunLight.position.set(-48, 38, -82);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.camera.near = 10;
-    sunLight.shadow.camera.far = 230;
-    var d = 80;
-    sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d;
-    sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.bias = -0.0005;
-    scene.add(sunLight);
-
-    var rimLight = new THREE.DirectionalLight(0x7ca2d1, 0.48);
-    rimLight.position.set(45, 28, 52);
-    scene.add(rimLight);
-
-    // 4. TERRENO ALPINO 3D (DEJANDO VER EL CIELO DE ATARDECER ARRIBA Y SIN TAPAR LA CURVA DERECHA)
-    function hash2(x, z) {
-        var n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
-        return n - Math.floor(n);
-    }
-    function noise2(x, z) {
-        var ix = Math.floor(x), iz = Math.floor(z);
-        var fx = x - ix, fz = z - iz;
-        var ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
-        var a = hash2(ix, iz), b = hash2(ix + 1, iz);
-        var c = hash2(ix, iz + 1), d = hash2(ix + 1, iz + 1);
-        return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
-    }
-    function fbm(x, z) {
-        var v = 0, amp = 0.5, freq = 1;
-        for (var i = 0; i < 4; i++) {
-            v += amp * noise2(x * freq, z * freq);
-            freq *= 2.05;
-            amp *= 0.5;
-        }
-        return v;
-    }
-
-    function terrainHeight(x, z) {
-        var detail = (fbm(x * 0.06, z * 0.06) - 0.5) * 3.0;
-        var ridgeDetail = Math.abs(fbm(x * 0.11 + 4.2, z * 0.11) - 0.5) * 4.5;
-
-        // Ladera suave en el centro-derecha para la villa alpina (sin subir tanto como para tapar la vía)
-        var villageSlope = Math.max(0, (x + 4) * 0.14) * Math.max(0, (-z + 12) * 0.014);
-
-        // Cordilleras lejanas más bajas al centro para mostrar el cielo del atardecer
-        var backMountains = 0;
-        if (z < -42) {
-            var distBack = -z - 42;
-            var valleyV = 0.30 + 0.55 * Math.min(1.3, Math.abs(x + 8) * 0.022);
-            backMountains = Math.pow(distBack, 1.24) * 0.24 * valleyV + ridgeDetail * (distBack * 0.028);
-        }
-
-        // Flancos montañosos laterales moderados
-        var leftMountain = (x < -30 && z < 18) ? Math.pow((-x - 30), 1.18) * 0.28 + ridgeDetail * 0.3 : 0;
-        var rightMountain = (x > 34 && z < 10) ? Math.pow((x - 34), 1.18) * 0.28 + ridgeDetail * 0.3 : 0;
-
-        var frontBank = (z > 24) ? (z - 24) * 0.06 : 0;
-        return villageSlope + backMountains + leftMountain + rightMountain + detail + frontBank - 2.6;
-    }
-
-    var terrainGeo = new THREE.PlaneGeometry(300, 240, 190, 150);
-    terrainGeo.rotateX(-Math.PI / 2);
-    var posAttr = terrainGeo.attributes.position;
-    var colors = [];
-    for (var i = 0; i < posAttr.count; i++) {
-        var vx = posAttr.getX(i);
-        var vz = posAttr.getZ(i) - 40;
-        posAttr.setZ(i, vz);
-        var vy = terrainHeight(vx, vz);
-        posAttr.setY(i, vy);
-
-        var rockMask = fbm(vx * 0.15, vz * 0.15);
-        if (vy > 14 && rockMask > 0.43) {
-            colors.push(0.18, 0.22, 0.29);
-        } else if (vy > 9) {
-            colors.push(0.88, 0.92, 0.97);
-        } else {
-            colors.push(0.79, 0.86, 0.94);
-        }
-    }
-    terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    terrainGeo.computeVertexNormals();
-
-    var terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
-        vertexColors: true, roughness: 0.86, metalness: 0.02
-    }));
-    terrainMesh.receiveShadow = true;
-    scene.add(terrainMesh);
-
-    // 5. CHALETS DE LA VILLA ALPINA EN EL VALLE CENTRAL-DERECHO
-    var woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
-    var darkTimberMat = new THREE.MeshStandardMaterial({ color: 0x24130a, roughness: 0.88 });
-    var roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xf7fafe, roughness: 0.66 });
-    var winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffcc6e });
-    var chaletChimneys = [];
-
-    function createDetailedChalet(x, z, scale) {
-        var g = new THREE.Group();
-        var y = terrainHeight(x, z);
-        g.position.set(x, y - 0.35, z);
-        g.scale.setScalar(scale);
-        g.rotation.y = -0.25 + Math.sin(x * 0.7) * 0.25;
-
-        var base = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.7, 4.0), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9 }));
-        base.position.y = 0.35;
-        g.add(base);
-
-        var body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.6, 3.8), woodMat);
-        body.position.y = 1.9;
-        body.castShadow = true;
-        body.receiveShadow = true;
-        g.add(body);
-
-        var balcony = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.16, 0.75), darkTimberMat);
-        balcony.position.set(0, 1.75, 2.15);
-        g.add(balcony);
-
-        var roofShape = new THREE.Shape();
-        roofShape.moveTo(-2.95, 0);
-        roofShape.lineTo(0, 1.95);
-        roofShape.lineTo(2.95, 0);
-        roofShape.lineTo(2.75, -0.25);
-        roofShape.lineTo(0, 1.55);
-        roofShape.lineTo(-2.75, -0.25);
-        roofShape.closePath();
-
-        var roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 4.4, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 });
-        roofGeo.translate(0, 0, -2.2);
-        var roofMesh = new THREE.Mesh(roofGeo, roofSnowMat);
-        roofMesh.position.y = 3.15;
-        roofMesh.castShadow = true;
-        g.add(roofMesh);
-
-        var gableShape = new THREE.Shape();
-        gableShape.moveTo(-2.4, 0);
-        gableShape.lineTo(0, 1.65);
-        gableShape.lineTo(2.4, 0);
-        gableShape.closePath();
-        var gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 3.76, bevelEnabled: false });
-        gableGeo.translate(0, 0, -1.88);
-        var gableMesh = new THREE.Mesh(gableGeo, woodMat);
-        gableMesh.position.y = 3.15;
-        g.add(gableMesh);
-
-        var chim = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.35, 0.55), new THREE.MeshStandardMaterial({ map: stoneTex }));
-        chim.position.set(1.25, 4.45, 0.3);
-        g.add(chim);
-        chaletChimneys.push(new THREE.Vector3(x + 1.1 * scale, y + 4.9 * scale, z));
-
-        var winRows = [1.25, 2.45];
-        for (var r = 0; r < winRows.length; r++) {
-            for (var wx = -1.45; wx <= 1.45; wx += 1.45) {
-                var frame = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.08), darkTimberMat);
-                frame.position.set(wx, winRows[r], 1.91);
-                g.add(frame);
-                var glass = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.56), winGlowMat);
-                glass.position.set(wx, winRows[r], 1.96);
-                g.add(glass);
-            }
-        }
-
-        var pLight = new THREE.PointLight(0xffa63b, 1.35 * scale, 15 * scale);
-        pLight.position.set(0, 1.8, 3.0);
-        g.add(pLight);
-
-        scene.add(g);
-    }
-
-    var chalets = [
-        [-4, -10, 1.05], [5,  -12, 1.00], [13, -15, 0.94],
-        [-1, -20, 0.90], [8,  -22, 0.86], [16, -24, 0.82],
-        [4,  -30, 0.78], [13, -32, 0.75], [21, -34, 0.72],
-        [10, -40, 0.68], [19, -42, 0.65]
-    ];
-    for (var c = 0; c < chalets.length; c++) {
-        createDetailedChalet(chalets[c][0], chalets[c][1], chalets[c][2]);
-    }
-
-    // 6. BOSQUE DE ABETOS ALPINOS NEVADOS
-    var trunkMat = new THREE.MeshStandardMaterial({ color: 0x21130b, roughness: 0.92 });
-    var foliageMat = new THREE.MeshStandardMaterial({ color: 0x112624, roughness: 0.88 });
-
-    function createRealisticPine(x, z, scale) {
-        var g = new THREE.Group();
-        var y = terrainHeight(x, z);
-        g.position.set(x, y - 0.25, z);
-        g.scale.setScalar(scale);
-
-        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.30, 1.8, 7), trunkMat);
-        trunk.position.y = 0.9;
-        g.add(trunk);
-
-        for (var tier = 0; tier < 5; tier++) {
-            var r = 1.85 - tier * 0.31;
-            var h = 1.85 - tier * 0.18;
-            var py = 1.65 + tier * 0.95;
-            var cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), foliageMat);
-            cone.position.y = py;
-            cone.rotation.y = tier * 0.65;
-            cone.castShadow = true;
-            g.add(cone);
-
-            var snowCap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.94, h * 0.46, 9), roofSnowMat);
-            snowCap.position.y = py + h * 0.26;
-            snowCap.rotation.y = tier * 0.65;
-            g.add(snowCap);
-        }
-        scene.add(g);
-    }
-
-    var pineCoords = [
-        [-18, 2,  1.22], [-13, 5,  1.35], [-8,  3,  1.18], [-15, -3, 1.12],
-        [-10, -2, 1.08], [-3,  6,  1.02],
-        [-34, -18, 1.35], [-30, -8, 1.25], [-36, 4, 1.50], [-34, 16, 1.60],
-        [-38, 28, 1.80], [-28, 34, 1.45], [-20, 38, 1.30],
-        [36,  -12, 1.35], [38, -22, 1.45], [40, 6, 1.50],
-        [42,  18, 1.70], [36, 28, 1.45], [-24, -26, 1.25], [-14, -34, 1.15]
-    ];
-    for (var p = 0; p < pineCoords.length; p++) {
-        createRealisticPine(pineCoords[p][0], pineCoords[p][1], pineCoords[p][2]);
-    }
-
-    // 7. VÍA FÉRREA CURVA EN "S" ELEVADA SOBRE LA NIEVE + DOS TÚNELES EN LOS EXTREMOS SUPERIORES
-    var rawTrackPoints = [
-        new THREE.Vector3(-14, 0, -25), // Inicio dentro del Túnel 1 en la montaña izquierda
-        new THREE.Vector3(-24, 0, -13), // Sale del túnel hacia la herradura izquierda
-        new THREE.Vector3(-28, 0, 2),   // Curva cerrada izquierda rodeando los abetos
-        new THREE.Vector3(-18, 0, 12),  // Borde inferior de la herradura
-        new THREE.Vector3(2,   0, 10),  // Pasa por delante de la villa
-        new THREE.Vector3(10,  0, 2),   // Sube hacia el hombro derecho
-        new THREE.Vector3(18,  0, -8),  // Entrada al viaducto / Túnel 2 derecho
-        new THREE.Vector3(29,  0, -2),  // Curva derecha siempre visible sobre la nieve
-        new THREE.Vector3(31,  0, 10),  // Descenso desde la curva derecha
-        new THREE.Vector3(16,  0, 21),  // Diagonal hacia el primer plano
-        new THREE.Vector3(-10, 0, 26),  // Rieles principales en primer plano
-        new THREE.Vector3(-44, 0, 28)   // Salida por la izquierda en primer plano
-    ];
-
-    // Garantizar que cada punto de la vía quede SIEMPRE por encima de la nieve (jamás enterrado)
-    var trackPoints = rawTrackPoints.map(function (pt, idx) {
-        var baseElevation = 3.8 - (idx / (rawTrackPoints.length - 1)) * 3.2;
-        var minGround = terrainHeight(pt.x, pt.z) + 0.85;
-        return new THREE.Vector3(pt.x, Math.max(baseElevation, minGround), pt.z);
-    });
-    var railCurve = new THREE.CatmullRomCurve3(trackPoints);
-
-    var viaductMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.88 });
-
-    // Función para construir bocas de túnel de piedra con arco oscuro y montículo nevado
-    function createStoneTunnel(uPos, reverseDir) {
-        var pos = railCurve.getPointAt(uPos);
-        var tan = railCurve.getTangentAt(uPos).normalize();
-        if (reverseDir) tan.negate();
-        var angleY = Math.atan2(tan.x, tan.z);
-
-        var tGroup = new THREE.Group();
-        tGroup.position.copy(pos);
-        tGroup.rotation.y = angleY;
-
-        // Portal frontal de piedra
-        var portalWall = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.4, 2.2), viaductMat);
-        portalWall.position.set(0, 2.0, 0);
-        portalWall.castShadow = true;
-        tGroup.add(portalWall);
-
-        // Cornisa superior del túnel con nieve
-        var cornice = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.45, 2.5), roofSnowMat);
-        cornice.position.set(0, 4.3, 0);
-        tGroup.add(cornice);
-
-        // Boca oscura interior del túnel
-        var hole = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 2.4, 16), new THREE.MeshBasicMaterial({ color: 0x05070a }));
-        hole.rotation.x = Math.PI / 2;
-        hole.position.set(0, 1.45, 0.05);
-        tGroup.add(hole);
-
-        // Montículo rocoso-nevado que abraza el túnel para integrarlo a la montaña
-        var mound = new THREE.Mesh(new THREE.ConeGeometry(6.8, 7.2, 8), roofSnowMat);
-        mound.position.set(0, 3.1, -2.4);
-        mound.scale.set(1.2, 1.0, 1.1);
-        tGroup.add(mound);
-
-        scene.add(tGroup);
-    }
-
-    // Túnel 1 al inicio (izquierda detrás de la villa) y Túnel 2 en la entrada del giro derecho
-    createStoneTunnel(0.015, false);
-    createStoneTunnel(0.555, true);
-
-    // Terraplén / Viaducto de piedra continuo bajo todas las vías
-    var ballastGeo = new THREE.TubeGeometry(railCurve, 240, 1.48, 8, false);
-    ballastGeo.scale(1, 0.36, 1);
-    var ballastMesh = new THREE.Mesh(ballastGeo, viaductMat);
-    ballastMesh.position.y = -0.32;
-    ballastMesh.receiveShadow = true;
-    scene.add(ballastMesh);
-
-    // Pilares del viaducto de piedra y barandilla metálica en las curvas elevadas
-    var railPostMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, metalness: 0.7, roughness: 0.4 });
-    for (var vp = 0.04; vp <= 0.80; vp += 0.034) {
-        if (vp > 0.34 && vp < 0.50) continue;
-        var vPos = railCurve.getPointAt(vp);
-        var vTan = railCurve.getTangentAt(vp).normalize();
-        var vNorm = new THREE.Vector3(-vTan.z, 0, vTan.x).normalize();
-        var angleY = Math.atan2(-vTan.z, vTan.x);
-
-        var groundY = terrainHeight(vPos.x, vPos.z);
-        var pillarH = Math.max(1.8, vPos.y - groundY + 1.8);
-        var pillar = new THREE.Mesh(new THREE.BoxGeometry(1.35, pillarH, 2.35), viaductMat);
-        pillar.position.set(vPos.x, vPos.y - pillarH / 2 - 0.25, vPos.z);
-        pillar.rotation.y = angleY;
-        pillar.castShadow = true;
-        scene.add(pillar);
-
-        for (var side = -1; side <= 1; side += 2) {
-            var post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6), railPostMat);
-            post.position.copy(vPos).addScaledVector(vNorm, side * 1.15);
-            post.position.y += 0.32;
-            scene.add(post);
-        }
-    }
-
-    // Durmientes y rieles de acero 3D siempre visibles sobre el balasto
-    var sleeperMat = new THREE.MeshStandardMaterial({ color: 0x261811, roughness: 0.92 });
-    var steelMat = new THREE.MeshStandardMaterial({ color: 0xd4dde6, metalness: 0.88, roughness: 0.22 });
-    var sleeperGeo = new THREE.BoxGeometry(0.30, 0.14, 2.35);
-    var railPieceGeo = new THREE.BoxGeometry(0.68, 0.15, 0.11);
-
-    var numSleepers = 360;
-    for (var s = 0; s <= numSleepers; s++) {
-        var u = s / numSleepers;
-        var pt = railCurve.getPointAt(u);
-        var tan = railCurve.getTangentAt(u).normalize();
-        var angleY = Math.atan2(-tan.z, tan.x);
-
-        var sl = new THREE.Mesh(sleeperGeo, sleeperMat);
-        sl.position.copy(pt);
-        sl.rotation.y = angleY;
-        sl.receiveShadow = true;
-        scene.add(sl);
-
-        var normal = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
-        for (var side = -1; side <= 1; side += 2) {
-            var rSeg = new THREE.Mesh(railPieceGeo, steelMat);
-            rSeg.position.copy(pt).addScaledVector(normal, side * 0.62);
-            rSeg.position.y += 0.12;
-            rSeg.rotation.y = angleY;
-            scene.add(rSeg);
-        }
-    }
-
-    // 8. TREN DE LUJO DANDELION STAR EN 3D ARTICULADO SOBRE LA CURVA
-    var emeraldMat = new THREE.MeshStandardMaterial({ color: 0x11382b, roughness: 0.32, metalness: 0.28 });
-    var goldMat = new THREE.MeshStandardMaterial({ color: 0xe8c56b, roughness: 0.25, metalness: 0.88 });
-    var darkIronMat = new THREE.MeshStandardMaterial({ color: 0x161a1c, roughness: 0.45, metalness: 0.75 });
-    var coachRoofMat = new THREE.MeshStandardMaterial({ color: 0xf8f6f0, roughness: 0.62 });
-
-    function makeBrandTexture() {
-        var c = document.createElement('canvas');
-        c.width = 512; c.height = 64;
-        var cx = c.getContext('2d');
-        cx.fillStyle = '#0d2b21';
-        cx.fillRect(0, 0, 512, 64);
-        cx.strokeStyle = '#e8c56b';
-        cx.lineWidth = 4;
-        cx.strokeRect(4, 4, 504, 56);
-        cx.fillStyle = '#f7e3a4';
-        cx.font = 'bold 28px Georgia, serif';
-        cx.textAlign = 'center';
-        cx.textBaseline = 'middle';
-        cx.fillText('DANDELION STAR', 256, 33);
-        return new THREE.CanvasTexture(c);
-    }
-    var brandPlateMat = new THREE.MeshStandardMaterial({ map: makeBrandTexture(), roughness: 0.32 });
-
-    var allWheels = [];
-    var locoMainRods = [];
-
-    function buildLuxuryCoach(length) {
-        var car = new THREE.Group();
-        var chassis = new THREE.Mesh(new THREE.BoxGeometry(length, 0.34, 1.55), darkIronMat);
-        chassis.position.y = 0.45;
-        car.add(chassis);
-
-        var couplerF = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
-        couplerF.position.set(length * 0.52, 0.48, 0);
-        car.add(couplerF);
-        var couplerB = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
-        couplerB.position.set(-length * 0.52, 0.48, 0);
-        car.add(couplerB);
-
-        var wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.52, 16);
-        wheelGeo.rotateX(Math.PI / 2);
-        var wOffsets = [-length * 0.34, -length * 0.20, length * 0.20, length * 0.34];
-        for (var w = 0; w < wOffsets.length; w++) {
-            var wh = new THREE.Mesh(wheelGeo, darkIronMat);
-            wh.position.set(wOffsets[w], 0.34, 0);
-            car.add(wh);
-            allWheels.push({ mesh: wh, r: 0.32 });
-        }
-
-        var body = new THREE.Mesh(new THREE.BoxGeometry(length * 0.96, 1.46, 1.62), emeraldMat);
-        body.position.y = 1.33;
-        body.castShadow = true;
-        car.add(body);
-
-        var stripe1 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.06, 1.66), goldMat);
-        stripe1.position.y = 1.15;
-        car.add(stripe1);
-        var stripe2 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.05, 1.66), goldMat);
-        stripe2.position.y = 1.06;
-        car.add(stripe2);
-
-        var plate = new THREE.Mesh(new THREE.BoxGeometry(length * 0.56, 0.28, 1.66), brandPlateMat);
-        plate.position.y = 0.86;
-        car.add(plate);
-
-        var winCount = 5;
-        var step = (length * 0.78) / winCount;
-        for (var i = 0; i < winCount; i++) {
-            var wx = -length * 0.31 + i * step;
-            var win = new THREE.Mesh(new THREE.BoxGeometry(step * 0.62, 0.56, 1.66), winGlowMat);
-            win.position.set(wx, 1.53, 0);
-            car.add(win);
-        }
-
-        var roof = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, length * 0.98, 16, 1, false, 0, Math.PI), coachRoofMat);
-        roof.rotation.z = Math.PI / 2;
-        roof.rotation.y = Math.PI / 2;
-        roof.scale.set(1, 0.42, 1);
-        roof.position.y = 2.05;
-        roof.castShadow = true;
-        car.add(roof);
-
-        return car;
-    }
-
-    function buildLocomotive() {
-        var loco = new THREE.Group();
-        var chassis = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.42, 1.55), darkIronMat);
-        chassis.position.y = 0.48;
-        loco.add(chassis);
-
-        var bigWheelGeo = new THREE.CylinderGeometry(0.52, 0.52, 1.52, 18);
-        bigWheelGeo.rotateX(Math.PI / 2);
-        for (var wx = -0.6; wx <= 1.2; wx += 0.9) {
-            var bw = new THREE.Mesh(bigWheelGeo, darkIronMat);
-            bw.position.set(wx, 0.52, 0);
-            loco.add(bw);
-            allWheels.push({ mesh: bw, r: 0.52 });
-        }
-
-        for (var side = -1; side <= 1; side += 2) {
-            var rod = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.09, 0.06), goldMat);
-            rod.position.set(0.3, 0.46, side * 0.82);
-            loco.add(rod);
-            locoMainRods.push({ mesh: rod, baseX: 0.3, baseY: 0.46 });
-        }
-
-        var cab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.65, 1.64), emeraldMat);
-        cab.position.set(-1.75, 1.48, 0);
-        cab.castShadow = true;
-        loco.add(cab);
-
-        var cabWin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 1.68), winGlowMat);
-        cabWin.position.set(-1.75, 1.72, 0);
-        loco.add(cabWin);
-
-        var cabRoof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 1.78), coachRoofMat);
-        cabRoof.position.set(-1.75, 2.38, 0);
-        loco.add(cabRoof);
-
-        var boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 3.3, 20), emeraldMat);
-        boiler.rotation.z = Math.PI / 2;
-        boiler.position.set(0.75, 1.42, 0);
-        boiler.castShadow = true;
-        loco.add(boiler);
-
-        for (var bx = -0.3; bx <= 1.7; bx += 1.0) {
-            var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 20), goldMat);
-            ring.rotation.z = Math.PI / 2;
-            ring.position.set(bx, 1.42, 0);
-            loco.add(ring);
-        }
-
-        var smokebox = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.95, 20), darkIronMat);
-        smokebox.rotation.z = Math.PI / 2;
-        smokebox.position.set(2.35, 1.42, 0);
-        loco.add(smokebox);
-
-        var stack = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.16, 0.88, 14), darkIronMat);
-        stack.position.set(2.35, 2.36, 0);
-        loco.add(stack);
-
-        var cowcatcher = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.1, 4), darkIronMat);
-        cowcatcher.rotation.z = -Math.PI / 2;
-        cowcatcher.rotation.y = Math.PI / 4;
-        cowcatcher.scale.set(0.65, 1, 1.1);
-        cowcatcher.position.set(3.05, 0.45, 0);
-        loco.add(cowcatcher);
-
-        var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), winGlowMat);
-        lamp.position.set(2.85, 1.95, 0);
-        loco.add(lamp);
-
-        var headLight = new THREE.SpotLight(0xffe6a3, 2.5, 30, Math.PI / 5, 0.5);
-        headLight.position.set(2.8, 1.95, 0);
-        headLight.target.position.set(14, 0.5, 0);
-        loco.add(headLight);
-        loco.add(headLight.target);
-
-        return loco;
-    }
-
-    var convoy = [
-        { mesh: buildLocomotive(),      offsetU: 0.000 },
-        { mesh: buildLuxuryCoach(3.8),  offsetU: -0.025 },
-        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.053 },
-        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.084 }
-    ];
-    for (var m = 0; m < convoy.length; m++) {
-        scene.add(convoy[m].mesh);
-    }
-
-    // 9. HUMO VOLUMÉTRICO 3D PARA LA LOCOMOTORA Y LAS CHIMENEAS DE LA VILLA
-    var smokeGeo = new THREE.SphereGeometry(0.26, 8, 8);
-    var smokeParticles = [];
-    var smokeTimer = 0;
-    var villageSmokeTimer = 0;
-
-    function spawnSmoke(pos, scaleFactor, maxLife) {
-        var mat = new THREE.MeshBasicMaterial({ color: 0xf0f5fb, transparent: true, opacity: 0.48 });
-        var sp = new THREE.Mesh(smokeGeo, mat);
-        sp.position.copy(pos);
-        sp.scale.setScalar(scaleFactor);
-        sp.userData = {
-            age: 0,
-            life: maxLife || 2.3,
-            baseScale: scaleFactor,
-            vx: -0.35 + Math.random() * 0.35,
-            vy: 1.35 + Math.random() * 0.45,
-            vz: (Math.random() - 0.5) * 0.35
-        };
-        scene.add(sp);
-        smokeParticles.push(sp);
-    }
-
-    // 10. ANIMACIÓN FLUIDA DEL TREN, RUEDAS, BIELAS Y HUMO EN 3D
-    var trainU = 0.0;
-    var wheelAngle = 0;
-    var lastTime = performance.now();
-
-    function animate(now) {
-        var dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-
-        trainU += dt * 0.045;
-        if (trainU > 1.12) {
-            trainU = 0.0;
-        }
-
-        wheelAngle += dt * 7.5;
-        for (var w = 0; w < allWheels.length; w++) {
-            allWheels[w].mesh.rotation.z = -wheelAngle / allWheels[w].r;
-        }
-        for (var r = 0; r < locoMainRods.length; r++) {
-            var rod = locoMainRods[r];
-            rod.mesh.position.x = rod.baseX + Math.cos(wheelAngle) * 0.14;
-            rod.mesh.position.y = rod.baseY + Math.sin(wheelAngle) * 0.11;
-        }
-
-        for (var i = 0; i < convoy.length; i++) {
-            var u = trainU + convoy[i].offsetU;
-            if (u < 0 || u > 1) {
-                convoy[i].mesh.visible = false;
-                continue;
-            }
-            convoy[i].mesh.visible = true;
-            var pt = railCurve.getPointAt(u);
-            var tan = railCurve.getTangentAt(u).normalize();
-            convoy[i].mesh.position.copy(pt);
-            convoy[i].mesh.position.y += 0.16;
-
-            var target = pt.clone().add(tan);
-            target.y = convoy[i].mesh.position.y;
-            convoy[i].mesh.lookAt(target);
-            convoy[i].mesh.rotateY(-Math.PI / 2);
-        }
-
-        if (trainU > 0.01 && trainU < 0.99) {
-            smokeTimer += dt;
-            if (smokeTimer > 0.065) {
-                smokeTimer = 0;
-                var locoPos = convoy[0].mesh.position.clone();
-                locoPos.y += 2.68;
-                spawnSmoke(locoPos, 1.0, 2.2);
-            }
-        }
-
-        villageSmokeTimer += dt;
-        if (villageSmokeTimer > 0.35 && chaletChimneys.length > 0) {
-            villageSmokeTimer = 0;
-            var ch = chaletChimneys[Math.floor(Math.random() * chaletChimneys.length)];
-            spawnSmoke(ch, 0.55, 3.1);
-        }
-
-        for (var k = smokeParticles.length - 1; k >= 0; k--) {
-            var p = smokeParticles[k];
-            p.userData.age += dt;
-            if (p.userData.age >= p.userData.life) {
-                scene.remove(p);
-                smokeParticles.splice(k, 1);
-                continue;
-            }
-            var t = p.userData.age / p.userData.life;
-            p.position.x += p.userData.vx * dt;
-            p.position.y += p.userData.vy * dt;
-            p.position.z += p.userData.vz * dt;
-            p.scale.setScalar(p.userData.baseScale * (1 + t * 3.6));
-            p.material.opacity = 0.46 * (1 - t);
-        }
-
-        renderer.render(scene, camera);
-        requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
-
-    window.addEventListener('resize', function () {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-})();
-</script>
-<script>
-(function () {
-    var canvas = document.getElementById('ds3dAlpineCanvas');
-    if (!canvas || typeof THREE === 'undefined') return;
+    if (!canvas) return;
+    try {
 
     var oldCorridor = document.getElementById('dsTrainCorridor');
     if (oldCorridor) oldCorridor.style.display = 'none';
@@ -1802,6 +578,23 @@
         return v;
     }
 
+    var trackPoints = [
+        new THREE.Vector3(-14, 3.8, -24),
+        new THREE.Vector3(-25, 3.3, -12),
+        new THREE.Vector3(-28, 2.9, 2),
+        new THREE.Vector3(-18, 2.6, 12),
+        new THREE.Vector3(2,   2.5, 10),
+        new THREE.Vector3(10,  2.6, 2),
+        new THREE.Vector3(18,  2.8, -8),
+        new THREE.Vector3(30,  2.4, -2),
+        new THREE.Vector3(32,  1.6, 10),
+        new THREE.Vector3(16,  1.0, 21),
+        new THREE.Vector3(-10, 0.7, 26),
+        new THREE.Vector3(-42, 0.5, 28)
+    ];
+    var railCurve = new THREE.CatmullRomCurve3(trackPoints);
+    var railSamples = railCurve.getSpacedPoints(260);
+
     function terrainHeight(x, z) {
         var detail = (fbm(x * 0.06, z * 0.06) - 0.5) * 3.8;
         var ridgeDetail = Math.abs(fbm(x * 0.11 + 4.2, z * 0.11) - 0.5) * 6.0;
@@ -1823,7 +616,31 @@
 
         // Terraza frontal para los rieles principales
         var frontBank = (z > 24) ? (z - 24) * 0.08 : 0;
-        return villageSlope + backMountains + leftMountain + rightMountain + detail + frontBank - 2.4;
+        var baseH = villageSlope + backMountains + leftMountain + rightMountain + detail + frontBank - 2.4;
+
+        // Mantener un corredor totalmente despejado de nieve debajo de toda la vía férrea
+        var minD2 = 9999;
+        var nearestTrackY = baseH;
+        for (var rs = 0; rs < railSamples.length; rs++) {
+            var dx = x - railSamples[rs].x;
+            var dz = z - railSamples[rs].z;
+            var d2 = dx * dx + dz * dz;
+            if (d2 < minD2) {
+                minD2 = d2;
+                nearestTrackY = railSamples[rs].y;
+            }
+        }
+        var clearRadius = 4.6;
+        if (minD2 < clearRadius * clearRadius) {
+            var dist = Math.sqrt(minD2);
+            var tClear = Math.max(0, Math.min(1, (dist - 1.6) / (clearRadius - 1.6)));
+            tClear = tClear * tClear * (3 - 2 * tClear);
+            var bedH = nearestTrackY - 0.92;
+            if (baseH > bedH) {
+                baseH = bedH + (baseH - bedH) * tClear;
+            }
+        }
+        return baseH;
     }
 
     var terrainGeo = new THREE.PlaneGeometry(300, 240, 190, 150);
@@ -1855,96 +672,351 @@
     terrainMesh.receiveShadow = true;
     scene.add(terrainMesh);
 
-    // 5. CHALETS DE LA VILLA ALPINA EN EL VALLE CENTRAL-DERECHO
-    var woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
-    var darkTimberMat = new THREE.MeshStandardMaterial({ color: 0x24130a, roughness: 0.88 });
-    var roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xf7fafe, roughness: 0.66 });
-    var winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffcc6e });
-    var chaletChimneys = [];
+    // 5. CHALETS DE LA VILLA ALPINA FOTORREALISTAS Y CON VIDA
+    function makeDetailedWoodTexture() {
+        var c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#381e10';
+        ctx.fillRect(0, 0, 512, 512);
+        for (var y = 0; y < 512; y += 24) {
+            var tone = ((y / 24) % 3 === 0) ? '#2b160b' : (((y / 24) % 2 === 0) ? '#442514' : '#3a1f11');
+            ctx.fillStyle = tone;
+            ctx.fillRect(0, y, 512, 21);
+            // Veta fina horizontal
+            ctx.fillStyle = 'rgba(20, 9, 4, 0.38)';
+            ctx.fillRect(0, y + 6, 512, 2);
+            ctx.fillStyle = 'rgba(95, 58, 34, 0.22)';
+            ctx.fillRect(0, y + 14, 512, 2);
+            // Junta entre tablones
+            ctx.fillStyle = '#140803';
+            ctx.fillRect(0, y + 21, 512, 3);
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+    }
 
-    function createDetailedChalet(x, z, scale) {
+    var richWoodMat = new THREE.MeshStandardMaterial({ map: makeDetailedWoodTexture(), roughness: 0.78, metalness: 0.04 });
+    var darkTimberMat = new THREE.MeshStandardMaterial({ color: 0x1f1008, roughness: 0.86 });
+    var roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xf7fafe, roughness: 0.62, metalness: 0.03 });
+    var iceMat = new THREE.MeshStandardMaterial({ color: 0xdff2ff, roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.82 });
+    var winGlowMat = new THREE.MeshStandardMaterial({
+        color: 0xffd27d,
+        emissive: 0xff9d2e,
+        emissiveIntensity: 1.45,
+        roughness: 0.28,
+        metalness: 0.08
+    });
+    var chaletChimneys = [];
+    var animatedCabinLights = [];
+
+    function createDetailedChalet(x, z, scale, idx) {
         var g = new THREE.Group();
         var y = terrainHeight(x, z);
-        g.position.set(x, y - 0.35, z);
+        g.position.set(x, y - 0.32, z);
         g.scale.setScalar(scale);
-        g.rotation.y = -0.25 + Math.sin(x * 0.7) * 0.25;
 
-        var base = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.7, 4.0), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9 }));
-        base.position.y = 0.35;
+        // Variación orgánica de ángulo y proporciones por cabaña
+        var yawOffsets = [-0.42, -0.14, -0.55, -0.08, -0.36, -0.62, -0.18, -0.48, -0.12, -0.38, -0.25];
+        g.rotation.y = yawOffsets[idx % yawOffsets.length];
+
+        var wMult = 0.88 + ((idx * 37) % 28) / 100; // ancho variado 0.88 - 1.15
+        var dMult = 0.90 + ((idx * 53) % 24) / 100; // profundidad variada
+        var hMult = 0.92 + ((idx * 19) % 18) / 100; // altura variada
+        var hasDormer = (idx % 2 === 0);
+        var hasWoodpile = (idx % 3 !== 1);
+        var chimSide = (idx % 2 === 0) ? 1 : -1;
+
+        var houseW = 4.85 * wMult;
+        var houseD = 3.85 * dMult;
+        var houseH = 2.65 * hMult;
+
+        // Zócalo de piedra natural
+        var base = new THREE.Mesh(
+            new THREE.BoxGeometry(houseW + 0.28, 0.82, houseD + 0.28),
+            new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.92 })
+        );
+        base.position.y = 0.38;
+        base.receiveShadow = true;
         g.add(base);
 
-        var body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.6, 3.8), woodMat);
-        body.position.y = 1.9;
+        // Cuerpo principal de madera alpina
+        var body = new THREE.Mesh(new THREE.BoxGeometry(houseW, houseH, houseD), richWoodMat);
+        body.position.y = 0.65 + houseH * 0.5;
         body.castShadow = true;
         body.receiveShadow = true;
         g.add(body);
 
-        var balcony = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.16, 0.75), darkTimberMat);
-        balcony.position.set(0, 1.75, 2.15);
-        g.add(balcony);
+        // Vigas esquineras verticales
+        var hw = houseW * 0.5;
+        var hd = houseD * 0.5;
+        var cornerCoords = [[-hw, hd], [hw, hd], [-hw, -hd], [hw, -hd]];
+        for (var cc = 0; cc < cornerCoords.length; cc++) {
+            var post = new THREE.Mesh(new THREE.BoxGeometry(0.18, houseH + 0.08, 0.18), darkTimberMat);
+            post.position.set(cornerCoords[cc][0], 0.65 + houseH * 0.5, cornerCoords[cc][1]);
+            g.add(post);
+        }
 
-        var roofShape = new THREE.Shape();
-        roofShape.moveTo(-2.95, 0);
-        roofShape.lineTo(0, 1.95);
-        roofShape.lineTo(2.95, 0);
-        roofShape.lineTo(2.75, -0.25);
-        roofShape.lineTo(0, 1.55);
-        roofShape.lineTo(-2.75, -0.25);
-        roofShape.closePath();
+        // Balcón de madera con barandilla tallada y nieve acumulada
+        var balcY = 0.65 + houseH * 0.44;
+        var balcZ = hd + 0.38;
+        var balconyFloor = new THREE.Mesh(new THREE.BoxGeometry(houseW + 0.38, 0.16, 0.86), darkTimberMat);
+        balconyFloor.position.set(0, balcY, balcZ);
+        balconyFloor.castShadow = true;
+        g.add(balconyFloor);
 
-        var roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 4.4, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 });
-        roofGeo.translate(0, 0, -2.2);
-        var roofMesh = new THREE.Mesh(roofGeo, roofSnowMat);
-        roofMesh.position.y = 3.15;
-        roofMesh.castShadow = true;
-        g.add(roofMesh);
+        var topRail = new THREE.Mesh(new THREE.BoxGeometry(houseW + 0.40, 0.09, 0.12), darkTimberMat);
+        topRail.position.set(0, balcY + 0.56, balcZ + 0.36);
+        g.add(topRail);
 
-        var gableShape = new THREE.Shape();
-        gableShape.moveTo(-2.4, 0);
-        gableShape.lineTo(0, 1.65);
-        gableShape.lineTo(2.4, 0);
-        gableShape.closePath();
-        var gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 3.76, bevelEnabled: false });
-        gableGeo.translate(0, 0, -1.88);
-        var gableMesh = new THREE.Mesh(gableGeo, woodMat);
-        gableMesh.position.y = 3.15;
-        g.add(gableMesh);
+        var railSnow = new THREE.Mesh(new THREE.BoxGeometry(houseW + 0.36, 0.07, 0.14), roofSnowMat);
+        railSnow.position.set(0, balcY + 0.63, balcZ + 0.36);
+        g.add(railSnow);
 
-        var chim = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.35, 0.55), new THREE.MeshStandardMaterial({ map: stoneTex }));
-        chim.position.set(1.25, 4.45, 0.3);
-        g.add(chim);
-        chaletChimneys.push(new THREE.Vector3(x + 1.1 * scale, y + 4.9 * scale, z));
+        for (var bx = -hw; bx <= hw; bx += 0.36) {
+            var baluster = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.06), darkTimberMat);
+            baluster.position.set(bx, balcY + 0.28, balcZ + 0.36);
+            g.add(baluster);
+        }
 
-        var winRows = [1.25, 2.45];
-        for (var r = 0; r < winRows.length; r++) {
-            for (var wx = -1.45; wx <= 1.45; wx += 1.45) {
-                var frame = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.08), darkTimberMat);
-                frame.position.set(wx, winRows[r], 1.91);
-                g.add(frame);
-                var glass = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.56), winGlowMat);
-                glass.position.set(wx, winRows[r], 1.96);
-                g.add(glass);
+        // Guirnalda de luces cálidas en el balcón
+        for (var gx = -hw + 0.25; gx <= hw - 0.25; gx += 0.48) {
+            var bulbMat = new THREE.MeshBasicMaterial({ color: 0xffdf8e });
+            var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 7), bulbMat);
+            var sag = Math.abs(Math.sin(gx * 1.45)) * 0.12;
+            bulb.position.set(gx, balcY + 0.48 - sag, balcZ + 0.42);
+            g.add(bulb);
+            animatedCabinLights.push({
+                mat: bulbMat,
+                baseColor: new THREE.Color(0xffd97d),
+                phase: idx * 1.7 + gx * 2.3,
+                speed: 3.1 + (idx % 3) * 0.8,
+                amp: 0.28,
+                isPoint: false
+            });
+        }
+
+        // Puerta principal con marco, escalón de piedra y sendero despejado
+        var doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.94, 1.38, 0.12), darkTimberMat);
+        doorFrame.position.set(0, 1.12, hd + 0.02);
+        g.add(doorFrame);
+        var doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.26, 0.14), richWoodMat);
+        doorLeaf.position.set(0, 1.08, hd + 0.03);
+        g.add(doorLeaf);
+        var stepStone = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.22, 0.72), new THREE.MeshStandardMaterial({ map: stoneTex }));
+        stepStone.position.set(0, 0.36, hd + 0.32);
+        g.add(stepStone);
+
+        // Farol encendido junto a la puerta
+        var lanternArm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.30), darkTimberMat);
+        lanternArm.position.set(0.64, 1.58, hd + 0.14);
+        g.add(lanternArm);
+        var lanternGlassMat = new THREE.MeshBasicMaterial({ color: 0xffe8a8 });
+        var lanternGlass = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.18), lanternGlassMat);
+        lanternGlass.position.set(0.64, 1.41, hd + 0.25);
+        g.add(lanternGlass);
+        animatedCabinLights.push({
+            mat: lanternGlassMat,
+            baseColor: new THREE.Color(0xffe299),
+            phase: idx * 2.3,
+            speed: 3.8,
+            amp: 0.24,
+            isPoint: false
+        });
+
+        // Leñera apilada junto al muro lateral en varias cabañas
+        if (hasWoodpile) {
+            var logMat = new THREE.MeshStandardMaterial({ color: 0x5c381e, roughness: 0.9 });
+            var logEndMat = new THREE.MeshStandardMaterial({ color: 0xc89d6c, roughness: 0.85 });
+            var pileSide = -chimSide * (hw + 0.28);
+            for (var row = 0; row < 3; row++) {
+                for (var col = 0; col < 4; col++) {
+                    var logMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.55, 7), [logMat, logEndMat, logEndMat]);
+                    logMesh.rotation.z = Math.PI / 2;
+                    logMesh.position.set(pileSide, 0.52 + row * 0.16, -0.4 + col * 0.18);
+                    g.add(logMesh);
+                }
             }
         }
 
-        var pLight = new THREE.PointLight(0xffa63b, 1.35 * scale, 15 * scale);
-        pLight.position.set(0, 1.8, 3.0);
+        // Tejado a dos aguas grueso con nieve profunda
+        var roofSpan = hw + 0.68;
+        var roofPeak = 1.95 * hMult;
+        var roofY = 0.65 + houseH;
+        var roofShape = new THREE.Shape();
+        roofShape.moveTo(-roofSpan, 0);
+        roofShape.lineTo(0, roofPeak);
+        roofShape.lineTo(roofSpan, 0);
+        roofShape.lineTo(roofSpan - 0.26, -0.30);
+        roofShape.lineTo(0, roofPeak - 0.42);
+        roofShape.lineTo(-(roofSpan - 0.26), -0.30);
+        roofShape.closePath();
+
+        var roofDepth = houseD + 0.72;
+        var roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: roofDepth, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.10, bevelThickness: 0.10 });
+        roofGeo.translate(0, 0, -roofDepth * 0.5);
+        var roofMesh = new THREE.Mesh(roofGeo, roofSnowMat);
+        roofMesh.position.y = roofY;
+        roofMesh.castShadow = true;
+        roofMesh.receiveShadow = true;
+        g.add(roofMesh);
+
+        // Carámbanos de hielo bajo los aleros frontales
+        for (var ix = -(roofSpan - 0.28); ix <= (roofSpan - 0.28); ix += 0.48) {
+            if (Math.abs(ix) < 0.25) continue;
+            var slopeY = roofY + (1 - Math.abs(ix) / roofSpan) * (roofPeak - 0.12) - 0.18;
+            var icicleH = 0.24 + ((Math.abs(Math.round(ix * 10)) % 4) * 0.08);
+            var icicle = new THREE.Mesh(new THREE.ConeGeometry(0.045, icicleH, 5), iceMat);
+            icicle.rotation.x = Math.PI;
+            icicle.position.set(ix, slopeY - icicleH * 0.5, roofDepth * 0.5 - 0.06);
+            g.add(icicle);
+        }
+
+        // Frontón de madera con viga central y ventana de ático iluminada
+        var gableShape = new THREE.Shape();
+        gableShape.moveTo(-hw, 0);
+        gableShape.lineTo(0, roofPeak - 0.34);
+        gableShape.lineTo(hw, 0);
+        gableShape.closePath();
+        var gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: houseD - 0.04, bevelEnabled: false });
+        gableGeo.translate(0, 0, -(houseD - 0.04) * 0.5);
+        var gableMesh = new THREE.Mesh(gableGeo, richWoodMat);
+        gableMesh.position.y = roofY;
+        g.add(gableMesh);
+
+        // Ventana cálida en el ático/hastial
+        var atticGlassMat = new THREE.MeshBasicMaterial({ color: 0xffcf6e });
+        var atticFrame = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.56, 0.12), darkTimberMat);
+        atticFrame.position.set(0, roofY + roofPeak * 0.42, hd + 0.01);
+        g.add(atticFrame);
+        var atticGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.42), atticGlassMat);
+        atticGlass.position.set(0, roofY + roofPeak * 0.42, hd + 0.075);
+        g.add(atticGlass);
+        animatedCabinLights.push({
+            mat: atticGlassMat,
+            baseColor: new THREE.Color(0xffcc66),
+            phase: idx * 2.7,
+            speed: 2.3,
+            amp: 0.22,
+            isPoint: false
+        });
+
+        // Buhardilla lateral en cabañas alternas
+        if (hasDormer) {
+            var dormerBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 1.05), richWoodMat);
+            dormerBody.position.set(-chimSide * hw * 0.45, roofY + roofPeak * 0.48, hd * 0.32);
+            g.add(dormerBody);
+            var dormerRoof = new THREE.Mesh(new THREE.ConeGeometry(0.78, 0.55, 4), roofSnowMat);
+            dormerRoof.rotation.y = Math.PI / 4;
+            dormerRoof.position.set(-chimSide * hw * 0.45, roofY + roofPeak * 0.48 + 0.65, hd * 0.32);
+            g.add(dormerRoof);
+        }
+
+        // Chimenea de piedra con remate nevado y coordenada mundial exacta de tiro
+        var chimLocalX = chimSide * hw * 0.54;
+        var chimLocalZ = 0.15;
+        var chimTopY = roofY + roofPeak + 0.48;
+        var chim = new THREE.Mesh(new THREE.BoxGeometry(0.64, 1.55, 0.64), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9 }));
+        chim.position.set(chimLocalX, chimTopY - 0.72, chimLocalZ);
+        chim.castShadow = true;
+        g.add(chim);
+        var chimCap = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.12, 0.76), roofSnowMat);
+        chimCap.position.set(chimLocalX, chimTopY + 0.06, chimLocalZ);
+        g.add(chimCap);
+
+        g.updateMatrixWorld(true);
+        var worldChim = new THREE.Vector3(chimLocalX, chimTopY + 0.18, chimLocalZ).applyMatrix4(g.matrixWorld);
+        chaletChimneys.push(worldChim);
+
+        // Ventanas con marcos cruzados de 4 paneles, alféizar nevado y fuego interior vivo
+        function addCabinWindow(wx, wy, wz, wWidth, wHeight, seedOffset) {
+            var frame = new THREE.Mesh(new THREE.BoxGeometry(wWidth + 0.16, wHeight + 0.16, 0.10), darkTimberMat);
+            frame.position.set(wx, wy, wz);
+            g.add(frame);
+
+            var sillSnow = new THREE.Mesh(new THREE.BoxGeometry(wWidth + 0.22, 0.08, 0.16), roofSnowMat);
+            sillSnow.position.set(wx, wy - wHeight * 0.5 - 0.07, wz + 0.04);
+            g.add(sillSnow);
+
+            var glassMat = new THREE.MeshBasicMaterial({ color: 0xffce6b });
+            var glass = new THREE.Mesh(new THREE.PlaneGeometry(wWidth, wHeight), glassMat);
+            glass.position.set(wx, wy, wz + 0.055);
+            g.add(glass);
+
+            var vBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, wHeight, 0.04), darkTimberMat);
+            vBar.position.set(wx, wy, wz + 0.065);
+            g.add(vBar);
+            var hBar = new THREE.Mesh(new THREE.BoxGeometry(wWidth, 0.05, 0.04), darkTimberMat);
+            hBar.position.set(wx, wy, wz + 0.065);
+            g.add(hBar);
+
+            animatedCabinLights.push({
+                mat: glassMat,
+                baseColor: new THREE.Color(0xffc963),
+                phase: idx * 1.9 + seedOffset,
+                speed: 2.4 + (seedOffset % 3) * 0.75,
+                amp: 0.24,
+                isPoint: false
+            });
+        }
+
+        var winOffsetX = hw * 0.62;
+        var winFloor1Y = 1.24;
+        var winFloor2Y = balcY + 0.74;
+
+        // Ventanas planta baja
+        addCabinWindow(-winOffsetX, winFloor1Y, hd + 0.01, 0.74, 0.68, 1.1);
+        addCabinWindow(winOffsetX,  winFloor1Y, hd + 0.01, 0.74, 0.68, 2.4);
+
+        // Ventanas planta alta
+        addCabinWindow(-winOffsetX, winFloor2Y, hd + 0.01, 0.70, 0.64, 3.7);
+        addCabinWindow(0.0,         winFloor2Y, hd + 0.01, 0.74, 0.64, 4.9);
+        addCabinWindow(winOffsetX,  winFloor2Y, hd + 0.01, 0.70, 0.64, 6.2);
+
+        // Ventanas laterales iluminadas para profundidad 3D
+        var sideFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.68, 0.74), darkTimberMat);
+        sideFrameL.position.set(-hw - 0.01, winFloor2Y - 0.05, 0.35);
+        g.add(sideFrameL);
+        var sideGlassLMat = new THREE.MeshBasicMaterial({ color: 0xffc65c });
+        var sideGlassL = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.56), sideGlassLMat);
+        sideGlassL.rotation.y = -Math.PI / 2;
+        sideGlassL.position.set(-hw - 0.065, winFloor2Y - 0.05, 0.35);
+        g.add(sideGlassL);
+        animatedCabinLights.push({
+            mat: sideGlassLMat,
+            baseColor: new THREE.Color(0xffc458),
+            phase: idx * 3.1,
+            speed: 2.2,
+            amp: 0.22,
+            isPoint: false
+        });
+
+        // Luz cálida real que baña la nieve alrededor de cada cabaña
+        var pLight = new THREE.PointLight(0xff9f38, 2.25 * scale, 20 * scale);
+        pLight.position.set(0, 1.95, hd + 1.45);
         g.add(pLight);
+        animatedCabinLights.push({
+            light: pLight,
+            baseIntensity: 2.25 * scale,
+            phase: idx * 1.3,
+            speed: 2.7,
+            amp: 0.34,
+            isPoint: true
+        });
 
         scene.add(g);
     }
 
-    // Chalets concentrados en el valle centro-derecho (rodeados por la curva de las vías)
     var chalets = [
-        [-4, -10, 1.08], [5,  -12, 1.02], [13, -15, 0.96],
-        [-1, -20, 0.92], [8,  -22, 0.88], [16, -24, 0.85],
-        [4,  -30, 0.80], [13, -32, 0.78], [21, -34, 0.75],
-        [10, -40, 0.70], [19, -42, 0.68]
+        [-4.8, -9.8,  1.06], [4.6,  -11.8, 0.98], [13.5, -14.6, 0.92],
+        [-1.6, -19.5, 0.91], [7.8,  -21.6, 0.85], [16.8, -24.2, 0.80],
+        [3.4,  -29.4, 0.77], [12.6, -31.8, 0.74], [21.2, -34.5, 0.70],
+        [9.4,  -39.8, 0.67], [18.8, -42.4, 0.64]
     ];
     for (var c = 0; c < chalets.length; c++) {
-        createDetailedChalet(chalets[c][0], chalets[c][1], chalets[c][2]);
+        createDetailedChalet(chalets[c][0], chalets[c][1], chalets[c][2], c);
     }
-
     // 6. BOSQUE DE ABETOS ALPINOS NEVADOS (INCLUYE EL BOSQUECILLO CENTRAL RODEADO POR LA CURVA)
     var trunkMat = new THREE.MeshStandardMaterial({ color: 0x21130b, roughness: 0.92 });
     var foliageMat = new THREE.MeshStandardMaterial({ color: 0x112624, roughness: 0.88 });
@@ -1993,22 +1065,6 @@
     }
 
     // 7. VÍA FÉRREA CURVA EN "S" CON VIADUCTO DE ARCOS DE PIEDRA Y RIELES EN PRIMER PLANO
-    var trackPoints = [
-        new THREE.Vector3(-14, 3.6, -24), // Sale por la orilla izquierda detrás de la villa
-        new THREE.Vector3(-25, 3.1, -12), // Entra a la herradura izquierda
-        new THREE.Vector3(-28, 2.7, 2),   // Curva cerrada izquierda rodeando los abetos
-        new THREE.Vector3(-18, 2.3, 12),  // Borde inferior de la herradura
-        new THREE.Vector3(2,   2.1, 10),  // Pasa por delante del sendero iluminado de la villa
-        new THREE.Vector3(10,  2.2, 2),   // Sube hacia el hombro derecho
-        new THREE.Vector3(18,  2.4, -8),  // Entrada al viaducto de piedra derecho
-        new THREE.Vector3(30,  2.1, -2),  // Curva del viaducto de arcos de piedra
-        new THREE.Vector3(32,  1.4, 10),  // Descenso desde el viaducto derecho
-        new THREE.Vector3(16,  0.8, 21),  // Diagonal hacia el primer plano
-        new THREE.Vector3(-10, 0.5, 26),  // Rieles principales en primer plano
-        new THREE.Vector3(-42, 0.4, 28)   // Salida por la izquierda en primer plano
-    ];
-    var railCurve = new THREE.CatmullRomCurve3(trackPoints);
-
     var viaductMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.88 });
     var ballastGeo = new THREE.TubeGeometry(railCurve, 220, 1.45, 8, false);
     ballastGeo.scale(1, 0.34, 1);
@@ -2020,7 +1076,7 @@
     // Viaducto de piedra con pilares y barandilla metálica en el tramo derecho y herradura izquierda
     var railPostMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, metalness: 0.7, roughness: 0.4 });
     for (var vp = 0.04; vp <= 0.76; vp += 0.036) {
-        if (vp > 0.34 && vp < 0.52) continue; // Tramo central sobre la nieve
+        // Soporte continuo // Tramo central sobre la nieve
         var vPos = railCurve.getPointAt(vp);
         var vTan = railCurve.getTangentAt(vp).normalize();
         var vNorm = new THREE.Vector3(-vTan.z, 0, vTan.x).normalize();
@@ -2098,142 +1154,345 @@
     var allWheels = [];
     var locoMainRods = [];
 
+    function makeRoundedBoxGeo(w, h, d, r) {
+        var shape = new THREE.Shape();
+        var hw = w * 0.5 - r;
+        var hh = h * 0.5 - r;
+        shape.moveTo(-hw, -h * 0.5);
+        shape.lineTo(hw, -h * 0.5);
+        shape.quadraticCurveTo(w * 0.5, -h * 0.5, w * 0.5, -hh);
+        shape.lineTo(w * 0.5, hh);
+        shape.quadraticCurveTo(w * 0.5, h * 0.5, hw, h * 0.5);
+        shape.lineTo(-hw, h * 0.5);
+        shape.quadraticCurveTo(-w * 0.5, h * 0.5, -w * 0.5, hh);
+        shape.lineTo(-w * 0.5, -hh);
+        shape.quadraticCurveTo(-w * 0.5, -h * 0.5, -hw, -h * 0.5);
+
+        var geo = new THREE.ExtrudeGeometry(shape, {
+            depth: Math.max(0.05, d - r * 2),
+            bevelEnabled: true,
+            bevelSegments: 4,
+            steps: 1,
+            bevelSize: r,
+            bevelThickness: r
+        });
+        geo.center();
+        return geo;
+    }
+
     function buildLuxuryCoach(length) {
         var car = new THREE.Group();
-        var chassis = new THREE.Mesh(new THREE.BoxGeometry(length, 0.34, 1.55), darkIronMat);
+
+        // Chasis redondeado con faldón inferior
+        var chassis = new THREE.Mesh(makeRoundedBoxGeo(length * 0.96, 0.34, 1.56, 0.07), darkIronMat);
         chassis.position.y = 0.45;
         car.add(chassis);
 
-        var couplerF = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
-        couplerF.position.set(length * 0.52, 0.48, 0);
-        car.add(couplerF);
-        var couplerB = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
-        couplerB.position.set(-length * 0.52, 0.48, 0);
-        car.add(couplerB);
+        // Topes cilíndricos y fuelles de acordeón entre vagones
+        var bufferGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.24, 12);
+        bufferGeo.rotateZ(Math.PI / 2);
+        for (var endSign = -1; endSign <= 1; endSign += 2) {
+            var coupler = new THREE.Mesh(makeRoundedBoxGeo(0.36, 0.16, 0.36, 0.04), darkIronMat);
+            coupler.position.set(endSign * (length * 0.50), 0.48, 0);
+            car.add(coupler);
 
-        var wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.52, 16);
-        wheelGeo.rotateX(Math.PI / 2);
-        var wOffsets = [-length * 0.34, -length * 0.20, length * 0.20, length * 0.34];
-        for (var w = 0; w < wOffsets.length; w++) {
-            var wh = new THREE.Mesh(wheelGeo, darkIronMat);
-            wh.position.set(wOffsets[w], 0.34, 0);
-            car.add(wh);
-            allWheels.push({ mesh: wh, r: 0.32 });
+            for (var bz = -0.46; bz <= 0.46; bz += 0.92) {
+                var buf = new THREE.Mesh(bufferGeo, steelMat);
+                buf.position.set(endSign * (length * 0.51), 0.48, bz);
+                car.add(buf);
+            }
+
+            // Fuelle de interconexión redondeado
+            var bellows = new THREE.Mesh(makeRoundedBoxGeo(0.24, 1.32, 1.12, 0.08), darkIronMat);
+            bellows.position.set(endSign * (length * 0.49), 1.32, 0);
+            car.add(bellows);
+
+            // Pasamanos verticales dorados en las esquinas de plataforma
+            for (var pz = -0.74; pz <= 0.74; pz += 1.48) {
+                var handrail = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.28, 8), goldMat);
+                handrail.position.set(endSign * (length * 0.465), 1.28, pz);
+                car.add(handrail);
+            }
         }
 
-        var body = new THREE.Mesh(new THREE.BoxGeometry(length * 0.96, 1.46, 1.62), emeraldMat);
+        // Bogies y ruedas con aro metálico brillante
+        var wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.48, 22);
+        wheelGeo.rotateX(Math.PI / 2);
+        var rimGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.08, 22);
+        rimGeo.rotateX(Math.PI / 2);
+        var wOffsets = [-length * 0.33, -length * 0.19, length * 0.19, length * 0.33];
+        for (var w = 0; w < wOffsets.length; w++) {
+            var wheelUnit = new THREE.Group();
+            var wh = new THREE.Mesh(wheelGeo, darkIronMat);
+            wheelUnit.add(wh);
+            for (var rz = -0.62; rz <= 0.62; rz += 1.24) {
+                var rim = new THREE.Mesh(rimGeo, steelMat);
+                rim.position.z = rz;
+                wheelUnit.add(rim);
+            }
+            wheelUnit.position.set(wOffsets[w], 0.34, 0);
+            car.add(wheelUnit);
+            allWheels.push({ mesh: wheelUnit, r: 0.32 });
+        }
+
+        // Caja principal del vagón con bordes y esquinas suavemente redondeadas
+        var bodyLen = length * 0.92;
+        var body = new THREE.Mesh(makeRoundedBoxGeo(bodyLen, 1.44, 1.62, 0.11), emeraldMat);
         body.position.y = 1.33;
         body.castShadow = true;
         car.add(body);
 
-        var stripe1 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.06, 1.66), goldMat);
+        // Columnas esquineras cilíndricas en latón dorado
+        var cornerPostGeo = new THREE.CylinderGeometry(0.065, 0.065, 1.44, 12);
+        for (var cx = -1; cx <= 1; cx += 2) {
+            for (var cz = -1; cz <= 1; cz += 2) {
+                var cPost = new THREE.Mesh(cornerPostGeo, goldMat);
+                cPost.position.set(cx * (bodyLen * 0.485), 1.33, cz * 0.77);
+                car.add(cPost);
+            }
+        }
+
+        // Molduras doradas continuas redondeadas
+        var stripe1 = new THREE.Mesh(makeRoundedBoxGeo(bodyLen + 0.04, 0.055, 1.66, 0.02), goldMat);
         stripe1.position.y = 1.15;
         car.add(stripe1);
-        var stripe2 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.05, 1.66), goldMat);
+        var stripe2 = new THREE.Mesh(makeRoundedBoxGeo(bodyLen + 0.04, 0.045, 1.66, 0.018), goldMat);
         stripe2.position.y = 1.06;
         car.add(stripe2);
 
-        var plate = new THREE.Mesh(new THREE.BoxGeometry(length * 0.56, 0.28, 1.66), brandPlateMat);
+        // Placa central "DANDELION STAR" con marco biselado
+        var plate = new THREE.Mesh(makeRoundedBoxGeo(length * 0.54, 0.28, 1.67, 0.03), brandPlateMat);
         plate.position.y = 0.86;
         car.add(plate);
 
+        // Ventanas panorámicas con marco dorado biselado y cristal luminoso
         var winCount = 5;
-        var step = (length * 0.78) / winCount;
+        var step = (bodyLen * 0.78) / winCount;
         for (var i = 0; i < winCount; i++) {
-            var wx = -length * 0.31 + i * step;
-            var win = new THREE.Mesh(new THREE.BoxGeometry(step * 0.62, 0.56, 1.66), winGlowMat);
-            win.position.set(wx, 1.53, 0);
-            car.add(win);
+            var wx = -bodyLen * 0.31 + i * step;
+            var winFrame = new THREE.Mesh(makeRoundedBoxGeo(step * 0.68, 0.62, 1.65, 0.045), goldMat);
+            winFrame.position.set(wx, 1.54, 0);
+            car.add(winFrame);
+
+            var winGlass = new THREE.Mesh(makeRoundedBoxGeo(step * 0.56, 0.50, 1.68, 0.035), winGlowMat);
+            winGlass.position.set(wx, 1.54, 0);
+            car.add(winGlass);
         }
 
-        var roof = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, length * 0.98, 16, 1, false, 0, Math.PI), coachRoofMat);
-        roof.rotation.z = Math.PI / 2;
-        roof.rotation.y = Math.PI / 2;
-        roof.scale.set(1, 0.42, 1);
-        roof.position.y = 2.05;
+        // Techo abovedado longitudinal continuo (corre a lo largo de todo el vagón)
+        var roofShape = new THREE.Shape();
+        roofShape.moveTo(-0.88, 0);
+        roofShape.quadraticCurveTo(-0.88, 0.26, -0.46, 0.34);
+        roofShape.quadraticCurveTo(0, 0.42, 0.46, 0.34);
+        roofShape.quadraticCurveTo(0.88, 0.26, 0.88, 0);
+        roofShape.closePath();
+
+        var roofLen = length * 0.96;
+        var roofGeo = new THREE.ExtrudeGeometry(roofShape, {
+            depth: roofLen,
+            bevelEnabled: true,
+            bevelSegments: 4,
+            steps: 1,
+            bevelSize: 0.05,
+            bevelThickness: 0.06
+        });
+        roofGeo.center();
+        roofGeo.rotateY(Math.PI / 2);
+        var roof = new THREE.Mesh(roofGeo, coachRoofMat);
+        roof.position.y = 2.18;
         roof.castShadow = true;
         car.add(roof);
+
+        // Linterna superior curva (clerestory) con ventiladores dorados
+        var clereGeo = new THREE.ExtrudeGeometry(roofShape, {
+            depth: roofLen * 0.72,
+            bevelEnabled: true,
+            bevelSegments: 3,
+            steps: 1,
+            bevelSize: 0.03,
+            bevelThickness: 0.04
+        });
+        clereGeo.center();
+        clereGeo.rotateY(Math.PI / 2);
+        clereGeo.scale(1, 0.48, 0.54);
+        var clerestory = new THREE.Mesh(clereGeo, emeraldMat);
+        clerestory.position.y = 2.38;
+        car.add(clerestory);
+
+        for (var vx = -roofLen * 0.25; vx <= roofLen * 0.25; vx += roofLen * 0.25) {
+            var vent = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), goldMat);
+            vent.position.set(vx, 2.49, 0);
+            car.add(vent);
+        }
 
         return car;
     }
 
     function buildLocomotive() {
         var loco = new THREE.Group();
-        var chassis = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.42, 1.55), darkIronMat);
+
+        // Chasis pesado redondeado
+        var chassis = new THREE.Mesh(makeRoundedBoxGeo(5.55, 0.40, 1.54, 0.07), darkIronMat);
         chassis.position.y = 0.48;
         loco.add(chassis);
 
-        var bigWheelGeo = new THREE.CylinderGeometry(0.52, 0.52, 1.52, 18);
+        // Cilindros de vapor laterales redondeados y pistones
+        for (var side = -1; side <= 1; side += 2) {
+            var steamCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.85, 18), darkIronMat);
+            steamCyl.rotation.z = Math.PI / 2;
+            steamCyl.position.set(1.95, 0.56, side * 0.84);
+            loco.add(steamCyl);
+
+            var cylCap = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), goldMat);
+            cylCap.scale.set(0.45, 1, 1);
+            cylCap.position.set(2.38, 0.56, side * 0.84);
+            loco.add(cylCap);
+        }
+
+        // Ruedas motrices grandes con llanta plateada y centro dorado
+        var bigWheelGeo = new THREE.CylinderGeometry(0.52, 0.52, 1.48, 24);
         bigWheelGeo.rotateX(Math.PI / 2);
-        for (var wx = -0.6; wx <= 1.2; wx += 0.9) {
-            var bw = new THREE.Mesh(bigWheelGeo, darkIronMat);
-            bw.position.set(wx, 0.52, 0);
-            loco.add(bw);
-            allWheels.push({ mesh: bw, r: 0.52 });
+        var bigRimGeo = new THREE.CylinderGeometry(0.535, 0.535, 0.09, 24);
+        bigRimGeo.rotateX(Math.PI / 2);
+        for (var wx = -0.55; wx <= 1.25; wx += 0.9) {
+            var bwUnit = new THREE.Group();
+            bwUnit.add(new THREE.Mesh(bigWheelGeo, darkIronMat));
+            for (var rz = -0.62; rz <= 0.62; rz += 1.24) {
+                var bRim = new THREE.Mesh(bigRimGeo, steelMat);
+                bRim.position.z = rz;
+                bwUnit.add(bRim);
+                var hub = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), goldMat);
+                hub.position.z = rz * 1.06;
+                bwUnit.add(hub);
+            }
+            bwUnit.position.set(wx, 0.52, 0);
+            loco.add(bwUnit);
+            allWheels.push({ mesh: bwUnit, r: 0.52 });
         }
 
         for (var side = -1; side <= 1; side += 2) {
-            var rod = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.09, 0.06), goldMat);
-            rod.position.set(0.3, 0.46, side * 0.82);
+            var rod = new THREE.Mesh(makeRoundedBoxGeo(2.05, 0.09, 0.07, 0.025), goldMat);
+            rod.position.set(0.35, 0.52, side * 0.80);
             loco.add(rod);
-            locoMainRods.push({ mesh: rod, baseX: 0.3, baseY: 0.46 });
+            locoMainRods.push({ mesh: rod, baseX: 0.35, baseY: 0.52 });
         }
 
-        var cab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.65, 1.64), emeraldMat);
-        cab.position.set(-1.75, 1.48, 0);
+        // Cabina del maquinista con esquinas redondeadas, marcos dorados y techo abovedado
+        var cab = new THREE.Mesh(makeRoundedBoxGeo(1.78, 1.68, 1.68, 0.11), emeraldMat);
+        cab.position.set(-1.55, 1.48, 0);
         cab.castShadow = true;
         loco.add(cab);
 
-        var cabWin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 1.68), winGlowMat);
-        cabWin.position.set(-1.75, 1.72, 0);
+        var cabWinFrame = new THREE.Mesh(makeRoundedBoxGeo(0.92, 0.72, 1.72, 0.05), goldMat);
+        cabWinFrame.position.set(-1.55, 1.66, 0);
+        loco.add(cabWinFrame);
+        var cabWin = new THREE.Mesh(makeRoundedBoxGeo(0.78, 0.58, 1.75, 0.04), winGlowMat);
+        cabWin.position.set(-1.55, 1.66, 0);
         loco.add(cabWin);
 
-        var cabRoof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 1.78), coachRoofMat);
-        cabRoof.position.set(-1.75, 2.38, 0);
+        // Techo curvo abovedado de la cabina con visera
+        var cabRoofShape = new THREE.Shape();
+        cabRoofShape.moveTo(-0.94, 0);
+        cabRoofShape.quadraticCurveTo(-0.94, 0.25, -0.48, 0.32);
+        cabRoofShape.quadraticCurveTo(0, 0.39, 0.48, 0.32);
+        cabRoofShape.quadraticCurveTo(0.94, 0.25, 0.94, 0);
+        cabRoofShape.closePath();
+        var cabRoofGeo = new THREE.ExtrudeGeometry(cabRoofShape, {
+            depth: 2.02,
+            bevelEnabled: true,
+            bevelSegments: 4,
+            steps: 1,
+            bevelSize: 0.05,
+            bevelThickness: 0.05
+        });
+        cabRoofGeo.center();
+        cabRoofGeo.rotateY(Math.PI / 2);
+        var cabRoof = new THREE.Mesh(cabRoofGeo, coachRoofMat);
+        cabRoof.position.set(-1.58, 2.42, 0);
         loco.add(cabRoof);
 
-        var boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 3.3, 20), emeraldMat);
+        // Caldera cilíndrica suave con anillos de latón y domos hemisféricos
+        var boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 2.85, 28), emeraldMat);
         boiler.rotation.z = Math.PI / 2;
-        boiler.position.set(0.75, 1.42, 0);
+        boiler.position.set(0.68, 1.42, 0);
         boiler.castShadow = true;
         loco.add(boiler);
 
+        // Domo de vapor y arenero redondeados sobre la caldera
+        var steamDome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 14), goldMat);
+        steamDome.scale.set(1, 1.15, 1);
+        steamDome.position.set(0.35, 2.12, 0);
+        loco.add(steamDome);
+
+        var sandDome = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), emeraldMat);
+        sandDome.position.set(1.22, 2.08, 0);
+        loco.add(sandDome);
+
+        // Pasamanos laterales dorados a lo largo de la caldera
+        for (var side = -1; side <= 1; side += 2) {
+            var boilerRail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.75, 8), goldMat);
+            boilerRail.rotation.z = Math.PI / 2;
+            boilerRail.position.set(0.75, 1.56, side * 0.79);
+            loco.add(boilerRail);
+        }
+
         for (var bx = -0.3; bx <= 1.7; bx += 1.0) {
-            var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 20), goldMat);
-            ring.rotation.z = Math.PI / 2;
+            var ring = new THREE.Mesh(new THREE.TorusGeometry(0.755, 0.032, 10, 28), goldMat);
+            ring.rotation.y = Math.PI / 2;
             ring.position.set(bx, 1.42, 0);
             loco.add(ring);
         }
 
-        var smokebox = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.95, 20), darkIronMat);
+        // Caja de humos con frente abombado y aro dorado
+        var smokebox = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.96, 28), darkIronMat);
         smokebox.rotation.z = Math.PI / 2;
         smokebox.position.set(2.35, 1.42, 0);
         loco.add(smokebox);
 
-        var stack = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.16, 0.88, 14), darkIronMat);
+        var smokeNose = new THREE.Mesh(new THREE.SphereGeometry(0.75, 24, 16), darkIronMat);
+        smokeNose.scale.set(0.26, 1, 1);
+        smokeNose.position.set(2.83, 1.42, 0);
+        loco.add(smokeNose);
+
+        var noseRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.03, 10, 24), goldMat);
+        noseRing.rotation.y = Math.PI / 2;
+        noseRing.position.set(2.88, 1.42, 0);
+        loco.add(noseRing);
+
+        // Chimenea acampanada con corona dorada
+        var stack = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.17, 0.88, 20), darkIronMat);
         stack.position.set(2.35, 2.36, 0);
         loco.add(stack);
+        var stackRim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.035, 10, 20), goldMat);
+        stackRim.rotation.x = Math.PI / 2;
+        stackRim.position.set(2.35, 2.80, 0);
+        loco.add(stackRim);
 
-        var cowcatcher = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.1, 4), darkIronMat);
+        // Deflector frontal (botavacas) curvado y biselado
+        var cowcatcher = new THREE.Mesh(new THREE.ConeGeometry(0.84, 1.08, 16), darkIronMat);
         cowcatcher.rotation.z = -Math.PI / 2;
-        cowcatcher.rotation.y = Math.PI / 4;
-        cowcatcher.scale.set(0.65, 1, 1.1);
-        cowcatcher.position.set(3.05, 0.45, 0);
+        cowcatcher.scale.set(0.62, 1, 1.08);
+        cowcatcher.position.set(3.04, 0.45, 0);
         loco.add(cowcatcher);
 
-        var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), winGlowMat);
-        lamp.position.set(2.85, 1.95, 0);
+        // Faro frontal con carcasa dorada y lente brillante
+        var lampHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.18, 0.26, 16), goldMat);
+        lampHousing.rotation.z = Math.PI / 2;
+        lampHousing.position.set(2.82, 2.02, 0);
+        loco.add(lampHousing);
+
+        var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), winGlowMat);
+        lamp.position.set(2.94, 2.02, 0);
         loco.add(lamp);
 
         var headLight = new THREE.SpotLight(0xffe6a3, 2.5, 30, Math.PI / 5, 0.5);
-        headLight.position.set(2.8, 1.95, 0);
+        headLight.position.set(2.9, 2.02, 0);
         headLight.target.position.set(14, 0.5, 0);
         loco.add(headLight);
         loco.add(headLight.target);
 
         return loco;
     }
-
     var convoy = [
         { mesh: buildLocomotive(),      offsetU: 0.000 },
         { mesh: buildLuxuryCoach(3.8),  offsetU: -0.025 },
@@ -2251,7 +1510,7 @@
     var villageSmokeTimer = 0;
 
     function spawnSmoke(pos, scaleFactor, maxLife) {
-        var mat = new THREE.MeshBasicMaterial({ color: 0xf0f5fb, transparent: true, opacity: 0.48 });
+        var mat = new THREE.MeshBasicMaterial({ color: 0xdbe4ef, transparent: true, opacity: 0.64 });
         var sp = new THREE.Mesh(smokeGeo, mat);
         sp.position.copy(pos);
         sp.scale.setScalar(scaleFactor);
@@ -2352,6 +1611,12 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
     });
+    } catch (err) {
+        var dbg = document.createElement('div');
+        dbg.style.cssText = 'position:fixed;bottom:48px;left:16px;z-index:99999;background:rgba(180,30,30,0.92);color:#fff;padding:10px 14px;border-radius:8px;font:13px monospace;max-width:90vw;';
+        dbg.textContent = 'Error escena 3D: ' + (err && err.message ? err.message : err);
+        document.body.appendChild(dbg);
+    }
 })();
 </script>
 
