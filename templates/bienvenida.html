@@ -395,886 +395,37 @@
 
     </div>
 
-<!-- ESCENA CINEMATOGRÁFICA ALPINA 100% EN CÓDIGO DANDELION STAR -->
-<div id="dsCinemaAlpine" aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#0b1320;">
-    <!-- Lienzo 1: Villa alpina, montañas al atardecer y vías férreas generadas 100% por código -->
-    <canvas id="dsAlpineBackdropCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
-    <!-- Lienzo 2: Tren articulado Dandelion Star, humo volumétrico y nieve en tiempo real -->
-    <canvas id="dsCinemaTrainCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
+<!-- ESCENA CINEMATOGRÁFICA ALPINA 3D (THREE.JS WEBGL) DANDELION STAR -->
+<style id="ds-alpine-layer-fix">
+    body, .main-content, main, .container-fluid, .welcome-wrapper, .hero-section {
+        background-color: transparent !important;
+    }
+    #ds3dAlpineWrapper {
+        position: fixed;
+        inset: 0;
+        z-index: 0 !important;
+        pointer-events: none;
+        overflow: hidden;
+        background: #0d1624;
+    }
+    nav, header, .navbar, .topbar, .sidebar, footer, .footer, main, .container, .container-fluid {
+        position: relative;
+        z-index: 2;
+    }
+</style>
+<div id="ds3dAlpineWrapper" aria-hidden="true">
+    <canvas id="ds3dAlpineCanvas" style="width:100%;height:100%;display:block;"></canvas>
 </div>
-<script>
-(function () {
-    var bgCanvas = document.getElementById('dsAlpineBackdropCanvas');
-    var trainCanvas = document.getElementById('dsCinemaTrainCanvas');
-    if (!bgCanvas || !trainCanvas) return;
-
-    var bgCtx = bgCanvas.getContext('2d');
-    var ctx = trainCanvas.getContext('2d');
-
-    var oldCorridor = document.getElementById('dsTrainCorridor');
-    if (oldCorridor) oldCorridor.style.display = 'none';
-
-    // Ruido determinista para montañas rocosas, nieve y texturas naturales en código
-    function hash(x, y) {
-        var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
-        return n - Math.floor(n);
-    }
-    function noise1D(x) {
-        var i = Math.floor(x);
-        var f = x - i;
-        var u = f * f * (3 - 2 * f);
-        return hash(i, 1.3) * (1 - u) + hash(i + 1, 1.3) * u;
-    }
-    function fbm1D(x) {
-        var v = 0, a = 0.5, freq = 1;
-        for (var i = 0; i < 5; i++) {
-            v += a * noise1D(x * freq);
-            freq *= 2.1;
-            amp *= 0.5;
-            a *= 0.5;
-        }
-        return v;
-    }
-
-    // Trayectoria única compartida por las vías dibujadas y el tren (bordea la orilla izquierda/inferior de la villa)
-    var trackWaypoints = [
-        { x: 0.085, y: 0.435, s: 0.13 }, // Viaducto lejano en la ladera izquierda
-        { x: 0.155, y: 0.465, s: 0.16 }, // Curva del viaducto izquierdo
-        { x: 0.065, y: 0.545, s: 0.24 }, // Giro amplio en el valle izquierdo (lejos de la villa)
-        { x: 0.175, y: 0.635, s: 0.34 }, // Bajando por la loma nevada izquierda
-        { x: 0.440, y: 0.695, s: 0.46 }, // Orilla inferior externa de la villa (debajo de las cabañas)
-        { x: 0.745, y: 0.675, s: 0.58 }, // Puente de piedra en la orilla derecha debajo de la villa
-        { x: 0.855, y: 0.725, s: 0.70 }, // Curva de salida del puente derecho
-        { x: 0.720, y: 0.795, s: 0.84 }, // Descenso hacia la recta frontal
-        { x: 0.360, y: 0.835, s: 0.94 }, // Vía frontal izquierda
-        { x: 0.050, y: 0.855, s: 1.00 }, // Curva suave en primer plano izquierdo
-        { x: 0.320, y: 0.888, s: 1.06 }, // Recta principal en primer plano (tamaño completo)
-        { x: 0.680, y: 0.902, s: 1.10 }, // Centro-derecha en primer plano
-        { x: 1.180, y: 0.915, s: 1.12 }  // Salida por la derecha
-    ];
-
-    function buildTrackCurve(W, H) {
-        var pts = trackWaypoints.map(function (p) {
-            return { x: p.x * W, y: p.y * H, s: p.s };
-        });
-        var dense = [];
-        var steps = 36;
-        for (var i = 0; i < pts.length - 1; i++) {
-            var p0 = pts[Math.max(0, i - 1)];
-            var p1 = pts[i];
-            var p2 = pts[i + 1];
-            var p3 = pts[Math.min(pts.length - 1, i + 2)];
-            for (var j = 0; j < steps; j++) {
-                var t = j / steps;
-                var t2 = t * t, t3 = t2 * t;
-                var x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
-                var y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
-                var s = p1.s + (p2.s - p1.s) * t;
-                dense.push({ x: x, y: y, s: s, dist: 0 });
-            }
-        }
-        dense.push({ x: pts[pts.length - 1].x, y: pts[pts.length - 1].y, s: pts[pts.length - 1].s, dist: 0 });
-        var total = 0;
-        for (var k = 1; k < dense.length; k++) {
-            total += Math.hypot(dense[k].x - dense[k - 1].x, dense[k].y - dense[k - 1].y);
-            dense[k].dist = total;
-        }
-        return { samples: dense, totalLen: total };
-    }
-
-    function sampleTrack(track, d) {
-        var arr = track.samples;
-        if (d <= 0) {
-            return { x: arr[0].x, y: arr[0].y, s: arr[0].s, angle: Math.atan2(arr[1].y - arr[0].y, arr[1].x - arr[0].x), visible: false };
-        }
-        if (d >= track.totalLen) {
-            var last = arr[arr.length - 1], prev = arr[arr.length - 2];
-            return { x: last.x, y: last.y, s: last.s, angle: Math.atan2(last.y - prev.y, last.x - prev.x), visible: false };
-        }
-        var lo = 0, hi = arr.length - 1;
-        while (lo < hi - 1) {
-            var mid = (lo + hi) >> 1;
-            if (arr[mid].dist <= d) lo = mid; else hi = mid;
-        }
-        var a = arr[lo], b = arr[hi];
-        var f = (d - a.dist) / ((b.dist - a.dist) || 1);
-        return {
-            x: a.x + (b.x - a.x) * f,
-            y: a.y + (b.y - a.y) * f,
-            s: a.s + (b.s - a.s) * f,
-            angle: Math.atan2(b.y - a.y, b.x - a.x),
-            visible: true
-        };
-    }
-
-    // Dibuja un abeto alpino realista con múltiples capas de ramas y nieve
-    function drawRealisticPine(c, x, y, scale) {
-        c.save();
-        c.translate(x, y);
-        c.scale(scale, scale);
-
-        // Sombra proyectada en la nieve
-        c.fillStyle = 'rgba(18, 32, 52, 0.28)';
-        c.beginPath();
-        c.ellipse(6, 2, 22, 5, 0.15, 0, Math.PI * 2);
-        c.fill();
-
-        // Tronco
-        c.fillStyle = '#23150e';
-        c.fillRect(-3, -14, 6, 16);
-
-        // 5 niveles de ramas oscuras con nieve acumulada encima
-        for (var tier = 0; tier < 5; tier++) {
-            var w = 34 - tier * 5.2;
-            var h = 24 - tier * 2.2;
-            var topY = -28 - tier * 14;
-
-            c.fillStyle = tier % 2 === 0 ? '#112426' : '#162d2f';
-            c.beginPath();
-            c.moveTo(0, topY - h);
-            c.lineTo(-w, topY);
-            c.quadraticCurveTo(0, topY + 5, w, topY);
-            c.closePath();
-            c.fill();
-
-            // Nieve sobre las ramas
-            c.fillStyle = '#edf3fa';
-            c.beginPath();
-            c.moveTo(0, topY - h);
-            c.lineTo(-w * 0.72, topY - h * 0.34);
-            c.quadraticCurveTo(-w * 0.2, topY - h * 0.18, 0, topY - h * 0.38);
-            c.quadraticCurveTo(w * 0.25, topY - h * 0.15, w * 0.74, topY - h * 0.32);
-            c.closePath();
-            c.fill();
-        }
-        c.restore();
-    }
-
-    // Dibuja un chalet alpino de madera con balcón, nieve gruesa y luz cálida
-    function drawAlpineChalet(c, x, y, scale) {
-        c.save();
-        c.translate(x, y);
-        c.scale(scale, scale);
-
-        // Resplandor cálido sobre la nieve alrededor de la cabaña
-        var glow = c.createRadialGradient(0, -10, 4, 0, -6, 68);
-        glow.addColorStop(0, 'rgba(255, 194, 102, 0.42)');
-        glow.addColorStop(0.55, 'rgba(255, 168, 72, 0.14)');
-        glow.addColorStop(1, 'rgba(255, 168, 72, 0)');
-        c.fillStyle = glow;
-        c.beginPath();
-        c.ellipse(0, -4, 68, 28, 0, 0, Math.PI * 2);
-        c.fill();
-
-        // Cuerpo de madera con tablones horizontales
-        var woodGrad = c.createLinearGradient(-36, -42, 36, 0);
-        woodGrad.addColorStop(0, '#4a2b1a');
-        woodGrad.addColorStop(0.6, '#381f12');
-        woodGrad.addColorStop(1, '#26140b');
-        c.fillStyle = woodGrad;
-        c.fillRect(-36, -40, 72, 40);
-
-        c.strokeStyle = 'rgba(20, 10, 5, 0.45)';
-        c.lineWidth = 1;
-        for (var ly = -35; ly < 0; ly += 5) {
-            c.beginPath();
-            c.moveTo(-36, ly); c.lineTo(36, ly);
-            c.stroke();
-        }
-
-        // Balcón de madera
-        c.fillStyle = '#24130a';
-        c.fillRect(-39, -21, 78, 4);
-        c.fillRect(-39, -27, 78, 2);
-
-        // Chimenea de piedra
-        c.fillStyle = '#3c424a';
-        c.fillRect(16, -66, 9, 18);
-        c.fillStyle = '#f5f8fc';
-        c.fillRect(15, -68, 11, 3.5);
-
-        // Tejado a dos aguas con nieve gruesa
-        c.fillStyle = '#24140c';
-        c.beginPath();
-        c.moveTo(-44, -38);
-        c.lineTo(0, -68);
-        c.lineTo(44, -38);
-        c.closePath();
-        c.fill();
-
-        var snowRoof = c.createLinearGradient(0, -70, 0, -36);
-        snowRoof.addColorStop(0, '#ffffff');
-        snowRoof.addColorStop(1, '#dce6f2');
-        c.fillStyle = snowRoof;
-        c.beginPath();
-        c.moveTo(-46, -39);
-        c.lineTo(0, -71);
-        c.lineTo(46, -39);
-        c.lineTo(42, -34);
-        c.lineTo(0, -61);
-        c.lineTo(-42, -34);
-        c.closePath();
-        c.fill();
-
-        // Ventanas iluminadas cálidas
-        var winCoords = [[-24, -33], [-5, -33], [14, -33], [-22, -15], [12, -15]];
-        for (var w = 0; w < winCoords.length; w++) {
-            var wx = winCoords[w][0], wy = winCoords[w][1];
-            c.fillStyle = '#ffcf70';
-            c.fillRect(wx, wy, 11, 10);
-            c.strokeStyle = '#221209';
-            c.lineWidth = 1.2;
-            c.strokeRect(wx, wy, 11, 10);
-            c.beginPath();
-            c.moveTo(wx + 5.5, wy); c.lineTo(wx + 5.5, wy + 10);
-            c.moveTo(wx, wy + 5); c.lineTo(wx + 11, wy + 5);
-            c.stroke();
-        }
-        c.restore();
-    }
-
-    // Dibuja el viaducto de arcos de piedra y las vías férreas completas sobre la curva
-    function drawRailwayAndViaduct(c, track, W, H) {
-        var samples = track.samples;
-
-        // 1. Arcos del viaducto de piedra en los tramos elevados (izquierda lejana y puente bajo la villa)
-        c.fillStyle = '#323a46';
-        c.strokeStyle = '#1d232c';
-        c.lineWidth = 1.2;
-        for (var i = 4; i < samples.length - 18; i += 14) {
-            var p = samples[i];
-            var normY = p.y / H;
-            // Dibujar pilares de piedra solo en las zonas de viaducto (tramo izquierdo y puente derecho)
-            if ((normY < 0.56) || (p.x / W > 0.62 && normY < 0.76)) {
-                var pierW = 14 * p.s + 4;
-                var pierH = 48 * p.s + 12;
-                c.fillRect(p.x - pierW * 0.5, p.y + 2, pierW, pierH);
-                c.strokeRect(p.x - pierW * 0.5, p.y + 2, pierW, pierH);
-            }
-        }
-
-        // 2. Terraplén de balasto y borde de nieve
-        c.lineCap = 'round';
-        c.lineJoin = 'round';
-
-        c.beginPath();
-        for (var j = 0; j < samples.length; j++) {
-            if (j === 0) c.moveTo(samples[j].x, samples[j].y + 3);
-            else c.lineTo(samples[j].x, samples[j].y + 3);
-        }
-        c.strokeStyle = '#e8eff7';
-        c.lineWidth = 24;
-        c.stroke();
-
-        c.beginPath();
-        for (var k = 0; k < samples.length; k++) {
-            if (k === 0) c.moveTo(samples[k].x, samples[k].y + 1);
-            else c.lineTo(samples[k].x, samples[k].y + 1);
-        }
-        c.strokeStyle = '#2d3540';
-        c.lineWidth = 14;
-        c.stroke();
-
-        // 3. Durmientes de madera en perspectiva real
-        for (var d = 0; d < track.totalLen; d += 11) {
-            var st = sampleTrack(track, d);
-            if (!st.visible) continue;
-            var sw = 18 * st.s + 3;
-            var sh = 3.2 * st.s + 0.8;
-            c.save();
-            c.translate(st.x, st.y + 1);
-            c.rotate(st.angle);
-            c.fillStyle = '#36241b';
-            c.fillRect(-sh * 0.5, -sw * 0.5, sh, sw);
-            c.restore();
-            // Avanzar más rápido cuando está cerca para mantener espaciado en perspectiva
-            d += st.s * 7;
-        }
-
-        // 4. Rieles de acero brillante (riel superior e inferior)
-        for (var railOffset = -3.2; railOffset <= 3.2; railOffset += 6.4) {
-            c.beginPath();
-            for (var m = 0; m < samples.length; m++) {
-                var sm = samples[m];
-                var ry = sm.y + railOffset * sm.s;
-                if (m === 0) c.moveTo(sm.x, ry);
-                else c.lineTo(sm.x, ry);
-            }
-            c.strokeStyle = '#b8c4d0';
-            c.lineWidth = 1.8;
-            c.stroke();
-        }
-    }
-
-    // Renderiza toda la escena alpina de fondo en código cada vez que cambia el tamaño de pantalla
-    function renderBackdrop() {
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        var W = window.innerWidth;
-        var H = window.innerHeight;
-        bgCanvas.width = Math.floor(W * dpr);
-        bgCanvas.height = Math.floor(H * dpr);
-        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        // 1. Cielo de atardecer alpino
-        var sky = bgCtx.createLinearGradient(0, 0, 0, H * 0.72);
-        sky.addColorStop(0.00, '#0f1c30');
-        sky.addColorStop(0.32, '#243a57');
-        sky.addColorStop(0.56, '#69586d');
-        sky.addColorStop(0.76, '#dc8664');
-        sky.addColorStop(0.92, '#f5c08e');
-        sky.addColorStop(1.00, '#cfdbe8');
-        bgCtx.fillStyle = sky;
-        bgCtx.fillRect(0, 0, W, H);
-
-        // Resplandor solar cálido en el horizonte izquierdo-central
-        var sun = bgCtx.createRadialGradient(W * 0.30, H * 0.44, 10, W * 0.30, H * 0.44, W * 0.36);
-        sun.addColorStop(0, 'rgba(255, 242, 206, 0.92)');
-        sun.addColorStop(0.42, 'rgba(242, 150, 98, 0.44)');
-        sun.addColorStop(1, 'rgba(36, 58, 87, 0)');
-        bgCtx.fillStyle = sun;
-        bgCtx.fillRect(0, 0, W, H * 0.75);
-
-        // 2. Cordilleras lejanas esculpidas con ruido fractal
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, H * 0.65);
-        for (var x = 0; x <= W; x += 8) {
-            var n = fbm1D(x * 0.0045 + 1.2);
-            var ridge = H * 0.46 - n * H * 0.22 - Math.sin((x / W) * Math.PI) * H * 0.06;
-            bgCtx.lineTo(x, ridge);
-        }
-        bgCtx.lineTo(W, H * 0.70);
-        bgCtx.closePath();
-        var farMtnGrad = bgCtx.createLinearGradient(0, H * 0.24, 0, H * 0.62);
-        farMtnGrad.addColorStop(0, '#5a6e87');
-        farMtnGrad.addColorStop(1, '#26384e');
-        bgCtx.fillStyle = farMtnGrad;
-        bgCtx.fill();
-
-        // Gran montaña rocosa oscura a la derecha detrás de la villa
-        bgCtx.beginPath();
-        bgCtx.moveTo(W * 0.42, H * 0.58);
-        for (var rx = W * 0.42; rx <= W; rx += 8) {
-            var tR = (rx - W * 0.42) / (W * 0.58);
-            var rn = fbm1D(rx * 0.007 + 5.4);
-            var peakY = H * 0.52 - Math.pow(tR, 0.85) * H * 0.44 - rn * H * 0.12;
-            bgCtx.lineTo(rx, peakY);
-        }
-        bgCtx.lineTo(W, H * 0.75);
-        bgCtx.closePath();
-        bgCtx.fillStyle = '#1b293b';
-        bgCtx.fill();
-
-        // Niebla cálida en el fondo del valle
-        var mist = bgCtx.createLinearGradient(0, H * 0.38, 0, H * 0.62);
-        mist.addColorStop(0, 'rgba(243, 192, 146, 0)');
-        mist.addColorStop(0.5, 'rgba(218, 226, 238, 0.36)');
-        mist.addColorStop(1, 'rgba(186, 204, 224, 0)');
-        bgCtx.fillStyle = mist;
-        bgCtx.fillRect(0, H * 0.38, W, H * 0.24);
-
-        // 3. Ladera derecha nevada donde se asienta la villa (zona derecha, lejos de la vía)
-        var slopeGrad = bgCtx.createLinearGradient(W * 0.5, H * 0.28, W, H * 0.72);
-        slopeGrad.addColorStop(0, '#dbe6f2');
-        slopeGrad.addColorStop(0.55, '#bfd0e3');
-        slopeGrad.addColorStop(1, '#98afc9');
-        bgCtx.fillStyle = slopeGrad;
-        bgCtx.beginPath();
-        bgCtx.moveTo(W * 0.44, H * 0.62);
-        bgCtx.quadraticCurveTo(W * 0.68, H * 0.44, W, H * 0.30);
-        bgCtx.lineTo(W, H * 0.76);
-        bgCtx.lineTo(W * 0.40, H * 0.76);
-        bgCtx.closePath();
-        bgCtx.fill();
-
-        // 4. VILLA ALPINA EN LA LADERA DERECHA (Todas las cabañas agrupadas a la derecha, dejando libre la orilla)
-        var chalets = [
-            [0.86, 0.35, 0.52], [0.78, 0.38, 0.58], [0.93, 0.39, 0.62],
-            [0.71, 0.43, 0.68], [0.82, 0.44, 0.74], [0.91, 0.46, 0.78],
-            [0.64, 0.49, 0.78], [0.75, 0.50, 0.86], [0.87, 0.53, 0.94],
-            [0.58, 0.55, 0.82], [0.69, 0.57, 0.96], [0.82, 0.60, 1.06],
-            [0.93, 0.62, 1.12]
-        ];
-        for (var c = 0; c < chalets.length; c++) {
-            drawAlpineChalet(bgCtx, chalets[c][0] * W, chalets[c][1] * H, chalets[c][2]);
-        }
-
-        // Sendero iluminado dentro de la villa (a la derecha)
-        bgCtx.strokeStyle = 'rgba(255, 212, 134, 0.32)';
-        bgCtx.lineWidth = 14;
-        bgCtx.lineCap = 'round';
-        bgCtx.beginPath();
-        bgCtx.moveTo(W * 0.88, H * 0.63);
-        bgCtx.quadraticCurveTo(W * 0.76, H * 0.61, W * 0.64, H * 0.58);
-        bgCtx.stroke();
-
-        // 5. Terreno nevado del valle izquierdo y terraza frontal
-        var valleyGrad = bgCtx.createLinearGradient(0, H * 0.48, 0, H);
-        valleyGrad.addColorStop(0, '#b5c7dc');
-        valleyGrad.addColorStop(0.35, '#dce6f2');
-        valleyGrad.addColorStop(0.75, '#eef4fa');
-        valleyGrad.addColorStop(1, '#c8d6e6');
-        bgCtx.fillStyle = valleyGrad;
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, H * 0.46);
-        bgCtx.quadraticCurveTo(W * 0.28, H * 0.56, W * 0.55, H * 0.64);
-        bgCtx.quadraticCurveTo(W * 0.80, H * 0.68, W, H * 0.66);
-        bgCtx.lineTo(W, H);
-        bgCtx.lineTo(0, H);
-        bgCtx.closePath();
-        bgCtx.fill();
-
-        // Pinos alpinos nevados en la ladera izquierda y entre la villa y las vías
-        var backPines = [
-            [0.04, 0.50, 0.62], [0.11, 0.52, 0.58], [0.22, 0.55, 0.64], [0.30, 0.58, 0.70],
-            [0.38, 0.60, 0.74], [0.47, 0.61, 0.78], [0.53, 0.62, 0.82], [0.96, 0.68, 1.15]
-        ];
-        for (var bp = 0; bp < backPines.length; bp++) {
-            drawRealisticPine(bgCtx, backPines[bp][0] * W, backPines[bp][1] * H, backPines[bp][2]);
-        }
-
-        // 6. VÍAS FÉRREAS Y VIADUCTO POR LA ORILLA EXTERIOR (Exactamente donde pasará el tren)
-        var track = buildTrackCurve(W, H);
-        drawRailwayAndViaduct(bgCtx, track, W, H);
-
-        // 7. Pinos en primer plano izquierdo que enmarcan la escena
-        drawRealisticPine(bgCtx, W * 0.03, H * 0.82, 1.45);
-        drawRealisticPine(bgCtx, W * 0.10, H * 0.76, 1.05);
-        drawRealisticPine(bgCtx, W * 0.97, H * 0.84, 1.35);
-    }
-
-    renderBackdrop();
-    window.addEventListener('resize', renderBackdrop);
-
-    // --- CAPA 2: ANIMACIÓN DEL TREN DANDELION STAR SOBRE LAS VÍAS ---
-    function resizeTrainCanvas() {
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        trainCanvas.width = Math.floor(window.innerWidth * dpr);
-        trainCanvas.height = Math.floor(window.innerHeight * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resizeTrainCanvas();
-    window.addEventListener('resize', resizeTrainCanvas);
-
-    function drawLuxuryCoach(c, w, h, wheelPhase, isTender) {
-        c.fillStyle = 'rgba(8, 14, 22, 0.48)';
-        c.beginPath();
-        c.ellipse(0, 2, w * 0.52, 4.2, 0, 0, Math.PI * 2);
-        c.fill();
-
-        c.fillStyle = '#15191c';
-        c.fillRect(-w * 0.48, -h * 0.22, w * 0.96, h * 0.11);
-
-        var wheelX = isTender ? [-w * 0.32, -w * 0.14, w * 0.14, w * 0.32] : [-w * 0.35, -w * 0.21, w * 0.21, w * 0.35];
-        var wr = h * 0.105;
-        for (var i = 0; i < wheelX.length; i++) {
-            var wx = wheelX[i];
-            c.fillStyle = '#1d2226';
-            c.beginPath();
-            c.arc(wx, -wr, wr, 0, Math.PI * 2);
-            c.fill();
-            c.strokeStyle = '#aeb9c4';
-            c.lineWidth = 1.5;
-            c.stroke();
-
-            c.save();
-            c.translate(wx, -wr);
-            c.rotate(wheelPhase);
-            c.strokeStyle = '#6c7782';
-            c.lineWidth = 1;
-            c.beginPath();
-            c.moveTo(-wr * 0.8, 0); c.lineTo(wr * 0.8, 0);
-            c.moveTo(0, -wr * 0.8); c.lineTo(0, wr * 0.8);
-            c.stroke();
-            c.fillStyle = '#dfc173';
-            c.beginPath();
-            c.arc(0, 0, wr * 0.28, 0, Math.PI * 2);
-            c.fill();
-            c.restore();
-        }
-
-        if (isTender) {
-            c.fillStyle = '#161b1e';
-            c.beginPath();
-            c.moveTo(-w * 0.42, -h * 0.74);
-            c.quadraticCurveTo(0, -h * 0.98, w * 0.42, -h * 0.74);
-            c.closePath();
-            c.fill();
-        }
-
-        var bodyTop = isTender ? -h * 0.74 : -h * 0.82;
-        var bodyH = isTender ? h * 0.53 : h * 0.61;
-        var grad = c.createLinearGradient(0, bodyTop, 0, bodyTop + bodyH);
-        grad.addColorStop(0, '#235445');
-        grad.addColorStop(0.35, '#153b2f');
-        grad.addColorStop(1, '#0b211a');
-        c.fillStyle = grad;
-        c.beginPath();
-        c.roundRect(-w * 0.47, bodyTop, w * 0.94, bodyH, 3);
-        c.fill();
-        c.strokeStyle = '#081712';
-        c.lineWidth = 1.2;
-        c.stroke();
-
-        var stripeY = bodyTop + bodyH * 0.64;
-        c.strokeStyle = '#ebd084';
-        c.lineWidth = 1.2;
-        c.beginPath();
-        c.moveTo(-w * 0.45, stripeY); c.lineTo(w * 0.45, stripeY);
-        c.moveTo(-w * 0.45, stripeY + 3.2); c.lineTo(w * 0.45, stripeY + 3.2);
-        c.stroke();
-
-        if (w > 60) {
-            c.fillStyle = '#f5e0a3';
-            c.font = 'bold ' + Math.max(6, Math.round(h * 0.085)) + 'px Georgia, serif';
-            c.textAlign = 'center';
-            c.textBaseline = 'middle';
-            c.fillText('DANDELION STAR', 0, stripeY + bodyH * 0.21);
-        }
-
-        if (!isTender) {
-            var winCount = 5;
-            var usable = w * 0.74;
-            var slot = usable / winCount;
-            var winW = slot * 0.68;
-            var winH = bodyH * 0.44;
-            var winY = bodyTop + bodyH * 0.12;
-
-            for (var k = 0; k < winCount; k++) {
-                var wx = -usable * 0.5 + k * slot + (slot - winW) * 0.5;
-                var wGrad = c.createLinearGradient(0, winY, 0, winY + winH);
-                wGrad.addColorStop(0, '#fff3c4');
-                wGrad.addColorStop(0.6, '#f6c468');
-                wGrad.addColorStop(1, '#c98838');
-                c.fillStyle = wGrad;
-                c.beginPath();
-                c.roundRect(wx, winY, winW, winH, 2.5);
-                c.fill();
-
-                c.strokeStyle = '#f3efe6';
-                c.lineWidth = 1.3;
-                c.stroke();
-            }
-
-            var roofH = h * 0.16;
-            var roofGrad = c.createLinearGradient(0, bodyTop - roofH, 0, bodyTop);
-            roofGrad.addColorStop(0, '#ffffff');
-            roofGrad.addColorStop(0.65, '#ece8de');
-            roofGrad.addColorStop(1, '#bcb7ab');
-            c.fillStyle = roofGrad;
-            c.beginPath();
-            c.moveTo(-w * 0.49, bodyTop);
-            c.quadraticCurveTo(-w * 0.48, bodyTop - roofH, -w * 0.40, bodyTop - roofH);
-            c.lineTo(w * 0.40, bodyTop - roofH);
-            c.quadraticCurveTo(w * 0.48, bodyTop - roofH, w * 0.49, bodyTop);
-            c.closePath();
-            c.fill();
-        }
-    }
-
-    function drawLocomotive(c, w, h, wheelPhase) {
-        c.fillStyle = 'rgba(8, 14, 22, 0.52)';
-        c.beginPath();
-        c.ellipse(0, 2, w * 0.52, 4.8, 0, 0, Math.PI * 2);
-        c.fill();
-
-        c.fillStyle = '#14181b';
-        c.fillRect(-w * 0.48, -h * 0.24, w * 0.90, h * 0.12);
-        c.beginPath();
-        c.moveTo(w * 0.40, -h * 0.22);
-        c.lineTo(w * 0.51, -h * 0.02);
-        c.lineTo(w * 0.40, -h * 0.02);
-        c.closePath();
-        c.fillStyle = '#1f262b';
-        c.fill();
-        c.strokeStyle = '#dfc173';
-        c.lineWidth = 1.2;
-        c.stroke();
-
-        var drivers = [-w * 0.14, w * 0.03, w * 0.20];
-        var dr = h * 0.155;
-        for (var i = 0; i < drivers.length; i++) {
-            c.fillStyle = '#191e22';
-            c.beginPath();
-            c.arc(drivers[i], -dr, dr, 0, Math.PI * 2);
-            c.fill();
-            c.strokeStyle = '#bcc6d0';
-            c.lineWidth = 2;
-            c.stroke();
-
-            c.save();
-            c.translate(drivers[i], -dr);
-            c.rotate(wheelPhase);
-            c.strokeStyle = '#68737d';
-            c.lineWidth = 1.2;
-            for (var a = 0; a < 4; a++) {
-                c.rotate(Math.PI / 4);
-                c.beginPath();
-                c.moveTo(-dr * 0.85, 0); c.lineTo(dr * 0.85, 0);
-                c.stroke();
-            }
-            c.fillStyle = '#e5c66e';
-            c.beginPath();
-            c.arc(0, 0, dr * 0.26, 0, Math.PI * 2);
-            c.fill();
-            c.restore();
-        }
-
-        var rodOx = Math.cos(wheelPhase) * dr * 0.35;
-        var rodOy = Math.sin(wheelPhase) * dr * 0.35;
-        c.strokeStyle = '#ebd084';
-        c.lineWidth = 2.5;
-        c.beginPath();
-        c.moveTo(drivers[0] + rodOx, -dr + rodOy);
-        c.lineTo(drivers[2] + rodOx, -dr + rodOy);
-        c.stroke();
-
-        var cabW = w * 0.29;
-        var cabH = h * 0.64;
-        var cabTop = -h * 0.84;
-        var cabGrad = c.createLinearGradient(0, cabTop, 0, cabTop + cabH);
-        cabGrad.addColorStop(0, '#225243');
-        cabGrad.addColorStop(1, '#0b211a');
-        c.fillStyle = cabGrad;
-        c.fillRect(-w * 0.46, cabTop, cabW, cabH);
-
-        c.fillStyle = '#ffe39e';
-        c.fillRect(-w * 0.43, cabTop + cabH * 0.14, cabW * 0.36, cabH * 0.34);
-        c.fillRect(-w * 0.43 + cabW * 0.44, cabTop + cabH * 0.14, cabW * 0.36, cabH * 0.34);
-
-        c.fillStyle = '#f8f6f0';
-        c.beginPath();
-        c.moveTo(-w * 0.49, cabTop);
-        c.quadraticCurveTo(-w * 0.31, cabTop - h * 0.12, -w * 0.14, cabTop);
-        c.closePath();
-        c.fill();
-
-        var boilerTop = -h * 0.72;
-        var boilerH = h * 0.48;
-        var bGrad = c.createLinearGradient(0, boilerTop, 0, boilerTop + boilerH);
-        bGrad.addColorStop(0, '#184033');
-        bGrad.addColorStop(0.32, '#2d6856');
-        bGrad.addColorStop(0.75, '#112e25');
-        bGrad.addColorStop(1, '#081813');
-        c.fillStyle = bGrad;
-        c.fillRect(-w * 0.17, boilerTop, w * 0.44, boilerH);
-
-        c.strokeStyle = '#ebd084';
-        c.lineWidth = 1.4;
-        c.beginPath();
-        c.moveTo(-w * 0.02, boilerTop); c.lineTo(-w * 0.02, boilerTop + boilerH);
-        c.moveTo(w * 0.13, boilerTop);  c.lineTo(w * 0.13, boilerTop + boilerH);
-        c.stroke();
-
-        c.fillStyle = '#1b2024';
-        c.fillRect(w * 0.27, boilerTop - 1, w * 0.15, boilerH + 1);
-        c.beginPath();
-        c.moveTo(w * 0.32, boilerTop);
-        c.lineTo(w * 0.30, boilerTop - h * 0.24);
-        c.lineTo(w * 0.39, boilerTop - h * 0.24);
-        c.lineTo(w * 0.37, boilerTop);
-        c.closePath();
-        c.fill();
-
-        var lampX = w * 0.42;
-        var lampY = boilerTop + boilerH * 0.35;
-        var beam = c.createRadialGradient(lampX, lampY, 2, lampX + w * 0.35, lampY + 12, w * 0.42);
-        beam.addColorStop(0, 'rgba(255, 244, 196, 0.82)');
-        beam.addColorStop(0.5, 'rgba(255, 214, 128, 0.22)');
-        beam.addColorStop(1, 'rgba(255, 214, 128, 0)');
-        c.fillStyle = beam;
-        c.beginPath();
-        c.moveTo(lampX, lampY - 3);
-        c.lineTo(lampX + w * 0.45, lampY - 26);
-        c.lineTo(lampX + w * 0.45, lampY + 34);
-        c.lineTo(lampX, lampY + 3);
-        c.closePath();
-        c.fill();
-
-        c.fillStyle = '#fff6cc';
-        c.beginPath();
-        c.arc(lampX, lampY, 3.6, 0, Math.PI * 2);
-        c.fill();
-    }
-
-    var smokePuffs = [];
-    var villageChimneys = [
-        { x: 0.72, y: 0.40 }, { x: 0.83, y: 0.41 },
-        { x: 0.76, y: 0.47 }, { x: 0.88, y: 0.49 }
-    ];
-    var villageTimer = 0;
-    var locoSmokeTimer = 0;
-
-    function addSmoke(x, y, scale, isVillage) {
-        smokePuffs.push({
-            x: x, y: y,
-            vx: (isVillage ? 5 : -14) * scale + (Math.random() - 0.5) * 4,
-            vy: -(isVillage ? 22 : 48) * scale - Math.random() * 10 * scale,
-            r: (isVillage ? 3.5 : 5.2) * scale,
-            maxR: (isVillage ? 20 : 32) * scale,
-            age: 0,
-            life: isVillage ? 3.2 : 2.2,
-            alpha: isVillage ? 0.34 : 0.62
-        });
-    }
-
-    var snowflakes = [];
-    for (var sf = 0; sf < 55; sf++) {
-        snowflakes.push({
-            x: Math.random(),
-            y: Math.random(),
-            r: 0.8 + Math.random() * 1.5,
-            vy: 0.014 + Math.random() * 0.022,
-            vx: (Math.random() - 0.5) * 0.01
-        });
-    }
-
-    var headDist = 0;
-    var wheelPhase = 0;
-    var lastTime = performance.now();
-
-    function animateTrain(now) {
-        var dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-
-        var W = window.innerWidth;
-        var H = window.innerHeight;
-        ctx.clearRect(0, 0, W, H);
-
-        var track = buildTrackCurve(W, H);
-        var probe = sampleTrack(track, Math.min(track.totalLen - 1, headDist));
-        var speed = 46 + 165 * probe.s;
-        headDist += speed * dt;
-        wheelPhase += (speed * 0.065) * dt;
-
-        if (headDist > track.totalLen + 600) {
-            headDist = 0;
-        }
-
-        villageTimer += dt;
-        if (villageTimer > 0.32) {
-            villageTimer = 0;
-            var ch = villageChimneys[Math.floor(Math.random() * villageChimneys.length)];
-            addSmoke(ch.x * W, ch.y * H, 0.65, true);
-        }
-
-        var modules = [
-            { type: 'loco',   len: 170, height: 80 },
-            { type: 'tender', len: 105, height: 72 },
-            { type: 'coach',  len: 154, height: 80 },
-            { type: 'coach',  len: 154, height: 80 }
-        ];
-
-        var positions = [];
-        var cursor = headDist;
-        for (var m = 0; m < modules.length; m++) {
-            var st = sampleTrack(track, cursor);
-            positions.push(st);
-            var nextHalf = (m < modules.length - 1) ? (modules[m].len * 0.5 + modules[m + 1].len * 0.5 + 3) : 0;
-            cursor -= nextHalf * Math.max(0.13, st.s);
-        }
-
-        for (var idx = modules.length - 1; idx >= 0; idx--) {
-            var mod = modules[idx];
-            var p = positions[idx];
-            if (!p.visible) continue;
-
-            var fade = Math.min(1, (headDist - idx * 14) / 24);
-            if (fade <= 0.02) continue;
-
-            ctx.save();
-            ctx.globalAlpha = fade;
-            ctx.translate(p.x, p.y);
-
-            var flipX = 1;
-            var deg = p.angle;
-            if (Math.cos(p.angle) < -0.05) {
-                flipX = -1;
-                deg = p.angle - Math.PI;
-            }
-            var maxTilt = 0.28;
-            if (deg > maxTilt) deg = maxTilt;
-            if (deg < -maxTilt) deg = -maxTilt;
-
-            ctx.rotate(deg);
-            ctx.scale(p.s * flipX, p.s);
-
-            if (mod.type === 'loco') {
-                drawLocomotive(ctx, mod.len, mod.height, wheelPhase);
-            } else {
-                drawLuxuryCoach(ctx, mod.len, mod.height, wheelPhase, mod.type === 'tender');
-            }
-            ctx.restore();
-
-            if (idx > 0 && positions[idx - 1].visible) {
-                var pPrev = positions[idx - 1];
-                ctx.strokeStyle = '#c8a956';
-                ctx.lineWidth = Math.max(1, 2.2 * p.s);
-                ctx.beginPath();
-                ctx.moveTo(p.x, p.y - 6 * p.s);
-                ctx.lineTo(pPrev.x, pPrev.y - 6 * pPrev.s);
-                ctx.stroke();
-            }
-
-            if (mod.type === 'loco' && p.x > -40 && p.x < W + 40) {
-                locoSmokeTimer += dt;
-                if (locoSmokeTimer > 0.045) {
-                    locoSmokeTimer = 0;
-                    var chimX = p.x + (mod.len * 0.34) * p.s * flipX;
-                    var chimY = p.y - (mod.height * 0.94) * p.s;
-                    addSmoke(chimX, chimY, p.s, false);
-                }
-            }
-        }
-
-        for (var s = smokePuffs.length - 1; s >= 0; s--) {
-            var sp = smokePuffs[s];
-            sp.age += dt;
-            if (sp.age >= sp.life) {
-                smokePuffs.splice(s, 1);
-                continue;
-            }
-            var t = sp.age / sp.life;
-            sp.x += sp.vx * dt;
-            sp.y += sp.vy * dt;
-            sp.vy *= Math.pow(0.55, dt);
-            var curR = sp.r + (sp.maxR - sp.r) * Math.pow(t, 0.75);
-            var a = sp.alpha * Math.sin(Math.min(1, t * 4) * Math.PI * 0.5) * Math.pow(1 - t, 1.5);
-            if (a <= 0.005) continue;
-
-            var rg = ctx.createRadialGradient(sp.x, sp.y, curR * 0.1, sp.x, sp.y, curR);
-            rg.addColorStop(0, 'rgba(246, 250, 255, ' + a.toFixed(3) + ')');
-            rg.addColorStop(0.5, 'rgba(218, 228, 240, ' + (a * 0.55).toFixed(3) + ')');
-            rg.addColorStop(1, 'rgba(218, 228, 240, 0)');
-            ctx.fillStyle = rg;
-            ctx.beginPath();
-            ctx.arc(sp.x, sp.y, curR, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-        for (var f = 0; f < snowflakes.length; f++) {
-            var fl = snowflakes[f];
-            fl.y += fl.vy * dt;
-            fl.x += fl.vx * dt;
-            if (fl.y > 1) { fl.y = -0.02; fl.x = Math.random(); }
-            if (fl.x > 1) fl.x = 0;
-            if (fl.x < 0) fl.x = 1;
-            ctx.beginPath();
-            ctx.arc(fl.x * W, fl.y * H, fl.r, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        requestAnimationFrame(animateTrain);
-    }
-    requestAnimationFrame(animateTrain);
-})();
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function () {
     var canvas = document.getElementById('ds3dAlpineCanvas');
     if (!canvas || typeof THREE === 'undefined') return;
 
-    // 1. RENDERIZADOR CINEMATOGRÁFICO
+    var oldCorridor = document.getElementById('dsTrainCorridor');
+    if (oldCorridor) oldCorridor.style.display = 'none';
+
+    // 1. RENDERIZADOR WEBGL 3D CON SOMBRAS SUAVES Y ACABADO CINEMATOGRÁFICO
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1284,45 +435,34 @@
     renderer.toneMappingExposure = 1.12;
 
     var scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x1f2d40, 0.0052);
+    scene.fog = new THREE.FogExp2(0x1f2d40, 0.0048);
 
     var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 650);
-    camera.position.set(-7, 15.5, 65);
-    camera.lookAt(3, 8.5, -18);
+    camera.position.set(0, 16.5, 64);
+    camera.lookAt(0, 8.2, -16);
 
-    // 2. TEXTURAS PROCEDURALES REALISTAS (CIELO DE ATARDECER, MADERA, PIEDRA Y NIEVE)
+    // 2. TEXTURAS PROCEDURALES 3D (CIELO ATARDECER, TRONCOS, PIEDRA DE VIADUCTO)
     function makeSkyTexture() {
         var c = document.createElement('canvas');
         c.width = 1024; c.height = 512;
         var ctx = c.getContext('2d');
         var g = ctx.createLinearGradient(0, 0, 0, 512);
-        g.addColorStop(0.00, '#0b1424');
-        g.addColorStop(0.30, '#1c2f4a');
-        g.addColorStop(0.50, '#5a4e66');
-        g.addColorStop(0.66, '#d98360');
-        g.addColorStop(0.76, '#f7c592');
-        g.addColorStop(0.88, '#c7d3e0');
+        g.addColorStop(0.00, '#0c1626');
+        g.addColorStop(0.28, '#1f3350');
+        g.addColorStop(0.48, '#62546c');
+        g.addColorStop(0.64, '#df8862');
+        g.addColorStop(0.75, '#f8c896');
+        g.addColorStop(0.88, '#cad6e4');
         g.addColorStop(1.00, '#8ba0b8');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, 1024, 512);
 
-        // Resplandor solar y nubes suaves iluminadas desde abajo
-        var sun = ctx.createRadialGradient(360, 355, 8, 360, 355, 310);
+        var sun = ctx.createRadialGradient(340, 355, 8, 340, 355, 300);
         sun.addColorStop(0, 'rgba(255, 244, 212, 0.96)');
-        sun.addColorStop(0.38, 'rgba(244, 152, 98, 0.52)');
-        sun.addColorStop(1, 'rgba(28, 47, 74, 0)');
+        sun.addColorStop(0.4, 'rgba(244, 152, 98, 0.52)');
+        sun.addColorStop(1, 'rgba(31, 51, 80, 0)');
         ctx.fillStyle = sun;
         ctx.fillRect(0, 0, 1024, 512);
-
-        for (var i = 0; i < 28; i++) {
-            var cx = (i * 73) % 1024;
-            var cy = 220 + (i % 7) * 22;
-            var cg = ctx.createRadialGradient(cx, cy, 5, cx, cy, 95);
-            cg.addColorStop(0, i % 2 === 0 ? 'rgba(255,214,178,0.22)' : 'rgba(54,68,92,0.25)');
-            cg.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = cg;
-            ctx.fillRect(cx - 100, cy - 40, 200, 80);
-        }
         return new THREE.CanvasTexture(c);
     }
     scene.background = makeSkyTexture();
@@ -1334,9 +474,9 @@
         ctx.fillStyle = '#3b2113';
         ctx.fillRect(0, 0, 256, 256);
         for (var y = 0; y < 256; y += 16) {
-            ctx.fillStyle = (y % 32 === 0) ? '#2e180d' : '#4a2a19';
+            ctx.fillStyle = (y % 32 === 0) ? '#2c170c' : '#4b2b1a';
             ctx.fillRect(0, y, 256, 14);
-            ctx.fillStyle = '#1b0d06';
+            ctx.fillStyle = '#180b05';
             ctx.fillRect(0, y + 14, 256, 2);
         }
         var tex = new THREE.CanvasTexture(c);
@@ -1348,13 +488,13 @@
         var c = document.createElement('canvas');
         c.width = 256; c.height = 256;
         var ctx = c.getContext('2d');
-        ctx.fillStyle = '#3d434c';
+        ctx.fillStyle = '#3b414a';
         ctx.fillRect(0, 0, 256, 256);
         for (var r = 0; r < 16; r++) {
             var y = r * 16;
             var offset = (r % 2) * 16;
             for (var col = -1; col < 9; col++) {
-                var shade = 52 + ((r * 7 + col * 13) % 26);
+                var shade = 50 + ((r * 7 + col * 13) % 28);
                 ctx.fillStyle = 'rgb(' + shade + ',' + (shade + 4) + ',' + (shade + 10) + ')';
                 ctx.fillRect(col * 32 + offset + 1, y + 1, 30, 14);
             }
@@ -1368,18 +508,18 @@
     var woodTex = makeWoodTexture();
     var stoneTex = makeStoneTexture();
 
-    // 3. ILUMINACIÓN ATMOSFÉRICA REALISTA
+    // 3. ILUMINACIÓN ATMOSFÉRICA 3D
     var hemiLight = new THREE.HemisphereLight(0xa3c1e6, 0x324359, 0.88);
     scene.add(hemiLight);
 
     var sunLight = new THREE.DirectionalLight(0xffcba0, 1.55);
-    sunLight.position.set(-48, 36, -80);
+    sunLight.position.set(-48, 38, -82);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.camera.near = 10;
     sunLight.shadow.camera.far = 230;
-    var d = 78;
+    var d = 80;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
@@ -1391,7 +531,7 @@
     rimLight.position.set(45, 28, 52);
     scene.add(rimLight);
 
-    // 4. RUIDO FRACTAL PARA MONTAÑAS ESCARPADAS Y TERRENO NEVADO REALISTA
+    // 4. TERRENO ALPINO 3D CON VALLE CENTRAL Y MONTAÑAS EN AMBOS FLANCOS
     function hash2(x, z) {
         var n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
         return n - Math.floor(n);
@@ -1415,28 +555,27 @@
     }
 
     function terrainHeight(x, z) {
-        var detail = (fbm(x * 0.06, z * 0.06) - 0.5) * 4.2;
-        var ridgeDetail = Math.abs(fbm(x * 0.11 + 4.2, z * 0.11) - 0.5) * 6.5;
+        var detail = (fbm(x * 0.06, z * 0.06) - 0.5) * 3.8;
+        var ridgeDetail = Math.abs(fbm(x * 0.11 + 4.2, z * 0.11) - 0.5) * 6.0;
 
-        // Ladera derecha donde se asienta la villa
-        var rightSlope = Math.max(0, (x + 10) * 0.36) * Math.max(0, (-z + 24) * 0.023);
+        // Ladera suave en el centro-derecha donde se asienta la villa alpina
+        var villageSlope = Math.max(0, (x + 6) * 0.22) * Math.max(0, (-z + 18) * 0.018);
 
-        // Cordilleras escarpadas al fondo
+        // Cordillera lejana en V (valle abierto al centro-izquierda hacia el atardecer)
         var backMountains = 0;
-        if (z < -42) {
-            var distBack = -z - 42;
-            var peaks = 0.55 + 0.55 * Math.sin(x * 0.048 + 0.6) + 0.35 * Math.cos(x * 0.11);
-            backMountains = Math.pow(distBack, 1.38) * 0.38 * Math.max(0.25, peaks) + ridgeDetail * (distBack * 0.045);
+        if (z < -40) {
+            var distBack = -z - 40;
+            var valleyV = 0.45 + 0.65 * Math.min(1.4, Math.abs(x + 12) * 0.024);
+            backMountains = Math.pow(distBack, 1.36) * 0.36 * valleyV + ridgeDetail * (distBack * 0.04);
         }
 
-        // Cadena montañosa izquierda
-        var leftRidge = 0;
-        if (x < -34 && z < 16) {
-            leftRidge = Math.pow((-x - 34), 1.24) * 0.32 + ridgeDetail * 0.45;
-        }
+        // Laderas boscosas izquierda y derecha en primer plano/plano medio
+        var leftMountain = (x < -28 && z < 22) ? Math.pow((-x - 28), 1.25) * 0.36 + ridgeDetail * 0.4 : 0;
+        var rightMountain = (x > 26 && z < 18) ? Math.pow((x - 26), 1.26) * 0.38 + ridgeDetail * 0.4 : 0;
 
-        var frontBank = (z > 24) ? (z - 24) * 0.09 : 0;
-        return rightSlope + backMountains + leftRidge + detail + frontBank - 2.6;
+        // Terraza frontal para los rieles principales
+        var frontBank = (z > 24) ? (z - 24) * 0.08 : 0;
+        return villageSlope + backMountains + leftMountain + rightMountain + detail + frontBank - 2.4;
     }
 
     var terrainGeo = new THREE.PlaneGeometry(300, 240, 190, 150);
@@ -1451,31 +590,28 @@
         posAttr.setY(i, vy);
 
         var rockMask = fbm(vx * 0.15, vz * 0.15);
-        if (vy > 21 && rockMask > 0.44) {
-            colors.push(0.18, 0.22, 0.29); // Acantilado rocoso alpino
-        } else if (vy > 13) {
+        if (vy > 20 && rockMask > 0.43) {
+            colors.push(0.18, 0.22, 0.29); // Roca alpina oscura
+        } else if (vy > 12) {
             colors.push(0.88, 0.92, 0.97); // Nieve iluminada en cumbres
         } else {
-            colors.push(0.78, 0.85, 0.93); // Nieve del valle con tono frío realista
+            colors.push(0.79, 0.86, 0.94); // Nieve del valle
         }
     }
     terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     terrainGeo.computeVertexNormals();
 
-    var terrainMat = new THREE.MeshStandardMaterial({
-        vertexColors: true,
-        roughness: 0.86,
-        metalness: 0.02
-    });
-    var terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    var terrainMesh = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
+        vertexColors: true, roughness: 0.86, metalness: 0.02
+    }));
     terrainMesh.receiveShadow = true;
     scene.add(terrainMesh);
 
-    // 5. CHALETS ALPINOS DETALLADOS CON BALCONES, MARCOS Y CHIMENEAS HUMEANDO
+    // 5. CHALETS DE LA VILLA ALPINA EN EL VALLE CENTRAL-DERECHO
     var woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82 });
     var darkTimberMat = new THREE.MeshStandardMaterial({ color: 0x24130a, roughness: 0.88 });
-    var roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xf6f9fd, roughness: 0.68 });
-    var winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffca6b });
+    var roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xf7fafe, roughness: 0.66 });
+    var winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffcc6e });
     var chaletChimneys = [];
 
     function createDetailedChalet(x, z, scale) {
@@ -1483,29 +619,22 @@
         var y = terrainHeight(x, z);
         g.position.set(x, y - 0.35, z);
         g.scale.setScalar(scale);
-        g.rotation.y = -0.38 + Math.sin(x * 0.7) * 0.22;
+        g.rotation.y = -0.25 + Math.sin(x * 0.7) * 0.25;
 
-        // Basamento de piedra
         var base = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.7, 4.0), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9 }));
         base.position.y = 0.35;
         g.add(base);
 
-        // Cuerpo principal de madera
         var body = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.6, 3.8), woodMat);
         body.position.y = 1.9;
         body.castShadow = true;
         body.receiveShadow = true;
         g.add(body);
 
-        // Balcón frontal de madera
         var balcony = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.16, 0.75), darkTimberMat);
         balcony.position.set(0, 1.75, 2.15);
         g.add(balcony);
-        var rail = new THREE.Mesh(new THREE.BoxGeometry(5.1, 0.38, 0.08), darkTimberMat);
-        rail.position.set(0, 2.02, 2.48);
-        g.add(rail);
 
-        // Tejado a dos aguas grueso con aleros y nieve acumulada
         var roofShape = new THREE.Shape();
         roofShape.moveTo(-2.95, 0);
         roofShape.lineTo(0, 1.95);
@@ -1515,15 +644,13 @@
         roofShape.lineTo(-2.75, -0.25);
         roofShape.closePath();
 
-        var extrudeSettings = { depth: 4.4, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 };
-        var roofGeo = new THREE.ExtrudeGeometry(roofShape, extrudeSettings);
+        var roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 4.4, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 });
         roofGeo.translate(0, 0, -2.2);
         var roofMesh = new THREE.Mesh(roofGeo, roofSnowMat);
         roofMesh.position.y = 3.15;
         roofMesh.castShadow = true;
         g.add(roofMesh);
 
-        // Hastial triangular de madera bajo el techo
         var gableShape = new THREE.Shape();
         gableShape.moveTo(-2.4, 0);
         gableShape.lineTo(0, 1.65);
@@ -1535,13 +662,11 @@
         gableMesh.position.y = 3.15;
         g.add(gableMesh);
 
-        // Chimenea de piedra con gorro nevado
         var chim = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.35, 0.55), new THREE.MeshStandardMaterial({ map: stoneTex }));
         chim.position.set(1.25, 4.45, 0.3);
         g.add(chim);
         chaletChimneys.push(new THREE.Vector3(x + 1.1 * scale, y + 4.9 * scale, z));
 
-        // Ventanas iluminadas en dos niveles con marcos oscuros
         var winRows = [1.25, 2.45];
         for (var r = 0; r < winRows.length; r++) {
             for (var wx = -1.45; wx <= 1.45; wx += 1.45) {
@@ -1554,26 +679,25 @@
             }
         }
 
-        // Luz cálida ambiental proyectada sobre la nieve alrededor de la cabaña
-        var pLight = new THREE.PointLight(0xffa63b, 1.25 * scale, 14 * scale);
+        var pLight = new THREE.PointLight(0xffa63b, 1.35 * scale, 15 * scale);
         pLight.position.set(0, 1.8, 3.0);
         g.add(pLight);
 
         scene.add(g);
     }
 
+    // Chalets concentrados en el valle centro-derecho (rodeados por la curva de las vías)
     var chalets = [
-        [13, -16, 1.08], [22, -12, 1.22], [31, -8,  1.32],
-        [17, -26, 0.98], [26, -22, 1.12], [35, -18, 1.18],
-        [22, -36, 0.88], [31, -32, 0.96], [40, -28, 1.02],
-        [27, -46, 0.76], [36, -42, 0.84], [10, -7,  1.02],
-        [19, -5,  1.15], [28, -2,  1.25]
+        [-4, -10, 1.08], [5,  -12, 1.02], [13, -15, 0.96],
+        [-1, -20, 0.92], [8,  -22, 0.88], [16, -24, 0.85],
+        [4,  -30, 0.80], [13, -32, 0.78], [21, -34, 0.75],
+        [10, -40, 0.70], [19, -42, 0.68]
     ];
     for (var c = 0; c < chalets.length; c++) {
         createDetailedChalet(chalets[c][0], chalets[c][1], chalets[c][2]);
     }
 
-    // 6. ABETOS ALPINOS FRONDOSOS Y NEVADOS (5 NIVELES DE RAMAS IRREGULARES)
+    // 6. BOSQUE DE ABETOS ALPINOS NEVADOS (INCLUYE EL BOSQUECILLO CENTRAL RODEADO POR LA CURVA)
     var trunkMat = new THREE.MeshStandardMaterial({ color: 0x21130b, roughness: 0.92 });
     var foliageMat = new THREE.MeshStandardMaterial({ color: 0x112624, roughness: 0.88 });
 
@@ -1606,42 +730,49 @@
     }
 
     var pineCoords = [
-        [-45, -24, 1.35], [-39, -17, 1.15], [-33, -10, 1.25], [-28, -28, 1.45],
-        [-21, -20, 1.18], [-15, -13, 1.05], [-8,  -25, 1.30], [1,   -18, 1.18],
-        [-42, 4,   1.55], [-36, 10,  1.40], [-30, 16,  1.25], [-46, 22,  1.75],
-        [-38, 29,  1.62], [-28, 35,  1.48], [-19, 39,  1.32], [38,  6,   1.42],
-        [44,  14,  1.58], [34,  18,  1.35], [3,   -38, 1.15], [11,  -44, 1.05],
-        [-16, -42, 1.25], [-29, -46, 1.35], [-4,  4,   1.12], [2,   10,  1.05]
+        // Bosquecillo central dentro de la herradura izquierda de las vías
+        [-18, 2,  1.25], [-13, 5,  1.38], [-8,  3,  1.20], [-15, -3, 1.15],
+        [-10, -2, 1.10], [-3,  6,  1.05],
+        // Pinos a lo largo de la orilla izquierda y primer plano izquierdo
+        [-34, -18, 1.4], [-30, -8, 1.3], [-36, 4, 1.55], [-34, 16, 1.65],
+        [-38, 28, 1.85], [-28, 34, 1.50], [-20, 38, 1.35],
+        // Pinos en la ladera derecha y detrás del viaducto derecho
+        [18,  2,  1.28], [26, -8, 1.35], [32, -20, 1.45], [35, 6, 1.55],
+        [40,  18, 1.75], [34, 28, 1.50], [-24, -26, 1.3], [-14, -34, 1.2]
     ];
     for (var p = 0; p < pineCoords.length; p++) {
         createRealisticPine(pineCoords[p][0], pineCoords[p][1], pineCoords[p][2]);
     }
 
-    // 7. VÍA FÉRREA CURVA CON VIADUCTO DE ARCOS DE PIEDRA Y BARANDILLA METÁLICA
+    // 7. VÍA FÉRREA CURVA EN "S" CON VIADUCTO DE ARCOS DE PIEDRA Y RIELES EN PRIMER PLANO
     var trackPoints = [
-        new THREE.Vector3(-48, 5.4, -38),
-        new THREE.Vector3(-29, 4.5, -26),
-        new THREE.Vector3(-13, 3.7, -15), // Pasa por la orilla exterior de la villa
-        new THREE.Vector3(-26, 2.7, -2),
-        new THREE.Vector3(-34, 1.8, 10),
-        new THREE.Vector3(-20, 1.1, 21),
-        new THREE.Vector3(6,   0.7, 25),
-        new THREE.Vector3(34,  0.5, 26),
-        new THREE.Vector3(68,  0.4, 26)
+        new THREE.Vector3(-14, 3.6, -24), // Sale por la orilla izquierda detrás de la villa
+        new THREE.Vector3(-25, 3.1, -12), // Entra a la herradura izquierda
+        new THREE.Vector3(-28, 2.7, 2),   // Curva cerrada izquierda rodeando los abetos
+        new THREE.Vector3(-18, 2.3, 12),  // Borde inferior de la herradura
+        new THREE.Vector3(2,   2.1, 10),  // Pasa por delante del sendero iluminado de la villa
+        new THREE.Vector3(10,  2.2, 2),   // Sube hacia el hombro derecho
+        new THREE.Vector3(18,  2.4, -8),  // Entrada al viaducto de piedra derecho
+        new THREE.Vector3(30,  2.1, -2),  // Curva del viaducto de arcos de piedra
+        new THREE.Vector3(32,  1.4, 10),  // Descenso desde el viaducto derecho
+        new THREE.Vector3(16,  0.8, 21),  // Diagonal hacia el primer plano
+        new THREE.Vector3(-10, 0.5, 26),  // Rieles principales en primer plano
+        new THREE.Vector3(-42, 0.4, 28)   // Salida por la izquierda en primer plano
     ];
     var railCurve = new THREE.CatmullRomCurve3(trackPoints);
 
     var viaductMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.88 });
-    var ballastGeo = new THREE.TubeGeometry(railCurve, 180, 1.5, 8, false);
+    var ballastGeo = new THREE.TubeGeometry(railCurve, 220, 1.45, 8, false);
     ballastGeo.scale(1, 0.34, 1);
     var ballastMesh = new THREE.Mesh(ballastGeo, viaductMat);
     ballastMesh.position.y = -0.32;
     ballastMesh.receiveShadow = true;
     scene.add(ballastMesh);
 
-    // Viaducto con pilares de piedra, arcos superiores y barandilla metálica en el tramo alto
+    // Viaducto de piedra con pilares y barandilla metálica en el tramo derecho y herradura izquierda
     var railPostMat = new THREE.MeshStandardMaterial({ color: 0x1e242b, metalness: 0.7, roughness: 0.4 });
-    for (var vp = 0.03; vp <= 0.42; vp += 0.048) {
+    for (var vp = 0.04; vp <= 0.76; vp += 0.036) {
+        if (vp > 0.34 && vp < 0.52) continue; // Tramo central sobre la nieve
         var vPos = railCurve.getPointAt(vp);
         var vTan = railCurve.getTangentAt(vp).normalize();
         var vNorm = new THREE.Vector3(-vTan.z, 0, vTan.x).normalize();
@@ -1649,28 +780,27 @@
 
         var groundY = terrainHeight(vPos.x, vPos.z);
         var pillarH = Math.max(1.8, vPos.y - groundY + 1.8);
-        var pillar = new THREE.Mesh(new THREE.BoxGeometry(1.35, pillarH, 2.4), viaductMat);
+        var pillar = new THREE.Mesh(new THREE.BoxGeometry(1.3, pillarH, 2.3), viaductMat);
         pillar.position.set(vPos.x, vPos.y - pillarH / 2 - 0.25, vPos.z);
         pillar.rotation.y = angleY;
         pillar.castShadow = true;
         scene.add(pillar);
 
-        // Postes de barandilla a ambos lados del puente
         for (var side = -1; side <= 1; side += 2) {
             var post = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6), railPostMat);
-            post.position.copy(vPos).addScaledVector(vNorm, side * 1.18);
+            post.position.copy(vPos).addScaledVector(vNorm, side * 1.15);
             post.position.y += 0.32;
             scene.add(post);
         }
     }
 
-    // Durmientes y rieles de acero
+    // Durmientes y rieles de acero 3D
     var sleeperMat = new THREE.MeshStandardMaterial({ color: 0x261811, roughness: 0.92 });
     var steelMat = new THREE.MeshStandardMaterial({ color: 0xd4dde6, metalness: 0.88, roughness: 0.22 });
     var sleeperGeo = new THREE.BoxGeometry(0.30, 0.14, 2.35);
     var railPieceGeo = new THREE.BoxGeometry(0.68, 0.15, 0.11);
 
-    var numSleepers = 280;
+    var numSleepers = 340;
     for (var s = 0; s <= numSleepers; s++) {
         var u = s / numSleepers;
         var pt = railCurve.getPointAt(u);
@@ -1693,7 +823,7 @@
         }
     }
 
-    // 8. TREN DE LUJO DANDELION STAR EN 3D CON ACOPLE REAL, RADIOS Y BIELA ANIMADA
+    // 8. TREN DE LUJO DANDELION STAR EN 3D ARTICULADO SOBRE LA CURVA
     var emeraldMat = new THREE.MeshStandardMaterial({ color: 0x11382b, roughness: 0.32, metalness: 0.28 });
     var goldMat = new THREE.MeshStandardMaterial({ color: 0xe8c56b, roughness: 0.25, metalness: 0.88 });
     var darkIronMat = new THREE.MeshStandardMaterial({ color: 0x161a1c, roughness: 0.45, metalness: 0.75 });
@@ -1722,12 +852,10 @@
 
     function buildLuxuryCoach(length) {
         var car = new THREE.Group();
-
         var chassis = new THREE.Mesh(new THREE.BoxGeometry(length, 0.34, 1.55), darkIronMat);
         chassis.position.y = 0.45;
         car.add(chassis);
 
-        // Fuelles y enganches en ambos extremos para que el tren se vea completamente unido
         var couplerF = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.35), darkIronMat);
         couplerF.position.set(length * 0.52, 0.48, 0);
         car.add(couplerF);
@@ -1750,7 +878,6 @@
         body.castShadow = true;
         car.add(body);
 
-        // Doble filete dorado y placa DANDELION STAR
         var stripe1 = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.06, 1.66), goldMat);
         stripe1.position.y = 1.15;
         car.add(stripe1);
@@ -1788,7 +915,6 @@
         chassis.position.y = 0.48;
         loco.add(chassis);
 
-        // Ruedas motrices grandes con llanta metálica
         var bigWheelGeo = new THREE.CylinderGeometry(0.52, 0.52, 1.52, 18);
         bigWheelGeo.rotateX(Math.PI / 2);
         for (var wx = -0.6; wx <= 1.2; wx += 0.9) {
@@ -1798,7 +924,6 @@
             allWheels.push({ mesh: bw, r: 0.52 });
         }
 
-        // Bielas laterales doradas animadas a ambos lados
         for (var side = -1; side <= 1; side += 2) {
             var rod = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.09, 0.06), goldMat);
             rod.position.set(0.3, 0.46, side * 0.82);
@@ -1806,7 +931,6 @@
             locoMainRods.push({ mesh: rod, baseX: 0.3, baseY: 0.46 });
         }
 
-        // Cabina trasera
         var cab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.65, 1.64), emeraldMat);
         cab.position.set(-1.75, 1.48, 0);
         cab.castShadow = true;
@@ -1820,7 +944,6 @@
         cabRoof.position.set(-1.75, 2.38, 0);
         loco.add(cabRoof);
 
-        // Caldera verde esmeralda con anillos dorados
         var boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 3.3, 20), emeraldMat);
         boiler.rotation.z = Math.PI / 2;
         boiler.position.set(0.75, 1.42, 0);
@@ -1834,7 +957,6 @@
             loco.add(ring);
         }
 
-        // Caja de humos, chimenea y quitapiedras frontal
         var smokebox = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.95, 20), darkIronMat);
         smokebox.rotation.z = Math.PI / 2;
         smokebox.position.set(2.35, 1.42, 0);
@@ -1851,12 +973,11 @@
         cowcatcher.position.set(3.05, 0.45, 0);
         loco.add(cowcatcher);
 
-        // Faro frontal cálido
         var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), winGlowMat);
         lamp.position.set(2.85, 1.95, 0);
         loco.add(lamp);
 
-        var headLight = new THREE.SpotLight(0xffe6a3, 2.4, 28, Math.PI / 5, 0.5);
+        var headLight = new THREE.SpotLight(0xffe6a3, 2.5, 30, Math.PI / 5, 0.5);
         headLight.position.set(2.8, 1.95, 0);
         headLight.target.position.set(14, 0.5, 0);
         loco.add(headLight);
@@ -1867,15 +988,15 @@
 
     var convoy = [
         { mesh: buildLocomotive(),      offsetU: 0.000 },
-        { mesh: buildLuxuryCoach(3.8),  offsetU: -0.032 },
-        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.068 },
-        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.108 }
+        { mesh: buildLuxuryCoach(3.8),  offsetU: -0.025 },
+        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.053 },
+        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.084 }
     ];
     for (var m = 0; m < convoy.length; m++) {
         scene.add(convoy[m].mesh);
     }
 
-    // 9. HUMO VOLUMÉTRICO PARA LA LOCOMOTORA Y LAS CHIMENEAS DE LA VILLA
+    // 9. HUMO VOLUMÉTRICO 3D PARA LA LOCOMOTORA Y LAS CHIMENEAS DE LA VILLA
     var smokeGeo = new THREE.SphereGeometry(0.26, 8, 8);
     var smokeParticles = [];
     var smokeTimer = 0;
@@ -1890,7 +1011,7 @@
             age: 0,
             life: maxLife || 2.3,
             baseScale: scaleFactor,
-            vx: -0.45 + Math.random() * 0.35,
+            vx: -0.35 + Math.random() * 0.35,
             vy: 1.35 + Math.random() * 0.45,
             vz: (Math.random() - 0.5) * 0.35
         };
@@ -1898,7 +1019,7 @@
         smokeParticles.push(sp);
     }
 
-    // 10. ANIMACIÓN FLUIDA DEL TREN, RUEDAS, BIELAS Y HUMO
+    // 10. ANIMACIÓN FLUIDA DEL TREN, RUEDAS, BIELAS Y HUMO EN 3D
     var trainU = 0.0;
     var wheelAngle = 0;
     var lastTime = performance.now();
@@ -1907,8 +1028,8 @@
         var dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
 
-        trainU += dt * 0.056;
-        if (trainU > 1.15) {
+        trainU += dt * 0.045;
+        if (trainU > 1.12) {
             trainU = 0.0;
         }
 
@@ -1940,7 +1061,6 @@
             convoy[i].mesh.rotateY(-Math.PI / 2);
         }
 
-        // Humo de la locomotora
         if (trainU > 0.01 && trainU < 0.99) {
             smokeTimer += dt;
             if (smokeTimer > 0.065) {
@@ -1951,7 +1071,6 @@
             }
         }
 
-        // Humo suave de las chimeneas de las cabañas
         villageSmokeTimer += dt;
         if (villageSmokeTimer > 0.35 && chaletChimneys.length > 0) {
             villageSmokeTimer = 0;
@@ -1985,1229 +1104,6 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
     });
-})();
-</script>
-<script>
-(function () {
-    var canvas = document.getElementById('ds3dAlpineCanvas');
-    if (!canvas || typeof THREE === 'undefined') return;
-
-    // 1. RENDERIZADOR WEBGL CON SOMBRAS Y TONO CINEMATOGRÁFICO
-    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-
-    var scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x28394f, 0.0042);
-
-    var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 650);
-    camera.position.set(-8, 17, 68);
-    camera.lookAt(4, 9, -15);
-
-    // 2. CIELO DE ATARDECER ALPINO (TEXTURA PROCEDURAL DE ALTA RESOLUCIÓN)
-    var skyCanvas = document.createElement('canvas');
-    skyCanvas.width = 1024;
-    skyCanvas.height = 512;
-    var sctx = skyCanvas.getContext('2d');
-    var skyGrad = sctx.createLinearGradient(0, 0, 0, 512);
-    skyGrad.addColorStop(0.00, '#0f1c2e');
-    skyGrad.addColorStop(0.32, '#243a56');
-    skyGrad.addColorStop(0.55, '#68596e');
-    skyGrad.addColorStop(0.72, '#df8c69');
-    skyGrad.addColorStop(0.84, '#f7c494');
-    skyGrad.addColorStop(1.00, '#9cb2c9');
-    sctx.fillStyle = skyGrad;
-    sctx.fillRect(0, 0, 1024, 512);
-
-    var sunGlow = sctx.createRadialGradient(340, 365, 10, 340, 365, 290);
-    sunGlow.addColorStop(0, 'rgba(255, 240, 200, 0.95)');
-    sunGlow.addColorStop(0.4, 'rgba(244, 156, 106, 0.45)');
-    sunGlow.addColorStop(1, 'rgba(36, 58, 86, 0)');
-    sctx.fillStyle = sunGlow;
-    sctx.fillRect(0, 0, 1024, 512);
-
-    var skyTex = new THREE.CanvasTexture(skyCanvas);
-    scene.background = skyTex;
-
-    // 3. ILUMINACIÓN ATMOSFÉRICA (SOL BAJO DE ATARDECER + LUZ FRÍA DE NIEVE)
-    var hemiLight = new THREE.HemisphereLight(0x9ab8dc, 0x3b4d63, 0.85);
-    scene.add(hemiLight);
-
-    var sunLight = new THREE.DirectionalLight(0xffcfa0, 1.45);
-    sunLight.position.set(-45, 38, -75);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.camera.near = 10;
-    sunLight.shadow.camera.far = 220;
-    var d = 75;
-    sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d;
-    sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.bias = -0.0005;
-    scene.add(sunLight);
-
-    var fillLight = new THREE.DirectionalLight(0x7fa4cf, 0.45);
-    fillLight.position.set(40, 30, 50);
-    scene.add(fillLight);
-
-    // 4. TERRENO MONTAÑOSO Y VALLE NEVADO ESCULPIDO EN 3D
-    function terrainHeight(x, z) {
-        // Valle profundo a la izquierda-fondo, ladera ascendente a la derecha para la villa y terraza frontal
-        var rightSlope = Math.max(0, (x + 12) * 0.34) * Math.max(0, (-z + 25) * 0.022);
-        var backMountains = (z < -45) ? Math.pow((-z - 45), 1.42) * 0.36 * (0.65 + 0.45 * Math.sin(x * 0.055 + 0.8)) : 0;
-        var leftRidge = (x < -38 && z < 10) ? Math.pow((-x - 38), 1.25) * 0.28 : 0;
-        var snowDrifts = Math.sin(x * 0.09) * Math.cos(z * 0.08) * 1.15 + Math.sin(x * 0.22 + z * 0.19) * 0.35;
-        var frontBank = (z > 24) ? (z - 24) * 0.08 : 0;
-        return rightSlope + backMountains + leftRidge + snowDrifts + frontBank - 2.5;
-    }
-
-    var terrainGeo = new THREE.PlaneGeometry(280, 220, 150, 120);
-    terrainGeo.rotateX(-Math.PI / 2);
-    var posAttr = terrainGeo.attributes.position;
-    var colors = [];
-    for (var i = 0; i < posAttr.count; i++) {
-        var vx = posAttr.getX(i);
-        var vz = posAttr.getZ(i) - 35;
-        posAttr.setZ(i, vz);
-        var vy = terrainHeight(vx, vz);
-        posAttr.setY(i, vy);
-
-        // Variación natural entre nieve iluminada, sombras azuladas y roca en picos altos
-        if (vy > 26) {
-            colors.push(0.24, 0.29, 0.36); // Roca alpina
-        } else if (vy > 14) {
-            colors.push(0.84, 0.89, 0.95); // Nieve alta
-        } else {
-            colors.push(0.76, 0.83, 0.91); // Nieve del valle
-        }
-    }
-    terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    terrainGeo.computeVertexNormals();
-
-    var terrainMat = new THREE.MeshStandardMaterial({
-        vertexColors: true,
-        roughness: 0.88,
-        metalness: 0.02
-    });
-    var terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-    terrainMesh.receiveShadow = true;
-    scene.add(terrainMesh);
-
-    // 5. VILLA ALPINA EN LA LADERA DERECHA (CABAÑAS DE MADERA, TEJADOS NEVADOS Y LUCES CÁLIDAS)
-    var woodMat = new THREE.MeshStandardMaterial({ color: 0x3f2415, roughness: 0.85 });
-    var roofSnowMat = new THREE.MeshStandardMaterial({ color: 0xf4f8fc, roughness: 0.72 });
-    var winGlowMat = new THREE.MeshBasicMaterial({ color: 0xffc766 });
-
-    function createChalet(x, z, scale) {
-        var g = new THREE.Group();
-        var y = terrainHeight(x, z);
-        g.position.set(x, y - 0.3, z);
-        g.scale.setScalar(scale);
-        g.rotation.y = -0.35 + (Math.sin(x) * 0.25);
-
-        var body = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.7, 3.6), woodMat);
-        body.position.y = 1.35;
-        body.castShadow = true;
-        body.receiveShadow = true;
-        g.add(body);
-
-        // Tejado a dos aguas cubierto de nieve gruesa
-        var roofGeo = new THREE.ConeGeometry(3.7, 2.1, 4);
-        roofGeo.rotateY(Math.PI / 4);
-        var roof = new THREE.Mesh(roofGeo, roofSnowMat);
-        roof.position.y = 3.55;
-        roof.scale.set(1.05, 1, 0.88);
-        roof.castShadow = true;
-        g.add(roof);
-
-        // Chimenea
-        var chim = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.3, 0.55), new THREE.MeshStandardMaterial({ color: 0x2c2523 }));
-        chim.position.set(1.1, 4.1, 0.4);
-        g.add(chim);
-
-        // Ventanas iluminadas cálidas
-        for (var wx = -1.3; wx <= 1.3; wx += 1.3) {
-            var win = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.72), winGlowMat);
-            win.position.set(wx, 1.45, 1.82);
-            g.add(win);
-        }
-
-        // Luz puntual cálida que tiñe la nieve alrededor de cada cabaña
-        var pLight = new THREE.PointLight(0xffa940, 1.1 * scale, 13 * scale);
-        pLight.position.set(0, 1.6, 2.6);
-        g.add(pLight);
-
-        scene.add(g);
-    }
-
-    var chalets = [
-        [14, -18, 1.05], [22, -14, 1.15], [30, -10, 1.25],
-        [18, -28, 0.95], [27, -24, 1.05], [35, -20, 1.10],
-        [23, -38, 0.85], [32, -34, 0.92], [40, -30, 0.95],
-        [28, -48, 0.75], [37, -44, 0.80], [11, -9,  0.98]
-    ];
-    for (var c = 0; c < chalets.length; c++) {
-        createChalet(chalets[c][0], chalets[c][1], chalets[c][2]);
-    }
-
-    // 6. BOSQUE DE ABETOS ALPINOS NEVADOS
-    var trunkMat = new THREE.MeshStandardMaterial({ color: 0x261810, roughness: 0.9 });
-    var foliageMat = new THREE.MeshStandardMaterial({ color: 0x152b29, roughness: 0.85 });
-
-    function createSnowPine(x, z, scale) {
-        var g = new THREE.Group();
-        var y = terrainHeight(x, z);
-        g.position.set(x, y - 0.2, z);
-        g.scale.setScalar(scale);
-
-        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 1.6, 6), trunkMat);
-        trunk.position.y = 0.8;
-        g.add(trunk);
-
-        for (var tier = 0; tier < 3; tier++) {
-            var r = 1.65 - tier * 0.36;
-            var h = 2.2 - tier * 0.25;
-            var py = 2.1 + tier * 1.25;
-            var cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), foliageMat);
-            cone.position.y = py;
-            cone.castShadow = true;
-            g.add(cone);
-
-            var snowCap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.96, h * 0.52, 7), roofSnowMat);
-            snowCap.position.y = py + h * 0.25;
-            g.add(snowCap);
-        }
-        scene.add(g);
-    }
-
-    var pineCoords = [
-        [-42, -22, 1.3], [-36, -15, 1.1], [-30, -8, 1.2], [-25, -26, 1.4],
-        [-18, -18, 1.1], [-12, -12, 1.0], [-6, -24, 1.25], [2, -16, 1.15],
-        [-38, 6, 1.5],   [-32, 12, 1.35], [-26, 18, 1.2],  [-44, 24, 1.65],
-        [-35, 32, 1.55], [-24, 38, 1.4],  [36, 4, 1.35],   [42, 12, 1.5],
-        [4, -36, 1.1],   [12, -42, 1.0],  [-15, -40, 1.2], [-28, -45, 1.3]
-    ];
-    for (var p = 0; p < pineCoords.length; p++) {
-        createSnowPine(pineCoords[p][0], pineCoords[p][1], pineCoords[p][2]);
-    }
-
-    // 7. VÍA FÉRREA CURVA 3D POR LA ORILLA EXTERIOR DE LA VILLA + VIADUCTO DE PIEDRA
-    var trackPoints = [
-        new THREE.Vector3(-46, 5.2, -38), // Sale pequeño a lo lejos en la ladera izquierda
-        new THREE.Vector3(-28, 4.4, -26),
-        new THREE.Vector3(-12, 3.6, -15), // Pasa por la orilla exterior (izquierda) de la villa
-        new THREE.Vector3(-26, 2.6, -2),  // Curva amplia hacia el valle izquierdo
-        new THREE.Vector3(-34, 1.8, 10),
-        new THREE.Vector3(-20, 1.1, 21),  // Desemboca hacia el primer plano
-        new THREE.Vector3(6,   0.7, 25),
-        new THREE.Vector3(34,  0.5, 26),
-        new THREE.Vector3(66,  0.4, 26)   // Sale por la derecha en primer plano
-    ];
-    var railCurve = new THREE.CatmullRomCurve3(trackPoints);
-
-    // Terraplén / Viaducto de piedra bajo las vías
-    var stoneMat = new THREE.MeshStandardMaterial({ color: 0x454a52, roughness: 0.9 });
-    var ballastGeo = new THREE.TubeGeometry(railCurve, 160, 1.45, 6, false);
-    ballastGeo.scale(1, 0.35, 1);
-    var ballastMesh = new THREE.Mesh(ballastGeo, stoneMat);
-    ballastMesh.position.y = -0.35;
-    ballastMesh.receiveShadow = true;
-    scene.add(ballastMesh);
-
-    // Pilares de viaducto en el tramo elevado izquierdo
-    for (var vp = 0.04; vp <= 0.38; vp += 0.055) {
-        var vPos = railCurve.getPointAt(vp);
-        var groundY = terrainHeight(vPos.x, vPos.z);
-        var pillarH = Math.max(1.5, vPos.y - groundY + 1.5);
-        var pillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, pillarH, 2.2), stoneMat);
-        pillar.position.set(vPos.x, vPos.y - pillarH / 2 - 0.2, vPos.z);
-        pillar.castShadow = true;
-        scene.add(pillar);
-    }
-
-    // Durmientes de madera y rieles de acero 3D
-    var sleeperMat = new THREE.MeshStandardMaterial({ color: 0x2b1d16, roughness: 0.9 });
-    var steelMat = new THREE.MeshStandardMaterial({ color: 0xc8d2dc, metalness: 0.85, roughness: 0.25 });
-    var sleeperGeo = new THREE.BoxGeometry(0.28, 0.14, 2.3);
-    var railPieceGeo = new THREE.BoxGeometry(0.65, 0.14, 0.11);
-
-    var numSleepers = 260;
-    for (var s = 0; s <= numSleepers; s++) {
-        var u = s / numSleepers;
-        var pt = railCurve.getPointAt(u);
-        var tan = railCurve.getTangentAt(u).normalize();
-        var angleY = Math.atan2(-tan.z, tan.x);
-
-        var sl = new THREE.Mesh(sleeperGeo, sleeperMat);
-        sl.position.copy(pt);
-        sl.rotation.y = angleY;
-        sl.receiveShadow = true;
-        scene.add(sl);
-
-        // Riel izquierdo y derecho
-        var normal = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
-        for (var side = -1; side <= 1; side += 2) {
-            var rSeg = new THREE.Mesh(railPieceGeo, steelMat);
-            rSeg.position.copy(pt).addScaledVector(normal, side * 0.62);
-            rSeg.position.y += 0.12;
-            rSeg.rotation.y = angleY;
-            scene.add(rSeg);
-        }
-    }
-
-    // 8. TREN DE LUJO DANDELION STAR EN 3D (VERDE ESMERALDA, TECHO NEVADO, DORADO Y VENTANAS CÁLIDAS)
-    var emeraldMat = new THREE.MeshStandardMaterial({ color: 0x133b2e, roughness: 0.35, metalness: 0.25 });
-    var goldMat = new THREE.MeshStandardMaterial({ color: 0xe6c36a, roughness: 0.28, metalness: 0.85 });
-    var darkIronMat = new THREE.MeshStandardMaterial({ color: 0x181c1e, roughness: 0.5, metalness: 0.7 });
-    var coachRoofMat = new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.65 });
-
-    // Textura con el nombre DANDELION STAR en dorado para los costados de cada vagón
-    function makeBrandTexture() {
-        var c = document.createElement('canvas');
-        c.width = 512;
-        c.height = 64;
-        var cx = c.getContext('2d');
-        cx.fillStyle = '#0f2f24';
-        cx.fillRect(0, 0, 512, 64);
-        cx.strokeStyle = '#e6c36a';
-        cx.lineWidth = 4;
-        cx.strokeRect(4, 4, 504, 56);
-        cx.fillStyle = '#f5df9c';
-        cx.font = 'bold 28px Georgia, serif';
-        cx.textAlign = 'center';
-        cx.textBaseline = 'middle';
-        cx.fillText('DANDELION STAR', 256, 33);
-        return new THREE.CanvasTexture(c);
-    }
-    var brandPlateMat = new THREE.MeshStandardMaterial({ map: makeBrandTexture(), roughness: 0.35 });
-
-    function buildLuxuryCoach(length) {
-        var car = new THREE.Group();
-
-        // Chasis y ruedas
-        var chassis = new THREE.Mesh(new THREE.BoxGeometry(length, 0.35, 1.55), darkIronMat);
-        chassis.position.y = 0.45;
-        car.add(chassis);
-
-        var wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.5, 14);
-        wheelGeo.rotateX(Math.PI / 2);
-        var wOffsets = [-length * 0.34, -length * 0.20, length * 0.20, length * 0.34];
-        for (var w = 0; w < wOffsets.length; w++) {
-            var wh = new THREE.Mesh(wheelGeo, darkIronMat);
-            wh.position.set(wOffsets[w], 0.34, 0);
-            car.add(wh);
-        }
-
-        // Carrocería verde esmeralda
-        var body = new THREE.Mesh(new THREE.BoxGeometry(length * 0.96, 1.45, 1.62), emeraldMat);
-        body.position.y = 1.32;
-        body.castShadow = true;
-        car.add(body);
-
-        // Doble filete dorado lateral y placa DANDELION STAR
-        var stripe = new THREE.Mesh(new THREE.BoxGeometry(length * 0.97, 0.08, 1.66), goldMat);
-        stripe.position.y = 1.12;
-        car.add(stripe);
-
-        var plate = new THREE.Mesh(new THREE.BoxGeometry(length * 0.55, 0.28, 1.66), brandPlateMat);
-        plate.position.y = 0.88;
-        car.add(plate);
-
-        // Ventanas iluminadas cálidas a ambos lados
-        var winCount = 5;
-        var step = (length * 0.78) / winCount;
-        for (var i = 0; i < winCount; i++) {
-            var wx = -length * 0.31 + i * step;
-            var win = new THREE.Mesh(new THREE.BoxGeometry(step * 0.62, 0.56, 1.66), winGlowMat);
-            win.position.set(wx, 1.52, 0);
-            car.add(win);
-        }
-
-        // Techo redondeado blanco crema nevado
-        var roof = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, length * 0.98, 16, 1, false, 0, Math.PI), coachRoofMat);
-        roof.rotation.z = Math.PI / 2;
-        roof.rotation.y = Math.PI / 2;
-        roof.scale.set(1, 0.42, 1);
-        roof.position.y = 2.04;
-        roof.castShadow = true;
-        car.add(roof);
-
-        return car;
-    }
-
-    function buildLocomotive() {
-        var loco = new THREE.Group();
-        var chassis = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.42, 1.55), darkIronMat);
-        chassis.position.y = 0.48;
-        loco.add(chassis);
-
-        // Ruedas motrices grandes
-        var bigWheelGeo = new THREE.CylinderGeometry(0.52, 0.52, 1.52, 16);
-        bigWheelGeo.rotateX(Math.PI / 2);
-        for (var wx = -0.6; wx <= 1.2; wx += 0.9) {
-            var bw = new THREE.Mesh(bigWheelGeo, darkIronMat);
-            bw.position.set(wx, 0.52, 0);
-            loco.add(bw);
-        }
-
-        // Cabina trasera verde esmeralda con techo nevado
-        var cab = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.65, 1.64), emeraldMat);
-        cab.position.set(-1.75, 1.48, 0);
-        cab.castShadow = true;
-        loco.add(cab);
-
-        var cabWin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 1.68), winGlowMat);
-        cabWin.position.set(-1.75, 1.72, 0);
-        loco.add(cabWin);
-
-        var cabRoof = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.22, 1.78), coachRoofMat);
-        cabRoof.position.set(-1.75, 2.38, 0);
-        loco.add(cabRoof);
-
-        // Caldera cilíndrica verde esmeralda con anillos dorados
-        var boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.74, 3.3, 18), emeraldMat);
-        boiler.rotation.z = Math.PI / 2;
-        boiler.position.set(0.75, 1.42, 0);
-        boiler.castShadow = true;
-        loco.add(boiler);
-
-        for (var bx = -0.3; bx <= 1.7; bx += 1.0) {
-            var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.08, 18), goldMat);
-            ring.rotation.z = Math.PI / 2;
-            ring.position.set(bx, 1.42, 0);
-            loco.add(ring);
-        }
-
-        // Caja de humos negra y chimenea frontal
-        var smokebox = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.95, 18), darkIronMat);
-        smokebox.rotation.z = Math.PI / 2;
-        smokebox.position.set(2.35, 1.42, 0);
-        loco.add(smokebox);
-
-        var stack = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 0.85, 12), darkIronMat);
-        stack.position.set(2.35, 2.35, 0);
-        loco.add(stack);
-
-        // Faro frontal cálido
-        var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), winGlowMat);
-        lamp.position.set(2.85, 1.95, 0);
-        loco.add(lamp);
-
-        var headLight = new THREE.SpotLight(0xffe6a3, 2.2, 26, Math.PI / 5, 0.5);
-        headLight.position.set(2.8, 1.95, 0);
-        headLight.target.position.set(14, 0.5, 0);
-        loco.add(headLight);
-        loco.add(headLight.target);
-
-        return loco;
-    }
-
-    // Convoy completo articulado sobre la curva 3D
-    var convoy = [
-        { mesh: buildLocomotive(),      offsetU: 0.000 },
-        { mesh: buildLuxuryCoach(3.8),  offsetU: -0.036 },
-        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.078 },
-        { mesh: buildLuxuryCoach(5.2),  offsetU: -0.124 }
-    ];
-    for (var m = 0; m < convoy.length; m++) {
-        scene.add(convoy[m].mesh);
-    }
-
-    // 9. PARTÍCULAS DE HUMO 3D DESDE LA CHIMENEA
-    var smokeGeo = new THREE.SphereGeometry(0.28, 8, 8);
-    var smokeParticles = [];
-    var smokeTimer = 0;
-
-    function spawnSmoke(pos) {
-        var mat = new THREE.MeshBasicMaterial({ color: 0xeef4fa, transparent: true, opacity: 0.55 });
-        var sp = new THREE.Mesh(smokeGeo, mat);
-        sp.position.copy(pos);
-        sp.userData = { age: 0, life: 2.2, vx: -0.6 + Math.random() * 0.4, vy: 1.5 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 0.4 };
-        scene.add(sp);
-        smokeParticles.push(sp);
-    }
-
-    // 10. BUCLE DE ANIMACIÓN FLUIDO SOBRE LAS VÍAS 3D
-    var trainU = 0.0;
-    var lastTime = performance.now();
-
-    function animate(now) {
-        var dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-
-        trainU += dt * 0.058;
-        if (trainU > 1.16) {
-            trainU = 0.0;
-        }
-
-        for (var i = 0; i < convoy.length; i++) {
-            var u = trainU + convoy[i].offsetU;
-            if (u < 0 || u > 1) {
-                convoy[i].mesh.visible = false;
-                continue;
-            }
-            convoy[i].mesh.visible = true;
-            var pt = railCurve.getPointAt(u);
-            var tan = railCurve.getTangentAt(u).normalize();
-            convoy[i].mesh.position.copy(pt);
-            convoy[i].mesh.position.y += 0.16;
-
-            // Orientar cada vagón exactamente tangente a la vía curva
-            var target = pt.clone().add(tan);
-            target.y = convoy[i].mesh.position.y;
-            convoy[i].mesh.lookAt(target);
-            convoy[i].mesh.rotateY(-Math.PI / 2);
-        }
-
-        // Humo desde la chimenea de la locomotora
-        if (trainU > 0.01 && trainU < 0.99) {
-            smokeTimer += dt;
-            if (smokeTimer > 0.07) {
-                smokeTimer = 0;
-                var locoPos = convoy[0].mesh.position.clone();
-                locoPos.y += 2.65;
-                spawnSmoke(locoPos);
-            }
-        }
-
-        for (var k = smokeParticles.length - 1; k >= 0; k--) {
-            var p = smokeParticles[k];
-            p.userData.age += dt;
-            if (p.userData.age >= p.userData.life) {
-                scene.remove(p);
-                smokeParticles.splice(k, 1);
-                continue;
-            }
-            var t = p.userData.age / p.userData.life;
-            p.position.x += p.userData.vx * dt;
-            p.position.y += p.userData.vy * dt;
-            p.position.z += p.userData.vz * dt;
-            p.scale.setScalar(1 + t * 3.8);
-            p.material.opacity = 0.52 * (1 - t);
-        }
-
-        renderer.render(scene, camera);
-        requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
-
-    window.addEventListener('resize', function () {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-})();
-</script>
-
-
-<!-- BACKDROP Y DRAWER EDITORIAL DE DOS COLUMNAS -->
-<div id="dsEdBackdrop" class="ds-ed-backdrop"></div>
-
-<aside id="dsEdDrawer" class="ds-ed-drawer" aria-hidden="true">
-    <div class="ds-ed-left">
-        <button type="button" id="dsEdCloseBtn" class="ds-ed-close" title="Cerrar menú">✕</button>
-
-        <!-- Logo con función de vista previa y Título Dandelion Star por separado -->
-        <div class="ds-ed-brand-row">
-            <button type="button" id="dsDrawerLogoBtn" class="ds-ed-logo-btn" title="Haz clic para ver el logo">
-                <img src="{% static 'img/logo.png' %}" alt="Logotipo Dandelion Star">
-            </button>
-            <a href="/" class="ds-ed-brand-title" title="Ir al inicio">Dandelion Star</a>
-        </div>
-
-        <a href="/" class="ds-ed-red-link">Inicio del Sistema</a>
-
-        <ul class="ds-ed-list" id="dsEdModuleList">
-            <li><a href="/productos/" class="ds-ed-item is-active" data-mod-idx="0"><span>Productos</span><span class="ds-ed-chevron">›</span></a></li><li><a href="/clientes/" class="ds-ed-item" data-mod-idx="1"><span>Clientes</span><span class="ds-ed-chevron">›</span></a></li><li><a href="/proveedores/" class="ds-ed-item" data-mod-idx="2"><span>Proveedores</span><span class="ds-ed-chevron">›</span></a></li><li><a href="/ventas/" class="ds-ed-item" data-mod-idx="3"><span>Ventas</span><span class="ds-ed-chevron">›</span></a></li><li><a href="/reportes/" class="ds-ed-item" data-mod-idx="4"><span>Reportes</span><span class="ds-ed-chevron">›</span></a></li><li><a href="/admin/" class="ds-ed-item" data-mod-idx="5"><span>Admin</span><span class="ds-ed-chevron">›</span></a></li>
-        </ul>
-    </div>
-
-    <div class="ds-ed-right">
-        <div>
-            <div class="ds-ed-search-box">
-                <span class="ds-ed-search-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <circle cx="11" cy="11" r="7"></circle>
-                        <line x1="20" y1="20" x2="16.35" y2="16.35"></line>
-                    </svg>
-                </span>
-                <input type="text" id="dsEdSearchInput" class="ds-ed-search-input" placeholder="Buscar módulo o sección...">
-            </div>
-
-            <ul class="ds-ed-sublist" id="dsEdSubList"></ul>
-        </div>
-
-        <div class="ds-ed-showcase" id="dsEdShowcase">
-            <div>
-                <div style="font-weight:700;font-size:1.05rem;color:#111;" id="dsEdShowTitle">Productos</div>
-                <div style="font-size:0.85rem;color:#555;margin-top:0.2rem;" id="dsEdShowDesc">Inventario, precios y stock</div>
-                <a href="/productos/" id="dsEdEnterBtn" class="ds-ed-enter-btn">Entrar al módulo →</a>
-            </div>
-            <div class="ds-ed-showcase-icon" id="dsEdShowIcon">📦</div>
-        </div>
-    </div>
-</aside>
-
-<script>
-(function () {
-    var modulos = [{"id": "productos", "titulo": "Productos", "subtitulo": "Inventario, precios y stock", "icono": "📦", "href": "/productos/", "opciones": [{"label": "Todo Productos", "desc": "Catálogo completo por bloques y categorías"}, {"label": "Control de Inventario", "desc": "Existencias, precios y disponibilidad"}, {"label": "Categorías y Proveedores", "desc": "Clasificación y surtido activo"}]}, {"id": "clientes", "titulo": "Clientes", "subtitulo": "Cartera y gestión de clientes", "icono": "👥", "href": "/clientes/", "opciones": [{"label": "Todo Clientes", "desc": "Directorio general y datos de contacto"}, {"label": "Historial Comercial", "desc": "Seguimiento de compras y frecuencia"}, {"label": "Registro de Clientes", "desc": "Alta y actualización de cartera"}]}, {"id": "proveedores", "titulo": "Proveedores", "subtitulo": "Red de proveedores", "icono": "🏭", "href": "/proveedores/", "opciones": [{"label": "Todo Proveedores", "desc": "Catálogo de casas y distribuidores"}, {"label": "Abastecimiento", "desc": "Relación con productos y costos"}, {"label": "Gestión de Contactos", "desc": "Información fiscal y comercial"}]}, {"id": "ventas", "titulo": "Ventas", "subtitulo": "Pedidos, facturas y cobros", "icono": "💰", "href": "/ventas/", "opciones": [{"label": "Todo Ventas", "desc": "Historial de operaciones y tickets"}, {"label": "Pedidos y Facturación", "desc": "Registro de salidas y movimientos"}, {"label": "Control de Cobros", "desc": "Resumen de ingresos del sistema"}]}, {"id": "reportes", "titulo": "Reportes", "subtitulo": "Dashboard y analítica", "icono": "📊", "href": "/reportes/", "opciones": [{"label": "Dashboard General", "desc": "Indicadores clave de rendimiento"}, {"label": "Analítica de Ventas", "desc": "Comportamiento por periodo y categoría"}, {"label": "Estado de Inventario", "desc": "Valoración y rotación de stock"}]}, {"id": "admin", "titulo": "Admin", "subtitulo": "Panel de administración Django", "icono": "⚙️", "href": "/admin/", "opciones": [{"label": "Panel Django Admin", "desc": "Administración avanzada de tablas"}, {"label": "Usuarios y Permisos", "desc": "Control de accesos y roles"}, {"label": "Configuración del Sistema", "desc": "Mantenimiento de registros"}]}];
-    var drawer = document.getElementById('dsEdDrawer');
-    var backdrop = document.getElementById('dsEdBackdrop');
-    var openMenuBtn = document.getElementById('dsOpenMenuBtn');
-    var openSearchBtn = document.getElementById('dsOpenSearchBtn');
-    var closeBtn = document.getElementById('dsEdCloseBtn');
-    var drawerLogoBtn = document.getElementById('dsDrawerLogoBtn');
-    var searchInput = document.getElementById('dsEdSearchInput');
-    var subList = document.getElementById('dsEdSubList');
-    var showTitle = document.getElementById('dsEdShowTitle');
-    var showDesc = document.getElementById('dsEdShowDesc');
-    var showIcon = document.getElementById('dsEdShowIcon');
-    var enterBtn = document.getElementById('dsEdEnterBtn');
-    var modItems = document.querySelectorAll('.ds-ed-item');
-
-    function renderPanelDerecho(idx) {
-        var mod = modulos[idx] || modulos[0];
-        modItems.forEach(function (el) {
-            el.classList.toggle('is-active', Number(el.getAttribute('data-mod-idx')) === idx);
-        });
-
-        subList.innerHTML = '';
-        mod.opciones.forEach(function (op, i) {
-            var li = document.createElement('li');
-            var a = document.createElement('a');
-            a.href = mod.href;
-            a.className = 'ds-ed-sublink';
-            var italicClass = (i === 1) ? ' ds-ed-sub-italic' : '';
-            a.innerHTML = '<span class="ds-ed-sub-title' + italicClass + '">' + op.label + '</span>' +
-                          '<span class="ds-ed-sub-desc">' + op.desc + '</span>';
-            li.appendChild(a);
-            subList.appendChild(li);
-        });
-
-        showTitle.textContent = mod.titulo;
-        showDesc.textContent = mod.subtitulo;
-        showIcon.textContent = mod.icono;
-        enterBtn.href = mod.href;
-    }
-
-    function abrirDrawer(enfocarBusqueda) {
-        drawer.classList.add('is-open');
-        backdrop.classList.add('is-open');
-        drawer.setAttribute('aria-hidden', 'false');
-        if (enfocarBusqueda && searchInput) {
-            setTimeout(function () { searchInput.focus(); }, 180);
-        }
-    }
-
-    function cerrarDrawer() {
-        drawer.classList.remove('is-open');
-        backdrop.classList.remove('is-open');
-        drawer.setAttribute('aria-hidden', 'true');
-    }
-
-    if (drawerLogoBtn) {
-        drawerLogoBtn.addEventListener('click', function () {
-            cerrarDrawer();
-            var topLogo = document.querySelector('[title*="ver el logo" i]:not(#dsDrawerLogoBtn), nav img[src*="logo.png"], header img[src*="logo.png"]');
-            if (topLogo) {
-                topLogo.click();
-            }
-        });
-    }
-
-    modItems.forEach(function (item) {
-        item.addEventListener('mouseenter', function () {
-            renderPanelDerecho(Number(item.getAttribute('data-mod-idx')));
-        });
-    });
-
-    if (openMenuBtn) openMenuBtn.addEventListener('click', function () { abrirDrawer(false); });
-    if (openSearchBtn) openSearchBtn.addEventListener('click', function () { abrirDrawer(true); });
-    if (closeBtn) closeBtn.addEventListener('click', cerrarDrawer);
-    if (backdrop) backdrop.addEventListener('click', cerrarDrawer);
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') cerrarDrawer();
-    });
-
-    if (searchInput) {
-        searchInput.addEventListener('input', function () {
-            var q = searchInput.value.toLowerCase().trim();
-            if (!q) {
-                renderPanelDerecho(0);
-                return;
-            }
-            subList.innerHTML = '';
-            modulos.forEach(function (mod) {
-                var coincide = mod.titulo.toLowerCase().indexOf(q) !== -1 ||
-                               mod.subtitulo.toLowerCase().indexOf(q) !== -1;
-                if (coincide) {
-                    var li = document.createElement('li');
-                    li.innerHTML = '<a href="' + mod.href + '" class="ds-ed-sublink">' +
-                                   '<span class="ds-ed-sub-title">' + mod.icono + ' ' + mod.titulo + '</span>' +
-                                   '<span class="ds-ed-sub-desc">' + mod.subtitulo + '</span></a>';
-                    subList.appendChild(li);
-                }
-            });
-        });
-    }
-
-    renderPanelDerecho(0);
-})();
-</script>
-
-
-<style id="ds-train-style">
-    html, body {
-        height: 100vh !important;
-        max-height: 100vh !important;
-        overflow-x: clip !important;
-        overflow-y: hidden !important;
-    }
-    main, .erp-main, .content-wrapper {
-        overflow-x: clip !important;
-        overflow-y: hidden !important;
-    }
-
-    /* Mantener 'Sistema de gestión empresarial - Dandelion Star' arriba debajo del logo */
-    .ds-home-stage {
-        padding-top: 0.2rem !important;
-        padding-bottom: 0 !important;
-        margin-top: -1.15rem !important;
-    }
-    h1.ds-palacio-hero,
-    .ds-palacio-hero {
-        line-height: 0.85 !important;
-        margin-bottom: -12px !important;
-    }
-
-    /* Corredor del tren fijado exactamente sobre la barra inferior (footer) */
-    .ds-train-corridor {
-        position: fixed !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 38px;
-        width: 100vw !important;
-        max-width: 100vw !important;
-        height: clamp(210px, 29vh, 265px) !important;
-        margin: 0 !important;
-        overflow-x: clip !important;
-        overflow-y: visible !important;
-        pointer-events: none !important;
-        user-select: none !important;
-        z-index: 15 !important;
-    }
-    .ds-train-ballast {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 10px;
-        background: linear-gradient(180deg, #cfd9d6 0%, #aebcb8 55%, #8f9e9a 100%);
-        border-top: 1px solid #9eb0ab;
-        z-index: 3;
-    }
-    .ds-train-sleepers {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 6px;
-        height: 7px;
-        background-image: repeating-linear-gradient(
-            90deg,
-            #3d4543 0px,
-            #555f5d 5px,
-            #353c3a 12px,
-            transparent 12px,
-            transparent 30px
-        );
-        opacity: 0.82;
-        z-index: 3;
-    }
-    .ds-train-rail {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 12px;
-        height: 4.5px;
-        background: linear-gradient(180deg, #dce5e2 0%, #7d8d89 35%, #3c4745 80%, #242b2a 100%);
-        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
-        z-index: 3;
-    }
-    #dsSteamCanvas {
-        position: absolute;
-        left: 0;
-        top: -160px;
-        width: 100%;
-        height: calc(100% + 160px);
-        pointer-events: none !important;
-        z-index: 1;
-    }
-    .ds-train-mover {
-        position: absolute;
-        bottom: 11px;
-        left: 0;
-        height: calc(100% - 14px);
-        width: auto;
-        aspect-ratio: 1095 / 136;
-        will-change: transform;
-        pointer-events: none !important;
-        z-index: 2;
-    }
-    .ds-train-mover svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-        overflow: visible !important;
-        filter: drop-shadow(0 9px 11px rgba(18, 30, 27, 0.26));
-    }
-</style>
-
-
-<style id="ds-christmas-style">
-    html {
-        background: #09192F !important;
-    }
-    body {
-        background: transparent !important;
-        background-color: transparent !important;
-    }
-    main, .erp-main, .content-wrapper, .ds-home-stage,
-    body > main, body > .container, body > .container-fluid {
-        background: transparent !important;
-        background-color: transparent !important;
-    }
-    /* Asegurar que encabezado, barra de menú y pie de página siempre estén por encima del paisaje */
-    header, nav, .navbar, .erp-topbar, .erp-header,
-    footer, .footer, .erp-footer {
-        z-index: 30 !important;
-    }
-    main, .erp-main, .content-wrapper {
-        position: relative !important;
-        z-index: auto !important;
-    }
-    .ds-home-stage {
-        position: relative !important;
-        z-index: 12 !important;
-    }
-    .ds-train-corridor {
-        z-index: 15 !important;
-    }
-    /* Contraste nítido del subtítulo sobre el cielo invernal */
-    .ds-home-stage p,
-    .ds-home-stage .lead,
-    .ds-home-stage .ds-hero-subtitle,
-    .ds-home-stage .ds-subtitle {
-        color: #F2F6F8 !important;
-        text-shadow: 0 2px 8px rgba(6, 16, 30, 0.85) !important;
-        font-weight: 500 !important;
-    }
-    /* Botones flotantes de Menú y Buscar sobre el cielo nocturno */
-    .ds-xmas-nav-pill {
-        position: relative !important;
-        z-index: 25 !important;
-        color: #FFFFFF !important;
-        background: rgba(10, 29, 52, 0.62) !important;
-        border: 1px solid rgba(255, 255, 255, 0.34) !important;
-        border-radius: 999px !important;
-        padding: 5px 14px !important;
-        backdrop-filter: blur(4px);
-        text-decoration: none !important;
-        box-shadow: 0 2px 8px rgba(4, 12, 24, 0.35);
-    }
-    .ds-xmas-nav-pill *,
-    .ds-xmas-nav-pill span,
-    .ds-xmas-nav-pill i,
-    .ds-xmas-nav-pill::before,
-    .ds-xmas-nav-pill::after,
-    .ds-xmas-nav-pill *::before,
-    .ds-xmas-nav-pill *::after {
-        color: #FFFFFF !important;
-        border-color: #FFFFFF !important;
-    }
-    .ds-xmas-nav-pill svg {
-        color: #FFFFFF !important;
-    }
-    .ds-xmas-nav-pill svg[fill="none"] * {
-        stroke: #FFFFFF !important;
-    }
-    .ds-xmas-nav-pill svg:not([fill="none"]) * {
-        fill: #FFFFFF !important;
-    }
-    .ds-xmas-nav-pill svg line,
-    .ds-xmas-nav-pill svg polyline,
-    .ds-xmas-nav-pill svg path[fill="none"],
-    .ds-xmas-nav-pill svg circle[fill="none"] {
-        stroke: #FFFFFF !important;
-        fill: none !important;
-    }
-    .ds-xmas-nav-pill img {
-        filter: brightness(0) invert(1) !important;
-    }
-    .ds-xmas-nav-pill span:empty,
-    .ds-xmas-nav-pill i:empty {
-        background-color: #FFFFFF !important;
-    }
-    .ds-xmas-nav-pill:hover {
-        background: rgba(18, 48, 82, 0.85) !important;
-        color: #FFFFFF !important;
-        border-color: rgba(255, 255, 255, 0.65) !important;
-    }
-    /* Paisaje navideño detrás de toda la interfaz */
-    .ds-christmas-backdrop {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100vw !important;
-        height: 100vh !important;
-        background: linear-gradient(
-            180deg,
-            #08172B 0%,
-            #0F2944 34%,
-            #19405C 64%,
-            #295972 82%,
-            #BFD3DC 93%,
-            #E6EFF3 100%
-        ) !important;
-        pointer-events: none !important;
-        user-select: none !important;
-        overflow: hidden !important;
-        z-index: 0 !important;
-    }
-    .ds-christmas-scenery {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        display: block;
-    }
-    #dsSnowCanvas {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none !important;
-        z-index: 2;
-    }
-    /* Nieve acumulada sobre las vías del tren */
-    .ds-train-ballast {
-        background: linear-gradient(180deg, #F4F9FB 0%, #D4E2E8 45%, #9FB2BC 100%) !important;
-        border-top: 1.5px solid #FFFFFF !important;
-    }
-    .ds-train-sleepers {
-        opacity: 0.72 !important;
-    }
-    .ds-xmas-twinkle-1 { animation: dsXmasTwinkle 2.8s ease-in-out infinite; }
-    .ds-xmas-twinkle-2 { animation: dsXmasTwinkle 3.5s ease-in-out 0.9s infinite; }
-    .ds-xmas-twinkle-3 { animation: dsXmasTwinkle 2.4s ease-in-out 1.6s infinite; }
-
-    @keyframes dsXmasTwinkle {
-        0%, 100% { opacity: 0.95; transform: scale(1); }
-        50%      { opacity: 0.32; transform: scale(0.82); }
-    }
-</style>
-
-
-
-
-
-<script id="ds-train-center-script">
-(function () {
-    function asegurarDegradadoOroSVG(svg) {
-        var defs = svg.querySelector('defs');
-        if (!defs) {
-            defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-            svg.insertBefore(defs, svg.firstChild);
-        }
-        if (!svg.querySelector('#dsPureGoldGrad')) {
-            var grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
-            grad.setAttribute('id', 'dsPureGoldGrad');
-            grad.setAttribute('x1', '0%');
-            grad.setAttribute('y1', '0%');
-            grad.setAttribute('x2', '0%');
-            grad.setAttribute('y2', '100%');
-
-            var stops = [
-                { offset: '0%', color: '#FFF2BD' },
-                { offset: '38%', color: '#F6D776' },
-                { offset: '72%', color: '#D3A436' },
-                { offset: '100%', color: '#F9E59A' }
-            ];
-            stops.forEach(function (st) {
-                var stopEl = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-                stopEl.setAttribute('offset', st.offset);
-                stopEl.setAttribute('stop-color', st.color);
-                grad.appendChild(stopEl);
-            });
-            defs.appendChild(grad);
-        }
-    }
-
-    function centrarTitulosEnVagones() {
-        var svgs = document.querySelectorAll('svg');
-        svgs.forEach(function (svg) {
-            var allTexts = Array.prototype.slice.call(svg.querySelectorAll('text'));
-            var brandTexts = allTexts.filter(function (t) {
-                return /dandelion\s*star/i.test(t.textContent || '');
-            });
-            if (!brandTexts.length) return;
-
-            asegurarDegradadoOroSVG(svg);
-
-            brandTexts.sort(function (a, b) {
-                return a.getBoundingClientRect().left - b.getBoundingClientRect().left;
-            });
-
-            var svgBox = svg.getBoundingClientRect();
-            if (!svgBox.width || !svgBox.height) return;
-
-            var allRects = Array.prototype.slice.call(svg.querySelectorAll('rect')).map(function (r) {
-                var b = r.getBoundingClientRect();
-                return { el: r, box: b, w: b.width, h: b.height };
-            }).filter(function (item) {
-                return item.w > 6 && item.h > 6 && item.w < svgBox.width * 0.45;
-            });
-
-            var allShapes = Array.prototype.slice.call(svg.querySelectorAll('rect, path, ellipse, circle')).map(function (el) {
-                var b = el.getBoundingClientRect();
-                return { el: el, tag: el.tagName.toLowerCase(), box: b, w: b.width, h: b.height };
-            }).filter(function (item) {
-                return item.w > 4 && item.h > 4 && item.w < svgBox.width * 0.45;
-            });
-
-            if (!allShapes.length) return;
-
-            var trainLeft = Math.min.apply(null, allShapes.map(function (s) { return s.box.left; }));
-            var trainRight = Math.max.apply(null, allShapes.map(function (s) { return s.box.right; }));
-            var trainWidth = trainRight - trainLeft;
-            if (trainWidth <= 0) return;
-
-            var passengerWins = allShapes.filter(function (s) {
-                var relX = (s.box.left - trainLeft) / trainWidth;
-                var relW = s.w / trainWidth;
-                var ratio = s.w / s.h;
-                return relX < 0.58 && relW >= 0.011 && relW <= 0.032 && ratio >= 0.38 && ratio <= 0.85;
-            });
-
-            passengerWins.sort(function (a, b) { return a.box.left - b.box.left; });
-            var distinctWins = [];
-            passengerWins.forEach(function (wItem) {
-                var wCx = wItem.box.left + wItem.w / 2;
-                var found = distinctWins.find(function (d) {
-                    return Math.abs((d.box.left + d.w / 2) - wCx) < trainWidth * 0.012;
-                });
-                if (!found) {
-                    distinctWins.push(wItem);
-                } else if (wItem.w > found.w) {
-                    distinctWins[distinctWins.indexOf(found)] = wItem;
-                }
-            });
-
-            var targets = [];
-
-            for (var carIdx = 0; carIdx < 2; carIdx++) {
-                var w2 = distinctWins[carIdx * 4 + 1];
-                var w3 = distinctWins[carIdx * 4 + 2];
-                if (w2 && w3 && w3.box.left > w2.box.right) {
-                    var gap = w2.w * 0.18;
-                    var pLeft = w2.box.right + gap;
-                    var pRight = w3.box.left - gap;
-                    var pTop = Math.min(w2.box.top, w3.box.top);
-                    var pBottom = Math.max(w2.box.bottom, w3.box.bottom);
-
-                    var ovals = allShapes.filter(function (s) {
-                        var cx = s.box.left + s.w / 2;
-                        var cy = s.box.top + s.h / 2;
-                        return cx > pLeft && cx < pRight &&
-                               cy > pTop && cy < pBottom &&
-                               s.w >= 4 && s.w <= (pRight - pLeft) * 0.14 &&
-                               s.h >= 6 && s.h <= (pBottom - pTop) * 0.45;
-                    });
-                    ovals.sort(function (a, b) { return a.box.left - b.box.left; });
-
-                    var innerLeft = pLeft;
-                    var innerRight = pRight;
-                    if (ovals.length >= 2) {
-                        innerLeft = ovals[0].box.right + 4;
-                        innerRight = ovals[ovals.length - 1].box.left - 4;
-                    } else {
-                        innerLeft = pLeft + (pRight - pLeft) * 0.09;
-                        innerRight = pRight - (pRight - pLeft) * 0.09;
-                    }
-
-                    var usableW = Math.max(28, innerRight - innerLeft);
-                    var pH = Math.max(14, pBottom - pTop);
-
-                    targets[carIdx] = {
-                        cx: (innerLeft + innerRight) / 2,
-                        cy: pTop + pH * 0.56,
-                        maxW: usableW * 0.94,
-                        maxH: pH * 0.78
-                    };
-                }
-            }
-
-            if (!targets[0] || !targets[1]) {
-                var bodyRects = allRects.filter(function (r) {
-                    var relX = (r.box.left - trainLeft) / trainWidth;
-                    var relW = r.w / trainWidth;
-                    return relX < 0.58 && relW >= 0.16 && relW <= 0.28 && r.h >= 24;
-                });
-                bodyRects.sort(function (a, b) { return a.box.left - b.box.left; });
-                var cars = [];
-                bodyRects.forEach(function (c) {
-                    var cx = c.box.left + c.w / 2;
-                    if (!cars.some(function (x) { return Math.abs((x.box.left + x.w / 2) - cx) < trainWidth * 0.08; })) {
-                        cars.push(c);
-                    }
-                });
-                for (var i = 0; i < 2; i++) {
-                    if (!targets[i] && cars[i]) {
-                        var cb = cars[i].box;
-                        targets[i] = {
-                            cx: cb.left + cb.width / 2,
-                            cy: cb.top + cb.height * 0.46,
-                            maxW: cb.width * 0.42,
-                            maxH: cb.height * 0.42
-                        };
-                    }
-                }
-            }
-
-            var tenderPlaques = allRects.filter(function (r) {
-                var relCx = (r.box.left + r.w / 2 - trainLeft) / trainWidth;
-                var relW = r.w / trainWidth;
-                var ratio = r.w / r.h;
-                return relCx >= 0.54 && relCx <= 0.74 && relW >= 0.08 && relW <= 0.20 && ratio >= 1.8 && ratio <= 4.6;
-            });
-            tenderPlaques.sort(function (a, b) { return a.w - b.w; });
-            if (tenderPlaques.length) {
-                var tb = tenderPlaques[0].box;
-                targets[2] = {
-                    cx: tb.left + tb.width / 2,
-                    cy: tb.top + tb.height * 0.52,
-                    maxW: tb.width * 0.88,
-                    maxH: tb.height * 0.78
-                };
-            }
-
-            var cabCandidates = allRects.filter(function (r) {
-                var relCx = (r.box.left + r.w / 2 - trainLeft) / trainWidth;
-                var relW = r.w / trainWidth;
-                var ratio = r.w / r.h;
-                return relCx >= 0.72 && relCx <= 0.88 && relW >= 0.07 && relW <= 0.18 && ratio >= 0.85 && ratio <= 2.2;
-            });
-            cabCandidates.sort(function (a, b) { return (b.w * b.h) - (a.w * a.h); });
-            if (cabCandidates.length) {
-                var cab = cabCandidates[0];
-                var cabWins = allShapes.filter(function (s) {
-                    return s.box.left >= cab.box.left - 2 &&
-                           s.box.right <= cab.box.right + 2 &&
-                           s.box.top >= cab.box.top - 2 &&
-                           s.box.bottom < cab.box.top + cab.h * 0.72 &&
-                           s.w < cab.w * 0.45;
-                });
-                var topLimit = cabWins.length
-                    ? Math.max.apply(null, cabWins.map(function (w) { return w.box.bottom; }))
-                    : (cab.box.top + cab.h * 0.56);
-                var stripH = Math.max(10, cab.box.bottom - topLimit);
-                targets[3] = {
-                    cx: cab.box.left + cab.w / 2,
-                    cy: topLimit + stripH * 0.50,
-                    maxW: cab.w * 0.90,
-                    maxH: stripH * 0.86
-                };
-            }
-
-            var ctm = svg.getScreenCTM();
-            if (!ctm) return;
-
-            brandTexts.forEach(function (txt, idx) {
-                var target = targets[idx];
-                if (!target) return;
-
-                // Renderizado vectorial puro con degradado SVG nativo (cero pixelación)
-                txt.style.stroke = 'none';
-                txt.style.strokeWidth = '0';
-                txt.style.filter = 'none';
-                txt.style.fontFamily = "'Great Vibes', 'Pinyon Script', 'Edwardian Script ITC', cursive";
-                txt.style.fontWeight = '400';
-                txt.setAttribute('fill', 'url(#dsPureGoldGrad)');
-                txt.setAttribute('text-rendering', 'geometricPrecision');
-                txt.removeAttribute('stroke');
-                txt.removeAttribute('stroke-width');
-                txt.removeAttribute('paint-order');
-                txt.removeAttribute('textLength');
-                txt.removeAttribute('lengthAdjust');
-                txt.setAttribute('text-anchor', 'middle');
-                txt.setAttribute('dominant-baseline', 'central');
-
-                Array.prototype.slice.call(txt.querySelectorAll('tspan')).forEach(function (ts) {
-                    ts.removeAttribute('x');
-                    ts.removeAttribute('dx');
-                    ts.removeAttribute('y');
-                    ts.removeAttribute('dy');
-                    ts.removeAttribute('stroke');
-                    ts.removeAttribute('stroke-width');
-                    ts.setAttribute('fill', 'url(#dsPureGoldGrad)');
-                });
-
-                var localCtm = txt.getScreenCTM() || ctm;
-                var inv = localCtm.inverse();
-
-                var ptCenter = svg.createSVGPoint();
-                ptCenter.x = target.cx;
-                ptCenter.y = target.cy;
-                var localCenter = ptCenter.matrixTransform(inv);
-
-                txt.setAttribute('x', localCenter.x.toFixed(2));
-                txt.setAttribute('y', localCenter.y.toFixed(2));
-
-                var testSize = 24;
-                txt.setAttribute('font-size', testSize);
-                var curBox = txt.getBoundingClientRect();
-                if (curBox.width > 0 && curBox.height > 0) {
-                    var scaleW = target.maxW / curBox.width;
-                    var scaleH = (target.maxH * 1.32) / curBox.height;
-                    var bestScale = Math.min(scaleW, scaleH);
-                    var finalSize = Math.max(10.5, Math.min(54, testSize * bestScale));
-                    txt.setAttribute('font-size', finalSize.toFixed(2));
-                }
-
-                var finalBox = txt.getBoundingClientRect();
-                if (finalBox.width > 0 && finalBox.height > 0) {
-                    var visualCx = finalBox.left + finalBox.width / 2;
-                    var visualCy = finalBox.top + finalBox.height / 2;
-                    var dxScreen = target.cx - visualCx;
-                    var dyScreen = target.cy - visualCy;
-
-                    var ptAdjusted = svg.createSVGPoint();
-                    ptAdjusted.x = target.cx + dxScreen;
-                    ptAdjusted.y = target.cy + dyScreen;
-                    var localAdjusted = ptAdjusted.matrixTransform(inv);
-
-                    txt.setAttribute('x', localAdjusted.x.toFixed(2));
-                    txt.setAttribute('y', localAdjusted.y.toFixed(2));
-                }
-            });
-        });
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', centrarTitulosEnVagones);
-    } else {
-        centrarTitulosEnVagones();
-    }
-    if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(centrarTitulosEnVagones);
-    }
-    window.addEventListener('load', centrarTitulosEnVagones);
-    window.addEventListener('resize', centrarTitulosEnVagones);
 })();
 </script>
 {% endblock %}
