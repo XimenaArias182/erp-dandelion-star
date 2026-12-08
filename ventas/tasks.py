@@ -513,17 +513,28 @@ def enviar_reporte_diario_inmediato(fecha_objetivo=None) -> dict:
     ventas_qs = Venta.objects.filter(fecha__date=dia)
     pedidos_qs = Pedido.objects.filter(fecha_pedido__date=dia).exclude(estado__iexact='cancelado')
 
+    # Excluir de Mostrador/ERP las Venta creadas automáticamente al pagar un Pedido online
+    pedidos_firmas = []
+    for p in pedidos_qs:
+        subtotal_p = (Decimal(str(p.total_pagado or 0)) / Decimal('1.16')).quantize(Decimal('0.01'))
+        pedidos_firmas.append((p.cliente_id, subtotal_p))
+
     total_ventas_internas = Decimal('0.00')
+    num_ventas = 0
     for v in ventas_qs:
         try:
-            total_ventas_internas += Decimal(str(v.total or 0))
+            v_total = Decimal(str(v.total or 0)).quantize(Decimal('0.01'))
         except Exception:
-            pass
+            v_total = Decimal('0.00')
+        firma = (v.cliente_id, v_total)
+        if firma in pedidos_firmas:
+            pedidos_firmas.remove(firma)
+            continue
+        total_ventas_internas += v_total
+        num_ventas += 1
 
     total_pedidos_web = sum((Decimal(str(p.total_pagado or 0)) for p in pedidos_qs), Decimal('0.00'))
     gran_total = total_ventas_internas + total_pedidos_web
-
-    num_ventas = ventas_qs.count()
     num_pedidos = pedidos_qs.count()
 
     productos_bajos = list(
